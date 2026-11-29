@@ -64,9 +64,21 @@ function hasSafetyJustificationBefore(
 ): boolean {
   return sourceCode
     .getCommentsBefore(owner)
-    .some(
-      (comment) => comment.range[1] <= assertion.range[0] && pattern.test(comment.value),
-    );
+    .some((comment) => {
+      if (comment.range[1] > assertion.range[0] || !pattern.test(comment.value)) {return false;}
+
+      const previousToken = sourceCode.getTokenBefore(comment);
+
+      if (previousToken?.loc.end.line !== comment.loc.start.line) {return true;}
+
+      let statement: ESTree.Node = assertion;
+
+      while (statement.type !== AST_NODE_TYPES.Program && !commentOwnerKinds.has(statement.type)) {
+        statement = statement.parent;
+      }
+
+      return previousToken.range[1] > statement.range[0];
+    });
 }
 
 function hasSafetyComment(

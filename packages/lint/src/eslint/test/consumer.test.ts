@@ -142,9 +142,11 @@ test('consumer policy permits fresh reducer mutation and rejects accumulator cop
 test('consumer policy requires a safety invariant for single assertions', async () => {
   const rejected = await lintConsumer('declare const value: string; export const identifier = value as string & { readonly __brand: "Identifier" };');
   const accepted = await lintConsumer('declare const value: string;\n// SAFETY: The caller validated the identifier before branding it.\nexport const identifier = value as string & { readonly __brand: "Identifier" };');
+  const unrelated = await lintConsumer('declare const value: string; // SAFETY: This comment belongs to the preceding declaration.\nexport const identifier = value as string & { readonly __brand: "Identifier" };');
 
   assert.ok(rejected.some(message => message.ruleId === 'local/require-safety-comment-for-type-assertion'));
   assert.ok(accepted.every(message => message.ruleId !== 'local/require-safety-comment-for-type-assertion' && message.ruleId !== '@typescript-eslint/no-unsafe-type-assertion'));
+  assert.ok(unrelated.some(message => message.ruleId === 'local/require-safety-comment-for-type-assertion'));
 });
 
 test('consumer policy rejects direct and transparently wrapped assertion chains once', async () => {
