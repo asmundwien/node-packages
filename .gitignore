@@ -7,3 +7,6 @@ node_modules/
 
 # Frameworks
 .turbo/
+
+# Local behavior captures
+/.behavior-reports/
