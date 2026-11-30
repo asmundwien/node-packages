@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const typeConventions: Linter.RulesRecord = {
+export const typeConventions: Linter.RulesRecord = {
   // [standardization] Keep overloads adjacent so reviewers can compare the complete callable contract without searching through generated declarations.
   '@typescript-eslint/adjacent-overload-signatures': 'error',
   // [standardization] Choose T[] array syntax so generated contracts do not alternate it with the equivalent Array<T> spelling.
@@ -88,8 +88,6 @@ const typeConventions: Linter.RulesRecord = {
   }],
   // [standardization] Remove void applied to already void or undefined expressions so generated code does not add a discard marker where no value exists to discard.
   '@typescript-eslint/no-meaningless-void-operator': 'error',
-  // [standardization] Keep each enum numeric or string-based so generated value domains have one predictable representation rather than mixed conversion behavior.
-  '@typescript-eslint/no-mixed-enums': 'error',
   // [standardization] Choose ESM for runtime organization instead of TypeScript namespaces; declaration-file namespaces remain accepted for ambient API descriptions.
   '@typescript-eslint/no-namespace': 'error',
   // [standardization] Remove absorbed or ineffective union and intersection members so reviewers can see the contract the compiler actually enforces.
@@ -140,8 +138,6 @@ const typeConventions: Linter.RulesRecord = {
   '@typescript-eslint/prefer-function-type': 'error',
   // [standardization] Choose includes for supported containment checks so generated membership tests do not encode boolean intent through numeric search results.
   '@typescript-eslint/prefer-includes': 'error',
-  // [standardization] Use literal enum values so reviewers can inspect the declared value domain without evaluating generated initializer expressions.
-  '@typescript-eslint/prefer-literal-enum-member': 'error',
   // [standardization] Choose namespace rather than legacy module spelling for accepted ambient namespaces so declarations distinguish them from actual modules.
   '@typescript-eslint/prefer-namespace-keyword': 'error',
   // [standardization] Choose optional chaining for supported nullable access so generated guards use a predictable form; default fixes avoid changing the result type unsafely.
@@ -175,4 +171,4 @@ const typeConventions: Linter.RulesRecord = {
   'unicorn/no-non-function-verb-prefix': 'error',
 };
 
-export { typeConventions };
+

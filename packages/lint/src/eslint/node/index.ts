@@ -4,7 +4,7 @@ import globals from 'globals';
 
 import type { Linter } from 'eslint';
 
-const node: Linter.Config[] = defineConfig({
+export const node: Linter.Config[] = defineConfig({
   files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
   languageOptions: {
     globals: {
@@ -76,4 +76,4 @@ const node: Linter.Config[] = defineConfig({
   },
 });
 
-export { node };
+

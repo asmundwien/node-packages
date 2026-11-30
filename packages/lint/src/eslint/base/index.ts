@@ -11,7 +11,7 @@ import { unicornRules } from './unicorn-rules.ts';
 
 import type { Linter } from 'eslint';
 
-const base: Linter.Config[] = defineConfig(
+export const base: Linter.Config[] = defineConfig(
   {
     files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     languageOptions: {
@@ -58,4 +58,4 @@ const base: Linter.Config[] = defineConfig(
   },
 );
 
-export { base };
+

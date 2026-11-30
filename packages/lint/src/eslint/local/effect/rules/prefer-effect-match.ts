@@ -12,7 +12,7 @@ function isLiteral(node: ESTree.Node): boolean {
     (node.type === AST_NODE_TYPES.TemplateLiteral && node.expressions.length === 0);
 }
 
-const preferEffectMatchRule: CreateRule = {
+export const preferEffectMatchRule: CreateRule = {
 	create(context) {
 		function comparedValue(node: ESTree.Expression): string | undefined {
 			if (
@@ -76,4 +76,4 @@ const preferEffectMatchRule: CreateRule = {
 	},
 };
 
-export { preferEffectMatchRule };
+

@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const unicornApiRules: Linter.RulesRecord = {
+export const unicornApiRules: Linter.RulesRecord = {
   // [standardization] Name event listener options in an object so reviewers need not decode a positional capture boolean.
   'unicorn/prefer-add-event-listener-options': 'error',
   // [standardization] Use AggregateError for collected failures so consumers inspect them through the standard errors property.
@@ -181,8 +181,6 @@ const unicornApiRules: Linter.RulesRecord = {
   'unicorn/prefer-temporal-conversion': 'error',
   // [standardization] Use ternaries for the rule's simple conditional-value patterns so reviewers see a single value-producing expression.
   'unicorn/prefer-ternary': 'error',
-  // [standardization] Put rejection handling in catch() so generated promise code has a consistent visible error-handling stage.
-  'unicorn/prefer-then-catch': 'error',
   // [standardization] Use toggleAttribute() so conditional attribute presence is expressed as one named DOM operation.
   'unicorn/prefer-toggle-attribute': 'error',
   // [standardization] Throw TypeError for type-check failures so consumers can recognize invalid argument types through the standard error class.
@@ -201,4 +199,4 @@ const unicornApiRules: Linter.RulesRecord = {
   'unicorn/prefer-while-loop-condition': 'error',
 };
 
-export { unicornApiRules };
+

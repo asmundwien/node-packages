@@ -19,7 +19,7 @@ function getImportedName(specifier: ESTree.ImportSpecifier): string {
 /**
 Keep dependency-bearing Effect service constructors local to their owning capability modules.
 */
-const noServiceConstructorImportsRule: CreateRule = {
+export const noServiceConstructorImportsRule: CreateRule = {
 	create(context) {
 		const isTestFile = TEST_FILE.test(context.filename.replaceAll("\\", "/"));
 
@@ -57,4 +57,4 @@ const noServiceConstructorImportsRule: CreateRule = {
 	},
 };
 
-export { noServiceConstructorImportsRule };
+

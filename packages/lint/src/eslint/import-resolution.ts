@@ -23,9 +23,9 @@ const resolverPolicies = {
   },
 };
 
-type Runtime = keyof typeof resolverPolicies;
+export type Runtime = keyof typeof resolverPolicies;
 
-function importResolution({ runtime, tsconfigRootDir }: {
+export function importResolution({ runtime, tsconfigRootDir }: {
   readonly runtime: Runtime;
   readonly tsconfigRootDir: string;
 }): Linter.Config[] {
@@ -58,6 +58,6 @@ function importResolution({ runtime, tsconfigRootDir }: {
   ];
 }
 
-export { importResolution };
 
-export type { Runtime };
+
+

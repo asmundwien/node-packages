@@ -4,8 +4,6 @@ import { setup } from "@asmundwien/lint/eslint";
 
 const pairSize = 2;
 
-const fixtureStatementLimit = 12;
-
 const classifierComplexityLimit = 30;
 const analysisParameterLimit = 4;
 const traversalStatementLimit = 25;
@@ -167,12 +165,26 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/effect/rules/no-manual-effect-error-tag.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/effect/rules/no-manual-effect-error-tag.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [standardization] Off (scope): Listed visitors keep explicit short-circuit parser guards; equivalent optional-chain spelling remains a review decision.
       "@typescript-eslint/prefer-optional-chain": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/effect/rules/no-manual-tag-comparison.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -185,10 +197,26 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/effect/rules/no-manual-tagged-construction.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/effect/rules/no-manual-tagged-construction.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
+    },
+  },
+  {
+    files: ["src/eslint/local/effect/rules/no-service-constructor-imports.test.ts"],
+    rules: {
+      // [standardization] Off (compatibility): RuleTester uses output null to assert that a diagnostic has no automatic fix.
+      "unicorn/no-null": "off",
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -198,6 +226,13 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [architectural-prevention] Off (compatibility): Parser-owned node and scope graphs have mutable native declarations; these adapters retain parameter-property mutation checks without claiming deep immutability.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/effect/rules/prefer-effect-match.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -211,43 +246,6 @@ const config = defineConfig(
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
       // [architectural-prevention] Off (scope): Twenty-five statements retain the listed traversal algorithms while bounding combined responsibilities.
       "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/effect/rules/test/no-manual-effect-error-tag.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/effect/rules/test/no-manual-tag-comparison.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/effect/rules/test/no-manual-tagged-construction.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/effect/rules/test/no-service-constructor-imports.test.ts"],
-    rules: {
-      // [standardization] Off (compatibility): RuleTester uses output null to assert that a diagnostic has no automatic fix.
-      "unicorn/no-null": "off",
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/effect/rules/test/prefer-effect-match.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
     },
   },
   {
@@ -271,8 +269,53 @@ const config = defineConfig(
         { format: ["PascalCase"], selector: "typeLike" },
         { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
       ],
-      // [architectural-prevention] Off (scope): The reviewed registry imports eighteen rules and their two type providers explicitly; twenty dependencies bound further registration growth.
-      "import-x/max-dependencies": ["error", { max: 20 }],
+      // [architectural-prevention] Off (compatibility): The plugin registry imports its twenty-two registered rules and two type providers explicitly; twenty-four dependencies bound the reviewed registry without splitting its registration contract.
+      "import-x/max-dependencies": ["error", { max: 24 }],
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/domain-aware-naming-convention.test.ts"],
+    rules: {
+      // [correctness] Off (compatibility): This native test imports the dev-only Vitest runner; other unpublished imports remain checked.
+      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
+      // [correctness] Off (compatibility): The upstream naming-rule schema uses format: null to disable a selector's format check; the adapter must preserve this supported option.
+      "unicorn/no-null": "off",
+      // [architectural-prevention] Off (compatibility): Native RuleTester registers suites before hooks execute; registration cannot run inside a test hook.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/domain-aware-naming-convention.ts"],
+    rules: {
+      // [standardization] Off (compatibility): The upstream plugin's quoted rule identifier retains its required spelling; ordinary names remain checked.
+      "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
+      // [architectural-prevention] Off (compatibility): The upstream naming visitor accepts parser-owned mutable AST nodes; this adapter does not mutate them.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/filename-matches-export.test.ts"],
+    rules: {
+      // [correctness] Off (compatibility): This native test imports the dev-only Vitest runner; other unpublished imports remain checked.
+      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
+      // [architectural-prevention] Off (compatibility): Native RuleTester registers suites before hooks execute; registration cannot run inside a test hook.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/filename-matches-export.ts"],
+    rules: {
+      // [standardization] Off (compatibility): Native visitor selectors and framework filenames retain their required spelling; ordinary identifiers remain checked.
+      "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
+      // [architectural-prevention] Off (compatibility): ESLint supplies mutable parser-owned nodes and scope declarations; traversal does not mutate caller-owned inputs.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-array-filter-map.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -282,6 +325,13 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [standardization] Off (scope): Listed visitors keep explicit short-circuit parser guards; equivalent optional-chain spelling remains a review decision.
       "@typescript-eslint/prefer-optional-chain": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-chained-type-assertions.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -296,12 +346,26 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-conditional-empty-object-spread.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-conditional-empty-object-spread.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-known-value-widening.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -334,6 +398,13 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-module-mocking.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-module-mocking.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
@@ -348,6 +419,13 @@ const config = defineConfig(
       "unicorn/consistent-boolean-name": "off",
       // [standardization] Off (compatibility): ESTree and lexical scope APIs use null for absent nodes; additional sentinel choices in listed adapters require review.
       "unicorn/no-null": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-object-parameters.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -367,6 +445,13 @@ const config = defineConfig(
       "unicorn/no-array-callback-reference": "off",
       // [standardization] Off (compatibility): ESTree and lexical scope APIs use null for absent nodes; additional sentinel choices in listed adapters require review.
       "unicorn/no-null": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-reduce-accumulator-copy.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -399,6 +484,13 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-reflect-apply.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-reflect-apply.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
@@ -406,10 +498,24 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-reflect-get.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-reflect-get.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-runtime-typeof.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -421,6 +527,13 @@ const config = defineConfig(
       "@typescript-eslint/prefer-destructuring": "off",
       // [architectural-prevention] Off (compatibility): Parser-owned node and scope graphs have mutable native declarations; these adapters retain parameter-property mutation checks without claiming deep immutability.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-shape-in-symbol-names.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -449,12 +562,26 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-unknown-parameters.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-unknown-parameters.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-unknown-returns.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -477,6 +604,13 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-unknown-type-aliases.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-unknown-type-aliases.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
@@ -494,6 +628,13 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/no-unsafe-dictionary-type.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/no-unsafe-dictionary-type.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
@@ -506,6 +647,13 @@ const config = defineConfig(
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
       // [standardization] Off (compatibility): ESTree and lexical scope APIs use null for absent nodes; additional sentinel choices in listed adapters require review.
       "unicorn/no-null": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/no-widen-then-assert.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -550,12 +698,82 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/rules/prefer-direct-named-exports.test.ts"],
+    rules: {
+      // [correctness] Off (compatibility): This native test imports the dev-only Vitest runner; other unpublished imports remain checked.
+      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
+      // [architectural-prevention] Off (compatibility): Native RuleTester registers suites before hooks execute; registration cannot run inside a test hook.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/prefer-direct-named-exports.ts"],
+    rules: {
+      // [standardization] Off (compatibility): Native visitor selectors retain their required spelling; ordinary identifiers remain checked.
+      "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
+      // [architectural-prevention] Off (compatibility): ESLint supplies mutable parser-owned nodes and scope declarations; traversal does not mutate caller-owned inputs.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/require-canonical-string-domain.test.ts"],
+    rules: {
+      // [correctness] Off (compatibility): This native test imports the dev-only Vitest runner; other unpublished imports remain checked.
+      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
+      // [architectural-prevention] Off (compatibility): Native RuleTester registers suites before hooks execute; registration cannot run inside a test hook.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/require-canonical-string-domain.ts"],
+    rules: {
+      // [standardization] Off (compatibility): Native AST visitor keys retain their required spelling; ordinary identifiers remain checked.
+      "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
+      // [architectural-prevention] Off (compatibility): Domain analysis reads mutable parser-owned nodes and scopes without mutating caller-owned inputs.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/require-colocated-unit-tests.test.ts"],
+    rules: {
+      // [correctness] Off (compatibility): This native test imports the dev-only Vitest runner; other unpublished imports remain checked.
+      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
+      // [architectural-prevention] Off (compatibility): Native RuleTester registers suites before hooks execute; registration cannot run inside a test hook.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/require-colocated-unit-tests.ts"],
+    rules: {
+      // [standardization] Off (compatibility): ESLint requires the Program visitor name; ordinary identifiers remain checked.
+      "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }],
+      // [correctness] Off (compatibility): ESLint rule creation is synchronous, so checking sibling source paths requires synchronous filesystem metadata access.
+      "n/no-sync": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/require-readable-spacing.test.ts"],
+    rules: {
+      // [standardization] Off (compatibility): RuleTester uses output null to assert that a diagnostic has no automatic fix.
+      "unicorn/no-null": "off",
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/rules/require-readable-spacing.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [architectural-prevention] Off (compatibility): Parser-owned node and scope graphs have mutable native declarations; these adapters retain parameter-property mutation checks without claiming deep immutability.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
+    files: ["src/eslint/local/rules/require-safety-comment-for-type-assertion.test.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
+      "vitest/require-hook": "off",
     },
   },
   {
@@ -567,134 +785,6 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", { format: ["camelCase"], selector: "default" }, { format: ["PascalCase"], selector: "typeLike" }, { format: ["camelCase", "PascalCase"], selector: "import" }, { format: ["camelCase", "PascalCase", "UPPER_CASE"], selector: "variable" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" }, { format: ["camelCase", "PascalCase"], selector: "objectLiteralProperty" }, { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
       // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-array-filter-map.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-chained-type-assertions.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-conditional-empty-object-spread.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-known-value-widening.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-module-mocking.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-object-parameters.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-reduce-accumulator-copy.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-reflect-apply.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-reflect-get.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-runtime-typeof.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-shape-in-symbol-names.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-unknown-parameters.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-unknown-returns.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-unknown-type-aliases.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-unsafe-dictionary-type.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/no-widen-then-assert.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/require-readable-spacing.test.ts"],
-    rules: {
-      // [standardization] Off (compatibility): RuleTester uses output null to assert that a diagnostic has no automatic fix.
-      "unicorn/no-null": "off",
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/test/require-safety-comment-for-type-assertion.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run and its runner callbacks register suites at module evaluation, before test hooks execute.
-      "vitest/require-hook": "off",
     },
   },
   {
@@ -746,6 +836,13 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/shared/finite-domains.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): Domain recognition reads mutable parser-owned nodes and scopes without mutating caller-owned inputs.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/shared/function-parameters.ts"],
     rules: {
       // [standardization] Off (compatibility): Listed parser adapters use PascalCase visitor keys and uppercase grammar constants; quoted external keys retain their required spelling while ordinary identifiers still follow naming checks.
@@ -771,6 +868,17 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/shared/is-global-reflect-method-call.ts"],
+    rules: {
+      // [standardization] Off (scope): Listed visitors read parser fields directly to retain discriminant narrowing beside dependent accesses; extraction style remains a review decision.
+      "@typescript-eslint/prefer-destructuring": "off",
+      // [standardization] Off (scope): Listed visitors keep explicit short-circuit parser guards; equivalent optional-chain spelling remains a review decision.
+      "@typescript-eslint/prefer-optional-chain": "off",
+      // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/shared/lexical-type-parameters.ts"],
     rules: {
       // [architectural-prevention] Off (compatibility): Parser-owned node and scope graphs have mutable native declarations; these adapters retain parameter-property mutation checks without claiming deep immutability.
@@ -782,18 +890,7 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/shared/reflect-method.ts"],
-    rules: {
-      // [standardization] Off (scope): Listed visitors read parser fields directly to retain discriminant narrowing beside dependent accesses; extraction style remains a review decision.
-      "@typescript-eslint/prefer-destructuring": "off",
-      // [standardization] Off (scope): Listed visitors keep explicit short-circuit parser guards; equivalent optional-chain spelling remains a review decision.
-      "@typescript-eslint/prefer-optional-chain": "off",
-      // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
-      "@typescript-eslint/prefer-readonly-parameter-types": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/shared/scope.ts"],
+    files: ["src/eslint/local/shared/resolve-variable.ts"],
     rules: {
       // [architectural-prevention] Off (compatibility): Parser-owned node and scope graphs have mutable native declarations; these adapters retain parameter-property mutation checks without claiming deep immutability.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
@@ -843,14 +940,7 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/vendor/eslint-stylistic/padding-line-ast.ts"],
-    rules: {
-      // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
-      "@typescript-eslint/prefer-readonly-parameter-types": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/vendor/eslint-stylistic/padding-line-between-statements.ts"],
+    files: ["src/eslint/local/vendor/eslint-stylistic/create-padding-line-rule.ts"],
     rules: {
       // [architectural-prevention] Off (scope): Four parameters keep parser nodes and lexical analysis state explicit in these reviewed helpers while retaining an arity ceiling.
       "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
@@ -895,6 +985,13 @@ const config = defineConfig(
     },
   },
   {
+    files: ["src/eslint/local/vendor/eslint-stylistic/padding-line-ast.ts"],
+    rules: {
+      // [architectural-prevention] Off (compatibility): Listed adapters accept mutable parser-owned nodes, scopes and contexts without claiming deep immutability; parameter-property mutation remains checked.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
+    },
+  },
+  {
     files: ["src/eslint/local/vendor/eslint-stylistic/padding-line-options.d.ts"],
     rules: {
       // [standardization] Off (scope): Listed parser helpers export declarations beside their contracts; export grouping remains a review decision.
@@ -926,17 +1023,6 @@ const config = defineConfig(
         { format: ["PascalCase"], selector: "typeLike" },
         { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
       ],
-    },
-  },
-  {
-    files: ["src/eslint/test/consumer.test.ts"],
-    rules: {
-      // [architectural-prevention] Off (scope): Seventy-five lines bound the reviewed consumer suite while retaining its related policy cases together.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-      // [architectural-prevention] Off (scope): Twelve statements keep temporary files, compiler setup, diagnostics and cleanup under one fixture lifetime.
-      "max-statements": ["error", fixtureStatementLimit],
-      // [correctness] Off (scope): These native test entry points import the dev-only Vitest runner; installed copies require development dependencies and other unpublished imports remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
     },
   },
   {

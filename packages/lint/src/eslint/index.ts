@@ -13,7 +13,7 @@ import type { Linter } from 'eslint';
 /**
 Project settings for {@link setup}.
 */
-interface SetupOptions {
+export interface SetupOptions {
   /**
   Selects environment-specific rules, globals and import resolution. Use `generic` for runtime-neutral code, `node` for Node.js, or `react` for React 19 browser projects.
   */
@@ -44,7 +44,7 @@ export default setup({
 });
 ```
 */
-function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions): Linter.Config[] {
+export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions): Linter.Config[] {
   const runtimeConfigs = { generic: [], node, react };
 
   return [
@@ -58,6 +58,6 @@ function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions): Lint
   ];
 }
 
-export { setup };
 
-export type { SetupOptions };
+
+

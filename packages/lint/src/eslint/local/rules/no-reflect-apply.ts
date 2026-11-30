@@ -3,7 +3,7 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import { isGlobalReflectMethodCall } from "../shared/reflect-method.ts";
+import { isGlobalReflectMethodCall } from "../shared/is-global-reflect-method-call.ts";
 
 import type { CreateRule } from "../types.ts";
 

@@ -5,7 +5,7 @@ import globals from 'globals';
 
 import type { Linter } from 'eslint';
 
-const react: Linter.Config[] = defineConfig({
+export const react: Linter.Config[] = defineConfig({
   files: ['**/*.{ts,tsx,mts,cts}'],
   languageOptions: {
     globals: globals.browser,
@@ -193,4 +193,4 @@ const react: Linter.Config[] = defineConfig({
   },
 });
 
-export { react };
+

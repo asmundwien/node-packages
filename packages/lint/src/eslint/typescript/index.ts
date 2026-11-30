@@ -1,6 +1,8 @@
 import { defineConfig } from 'eslint/config';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
-import { parser, plugin } from 'typescript-eslint';
+import { parser } from 'typescript-eslint';
+
+import { domainAwareTypescriptPlugin } from '../local/rules/domain-aware-naming-convention.ts';
 
 import { compilerDelegations } from './compiler-delegations.ts';
 import { coreRuleReplacements } from './core-rule-replacements.ts';
@@ -9,7 +11,7 @@ import { typeSafety } from './type-safety.ts';
 
 import type { Linter } from 'eslint';
 
-const typescript: Linter.Config[] = defineConfig({
+export const typescript: Linter.Config[] = defineConfig({
   files: ['**/*.{ts,tsx,mts,cts}'],
   languageOptions: {
     parser,
@@ -18,7 +20,10 @@ const typescript: Linter.Config[] = defineConfig({
     sourceType: 'module',
   },
   name: '@asmundwien/lint/typescript',
-  plugins: { '@typescript-eslint': plugin, unicorn: eslintPluginUnicorn },
+  plugins: {
+    '@typescript-eslint': domainAwareTypescriptPlugin,
+    unicorn: eslintPluginUnicorn,
+  },
   rules: {
     ...compilerDelegations,
     ...coreRuleReplacements,
@@ -30,4 +35,4 @@ const typescript: Linter.Config[] = defineConfig({
   },
 });
 
-export { typescript };
+

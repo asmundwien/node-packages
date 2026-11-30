@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const unicornConventionRules: Linter.RulesRecord = {
+export const unicornConventionRules: Linter.RulesRecord = {
   // [standardization] Use element-specific traversal when only elements are intended so reviewers do not infer text or comment node handling.
   'unicorn/better-dom-traversing': 'error',
   // [standardization] Name caught exceptions error so reviewers recognize error-handling bindings consistently across generated modules.
@@ -212,4 +212,4 @@ const unicornConventionRules: Linter.RulesRecord = {
   'unicorn/throw-new-error': 'error',
 };
 
-export { unicornConventionRules };
+

@@ -3,7 +3,7 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "../shared/scope.ts";
+import { resolveVariable } from "../shared/resolve-variable.ts";
 import {
   type TypeAliasEnvironment,
   createTypeAliasEnvironment,
@@ -13,7 +13,13 @@ import {
 
 import type { CreateRule, ESTree, SourceCode, Variable } from "../types.ts";
 
-type BroadTypeKind = "top" | "object" | "record";
+const BROAD_TYPE_KIND = {
+  OBJECT: "object",
+  RECORD: "record",
+  TOP: "top",
+} as const;
+
+type BroadTypeKind = (typeof BROAD_TYPE_KIND)[keyof typeof BROAD_TYPE_KIND];
 
 interface KnownValueEvidence {
   readonly type: ESTree.TypeNode | null;
@@ -96,11 +102,11 @@ function isBroadRecordType(type: ESTree.TypeNode): boolean {
 function broadTypeKind(type: ESTree.TypeNode): BroadTypeKind | null {
   const unwrapped = type;
 
-  if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword || unwrapped.type === AST_NODE_TYPES.TSAnyKeyword) {return "top";}
+  if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword || unwrapped.type === AST_NODE_TYPES.TSAnyKeyword) {return BROAD_TYPE_KIND.TOP;}
 
-  if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return "object";}
+  if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return BROAD_TYPE_KIND.OBJECT;}
 
-  return isBroadRecordType(unwrapped) ? "record" : null;
+  return isBroadRecordType(unwrapped) ? BROAD_TYPE_KIND.RECORD : null;
 }
 
 function assertedExpression(
@@ -334,9 +340,9 @@ function isNarrowerAssertion(
 ): boolean {
   if (broadTypeKind(assertedType) !== null) {return false;}
 
-  if ((broadKind === "top") || haveSameTypeSyntax(sourceText, evidence.type, assertedType)) {return true;}
+  if ((broadKind === BROAD_TYPE_KIND.TOP) || haveSameTypeSyntax(sourceText, evidence.type, assertedType)) {return true;}
 
-  if (broadKind === "object") {return isDefinitelyObjectType(assertedType);}
+  if (broadKind === BROAD_TYPE_KIND.OBJECT) {return isDefinitelyObjectType(assertedType);}
 
   return isDefinitelyNarrowerRecordType(assertedType);
 }

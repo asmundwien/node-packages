@@ -7,14 +7,14 @@ type FunctionParameter = ESTree.Parameter | ESTree.MemberExpression;
 /**
 Return whether a type is or contains TypeScript's absorbing unknown top type.
 */
-function hasUnknownType(type: ESTree.TypeNode): boolean {
+export function hasUnknownType(type: ESTree.TypeNode): boolean {
 	return type.type === AST_NODE_TYPES.TSUnknownKeyword || type.type === AST_NODE_TYPES.TSUnionType && type.types.some(hasUnknownType);
 }
 
 /**
 Return the TypeScript annotation attached to a function parameter or its wrapped binding.
 */
-function functionParameterTypeAnnotation(
+export function functionParameterTypeAnnotation(
 	parameter: FunctionParameter,
 ): ESTree.TSTypeAnnotation | null | undefined {
 	let current: FunctionParameter | ESTree.RestElement["argument"] = parameter;
@@ -42,7 +42,7 @@ function functionParameterTypeAnnotation(
 /**
 Return only a function parameter's local binding, excluding its annotation and default value.
 */
-function functionParameterBindingName(
+export function functionParameterBindingName(
 	parameter: FunctionParameter,
 	sourceCode: SourceCode,
 ): string {
@@ -66,8 +66,4 @@ function functionParameterBindingName(
 		: sourceText.slice(0, annotationStart - current.range[0]).trimEnd();
 }
 
-export {
-	functionParameterBindingName,
-	functionParameterTypeAnnotation,
-	hasUnknownType,
-};
+

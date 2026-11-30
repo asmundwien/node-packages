@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const importRules: Linter.RulesRecord = {
+export const importRules: Linter.RulesRecord = {
   // [architectural-prevention] Enumerate reexports so an upstream addition cannot silently expand this module's public contract.
   'import-x/avoid-re-export-all': 'error',
   // [standardization] Use top-level import type declarations so reviewers can distinguish runtime dependencies from erased types.
@@ -9,14 +9,10 @@ const importRules: Linter.RulesRecord = {
   'import-x/default': 'error',
   // [correctness] Catch duplicate or invalid exports before consumers encounter an invalid module contract.
   'import-x/export': 'error',
-  // [standardization] Put local export lists after their definitions so reviewers encounter implementation before the public contract.
-  'import-x/exports-last': 'error',
   // [correctness] Emit extensions on relative imports for ESM resolution; exempt package names because package exports select their files.
   'import-x/extensions': ['error', 'always', { ignorePackages: true }],
   // [standardization] Put imports first so reviewers find dependencies before executable module code.
   'import-x/first': 'error',
-  // [standardization] Group local public bindings in one named export list so reviewers can inspect the module contract together.
-  'import-x/group-exports': 'error',
   // [architectural-prevention] Ten dependencies is a chosen review ceiling for module coupling, not proof of a single responsibility.
   'import-x/max-dependencies': ['error', { max: 10 }],
   // [correctness] Catch imports of nonexistent named exports before module instantiation fails.
@@ -72,4 +68,4 @@ const importRules: Linter.RulesRecord = {
   'import-x/unambiguous': 'error',
 };
 
-export { importRules };
+

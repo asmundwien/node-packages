@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const typeSafety: Linter.RulesRecord = {
+export const typeSafety: Linter.RulesRecord = {
   // [correctness] Reject awaits of non-thenables and iteration patterns that leave promised elements unresolved instead of producing the values callers expect.
   '@typescript-eslint/await-thenable': 'error',
   // [enforcement-integrity] Reject compiler-check bypasses; expected errors need at least ten description characters to make suppression intent reviewable, not to prove it justified.
@@ -19,7 +19,7 @@ const typeSafety: Linter.RulesRecord = {
   '@typescript-eslint/no-confusing-void-expression': 'error',
   // [correctness] Reject duplicate runtime members that overwrite earlier behavior while retaining overload declarations that describe one implementation.
   '@typescript-eslint/no-dupe-class-members': 'error',
-  // [correctness] Give enum members distinct literal values to avoid indistinguishable states and numeric reverse mappings that overwrite an earlier name.
+  // [correctness] Give enum members distinct literal values so separate states do not become indistinguishable at runtime.
   '@typescript-eslint/no-duplicate-enum-values': 'error',
   // [enforcement-integrity] Reject empty implementations that can satisfy a generated signature without doing the promised work; typed constructor exceptions retain their declaration contracts.
   '@typescript-eslint/no-empty-function': 'error',
@@ -87,8 +87,6 @@ const typeSafety: Linter.RulesRecord = {
     allowThrowingAny: false,
     allowThrowingUnknown: false,
   }],
-  // [correctness] Initialize enum members explicitly so inserting or reordering earlier members does not silently renumber values that consumers may persist or exchange.
-  '@typescript-eslint/prefer-enum-initializers': 'error',
   // [correctness] Prefer nullish defaults so valid false, zero or empty-string inputs are not replaced merely because a generated fallback used truthiness.
   '@typescript-eslint/prefer-nullish-coalescing': 'error',
   // [correctness] Reject non-Error promise rejection reasons so asynchronous consumers retain ordinary message and stack diagnostics when handling failures.
@@ -135,4 +133,4 @@ const typeSafety: Linter.RulesRecord = {
   '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
 };
 
-export { typeSafety };
+

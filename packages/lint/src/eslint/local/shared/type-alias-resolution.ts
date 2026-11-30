@@ -25,7 +25,7 @@ interface Substitution {
 
 type Substitutions = ReadonlyMap<string, Substitution>;
 
-interface TypeAliasEnvironment {
+export interface TypeAliasEnvironment {
 	readonly aliases: readonly ESTree.TSTypeAliasDeclaration[];
 	readonly bindingsByName: ReadonlyMap<string, readonly TypeBinding[]>;
 	readonly visitorKeys: VisitorKeys;
@@ -34,6 +34,7 @@ interface TypeAliasEnvironment {
 type ResolvedTypeMatcher = (
 	type: ESTree.TypeNode,
 	isMatchingType: (child: ESTree.TypeNode) => boolean,
+	matchChildWith: (child: ESTree.TypeNode, matcher: ResolvedTypeMatcher) => boolean,
 ) => boolean;
 
 const environmentsByProgram = new WeakMap<ESTree.Program, TypeAliasEnvironment>();
@@ -94,7 +95,7 @@ function declaredTypeBinding(node: ESTree.Node): {
 /**
 Collect every lexical type alias and competing type binding in a program.
 */
-function createTypeAliasEnvironment(
+export function createTypeAliasEnvironment(
 	program: ESTree.Program,
 	visitorKeys: VisitorKeys,
 ): TypeAliasEnvironment {
@@ -176,7 +177,7 @@ function nearestTypeBindings(
 /**
 Resolve the nearest visible alias with this name, respecting lexical shadowing.
 */
-function visibleTypeAlias(
+export function visibleTypeAlias(
 	name: string,
 	use: ESTree.Node,
 	environment: TypeAliasEnvironment,
@@ -188,7 +189,7 @@ function visibleTypeAlias(
 	return declaration?.type === AST_NODE_TYPES.TSTypeAliasDeclaration ? declaration : null;
 }
 
-function visibleTypeInterfaces(
+export function visibleTypeInterfaces(
 	name: string,
 	use: ESTree.Node,
 	environment: TypeAliasEnvironment,
@@ -207,7 +208,7 @@ function visibleTypeInterfaces(
 /**
 Return whether a local declaration shadows a built-in type at this use.
 */
-function hasVisibleTypeBinding(
+export function hasVisibleTypeBinding(
 	name: string,
 	use: ESTree.Node,
 	environment: TypeAliasEnvironment,
@@ -260,15 +261,12 @@ function aliasSubstitutions(
 /**
 Match a type after resolving visible aliases and substituting their type parameters.
 */
-function doesResolvedTypeMatch(
-	type: ESTree.TypeNode,
-	environment: TypeAliasEnvironment,
-	isMatchingResolvedType: ResolvedTypeMatcher,
-): boolean {
+export function doesResolvedTypeMatch(type: ESTree.TypeNode, environment: TypeAliasEnvironment, isMatchingResolvedType: ResolvedTypeMatcher): boolean {
 	function doesMatch(
 		typeToMatch: ESTree.TypeNode,
 		initialSubstitutions: Substitutions,
 		initialResolvingAliases: ResolutionPath,
+		matcher: ResolvedTypeMatcher,
 	): boolean {
 		let current = typeToMatch;
 		let substitutions = initialSubstitutions;
@@ -303,19 +301,14 @@ function doesResolvedTypeMatch(
       resolvingAliases = nextResolving;
 		}
 
-    return isMatchingResolvedType(current, (child) =>
-      doesMatch(child, substitutions, resolvingAliases),
+    return matcher(
+      current,
+      (child) => doesMatch(child, substitutions, resolvingAliases, matcher),
+      (child, childMatcher) => doesMatch(child, substitutions, resolvingAliases, childMatcher),
     );
 	}
 
-	return doesMatch(type, new Map(), new Set());
+	return doesMatch(type, new Map(), new Set(), isMatchingResolvedType);
 }
 
-export {
-	type TypeAliasEnvironment,
-	createTypeAliasEnvironment,
-	doesResolvedTypeMatch,
-	hasVisibleTypeBinding,
-	visibleTypeAlias,
-	visibleTypeInterfaces,
-};
+

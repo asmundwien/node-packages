@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const coreRuleReplacements: Linter.RulesRecord = {
+export const coreRuleReplacements: Linter.RulesRecord = {
   // [standardization] Off (covered): @typescript-eslint/naming-convention owns the selected value/type naming policy, including PascalCase components and permitted underscores.
   camelcase: 'off',
   // [architectural-prevention] Off (covered): @typescript-eslint/class-methods-use-this checks receiver ownership without misreading typed class declarations.
@@ -59,4 +59,4 @@ const coreRuleReplacements: Linter.RulesRecord = {
   'unicorn/no-unnecessary-await': 'off',
 };
 
-export { coreRuleReplacements };
+
