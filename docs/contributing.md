@@ -1,31 +1,28 @@
 # Contributing
 
-Use this guide to set up the workspace and run shared development commands. See [Process](./process.md) for pull request and GitHub Actions requirements.
+Use the pnpm version in [package.json](../package.json). `pnpm install --frozen-lockfile` installs dependencies and provisions the declared Node.js runtime.
 
-## Development
+## Checks
 
-Use the pnpm version declared in `packageManager` in the [root package manifest](../package.json).
-From the repository root, run `pnpm install --frozen-lockfile`. pnpm also provisions the Node.js version declared in `devEngines.runtime`.
+Run from the repository root:
 
-Run the following commands from the repository root. Workspace tasks run through [Turborepo](../turbo.json) in packages that define the corresponding script.
+```sh
+pnpm lint:check
+pnpm typecheck
+pnpm test
+pnpm knip
+pnpm package-manifests:check
+pnpm github-actions:check
+```
 
-| Command                        | Behavior                                                                                                              |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `pnpm lint`                    | Runs each package's lint command and applies available ESLint fixes.                                                  |
-| `pnpm lint:check`              | Checks each package without fixes and fails on ESLint errors or warnings.                                             |
-| `pnpm typecheck`               | Checks each package's compiler project and its selected files without emitting output.                                |
-| `pnpm test`                    | Runs tests in workspace packages that define a test command.                                                          |
-| `pnpm knip` or `pnpm knip:check` | Reports unused files, dependencies, and exports. Both commands run the same check.                                    |
-| `pnpm package-manifests`       | Applies Sherif's automatic fixes to package manifests and workspace configuration.                                    |
-| `pnpm package-manifests:check` | Checks package manifests for dependency consistency, valid workspace references and other Sherif rules without fixes. |
-| `pnpm github-actions:check`    | Runs actionlint against all `.github/workflows/*.yml` files.                                                          |
-| `pnpm rulesync:install`        | Installs skills from the sources in `rulesync.jsonc`, using `rulesync.lock` for locked sources.                        |
-| `pnpm rulesync:update`         | Re-resolves configured sources and updates the installed skills and `rulesync.lock`.                                   |
-| `pnpm rulesync:preview`        | Previews generated skills for the configured Rulesync target without writing them.                                    |
-| `pnpm rulesync:apply`          | Writes generated skills for the configured Rulesync target.                                                           |
+`pnpm lint` and `pnpm package-manifests` apply fixes. See [package.json](../package.json) for all scripts and [Process](./process.md) for action updates.
 
-## Source and workspace execution
+## Skills
 
-Implement package source, scripts, and tests in TypeScript ESM. Keep JavaScript limited to small tool configuration entry points or explicit interoperability requirements.
+`pnpm rulesync:install` installs locked skills; `pnpm rulesync:update` refreshes sources and the lockfile. Preview generation with `pnpm rulesync:preview`, then write with `pnpm rulesync:apply`.
 
-Workspace package exports must resolve to source files so installation, checks, and workspace consumers do not require a build first. Keep type checking separate from execution and include it in CI. See the [compiler configuration reference](../packages/tsconfig/README.md) for the shared compiler settings.
+## Source policy
+
+Write source, scripts, and tests in TypeScript ESM. Limit JavaScript to small tool configuration entry points or explicit interoperability requirements.
+
+Workspace exports must resolve to source without a build. Run type checking separately from execution and include it in CI. Follow the [configuration policy](./configuration-policy.md) for shared rules and exceptions.
