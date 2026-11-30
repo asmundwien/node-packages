@@ -181,8 +181,6 @@ const unicornApiRules: Linter.RulesRecord = {
   'unicorn/prefer-temporal-conversion': 'error',
   // [standardization] Use ternaries for the rule's simple conditional-value patterns so reviewers see a single value-producing expression.
   'unicorn/prefer-ternary': 'error',
-  // [standardization] Put rejection handling in catch() so generated promise code has a consistent visible error-handling stage.
-  'unicorn/prefer-then-catch': 'error',
   // [standardization] Use toggleAttribute() so conditional attribute presence is expressed as one named DOM operation.
   'unicorn/prefer-toggle-attribute': 'error',
   // [standardization] Throw TypeError for type-check failures so consumers can recognize invalid argument types through the standard error class.

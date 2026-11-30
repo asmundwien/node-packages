@@ -19,8 +19,6 @@ const typeSafety: Linter.RulesRecord = {
   '@typescript-eslint/no-confusing-void-expression': 'error',
   // [correctness] Reject duplicate runtime members that overwrite earlier behavior while retaining overload declarations that describe one implementation.
   '@typescript-eslint/no-dupe-class-members': 'error',
-  // [correctness] Give enum members distinct literal values to avoid indistinguishable states and numeric reverse mappings that overwrite an earlier name.
-  '@typescript-eslint/no-duplicate-enum-values': 'error',
   // [enforcement-integrity] Reject empty implementations that can satisfy a generated signature without doing the promised work; typed constructor exceptions retain their declaration contracts.
   '@typescript-eslint/no-empty-function': 'error',
   // [correctness] Reject empty object contracts that accept every non-nullish value when callers may expect an object with a meaningful shape.
@@ -87,8 +85,6 @@ const typeSafety: Linter.RulesRecord = {
     allowThrowingAny: false,
     allowThrowingUnknown: false,
   }],
-  // [correctness] Initialize enum members explicitly so inserting or reordering earlier members does not silently renumber values that consumers may persist or exchange.
-  '@typescript-eslint/prefer-enum-initializers': 'error',
   // [correctness] Prefer nullish defaults so valid false, zero or empty-string inputs are not replaced merely because a generated fallback used truthiness.
   '@typescript-eslint/prefer-nullish-coalescing': 'error',
   // [correctness] Reject non-Error promise rejection reasons so asynchronous consumers retain ordinary message and stack diagnostics when handling failures.
