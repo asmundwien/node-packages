@@ -4,7 +4,7 @@ Follow the [repository contributing guide](../../../docs/contributing.md) for wo
 
 - Select rules explicitly so upstream presets cannot silently change policy.
 - Keep composed layers coherent. Remove duplicate enforcement; retain checks that protect different requirements.
-- Keep exceptions in human-approved, file-scoped configuration. Follow the [consumer override structure](../README.md#file-specific-overrides).
+- Keep exceptions in human-approved, file-scoped configuration. Follow the [consumer override structure](./reference.md#file-specific-overrides).
 
 ## Verification
 
@@ -20,5 +20,7 @@ Run these commands from the repository root:
 ## Rule maintenance
 
 Maintain rule implementations and their behavioral cases together. Local rule tests live in a `test` directory beside their implementations and use the [native ESLint RuleTester adapter](../src/eslint/local/test/rule-tester.ts). Keep accepted cases, rejected diagnostics, and any fix output in those tests. Use the [consumer-policy tests](../src/eslint/test/consumer.test.ts) to cover `setup` composition, Effect opt-in, type-aware interactions, and repeated parsing.
+
+Update the [consumer policy reference](./reference.md) whenever file applicability, compiler prerequisites, local diagnostic IDs, restrictions, exemptions, options, or fixes change. Keep its rule entries consistent with registrations and behavioral tests. README summaries should link to that reference rather than duplicate its detailed contracts. Keep rationale, attribution, and detection algorithms in source.
 
 Register general local rules in [`local/index.ts`](../src/eslint/local/index.ts) and opt-in Effect rules in [`local/effect/index.ts`](../src/eslint/local/effect/index.ts). Keep each rule's leading description and source link. Preserve the [local-rule license](../src/eslint/local/LICENSE) and the [spacing-engine license](../src/eslint/local/vendor/eslint-stylistic/LICENSE).
