@@ -18,7 +18,7 @@ const plugin: TSESLint.FlatConfig.Plugin = {
   },
 };
 
-const effect: Linter.Config = {
+export const effect: Linter.Config = {
   files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
   name: '@asmundwien/lint/local-effect',
   // SAFETY: Native rule cases verify this JavaScript plugin; the two libraries expose different language-neutral plugin declarations.
@@ -37,4 +37,4 @@ const effect: Linter.Config = {
   },
 };
 
-export { effect };
+

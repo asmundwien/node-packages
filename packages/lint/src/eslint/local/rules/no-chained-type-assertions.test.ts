@@ -1,5 +1,6 @@
-import { RuleTester } from "../../test/rule-tester.ts";
-import { noChainedTypeAssertionsRule } from "../no-chained-type-assertions.ts";
+import { RuleTester } from "../test/rule-tester.ts";
+
+import { noChainedTypeAssertionsRule } from "./no-chained-type-assertions.ts";
 
 
 const tester = new RuleTester();

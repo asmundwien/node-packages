@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const unicornArchitectureRules: Linter.RulesRecord = {
+export const unicornArchitectureRules: Linter.RulesRecord = {
   // [architectural-prevention] Move noncapturing functions out of enclosing scopes, including arrows, so their available dependencies and allocation lifetime stay explicit.
   'unicorn/consistent-function-scoping': 'error',
   // [architectural-prevention] Guard optional loop sources instead of constructing empty fallback collections solely to perform no iterations.
@@ -117,4 +117,4 @@ const unicornArchitectureRules: Linter.RulesRecord = {
   'unicorn/require-passive-events': 'error',
 };
 
-export { unicornArchitectureRules };
+

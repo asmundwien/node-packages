@@ -1,5 +1,6 @@
-import { RuleTester } from "../../test/rule-tester.ts";
-import { noUnsafeDictionaryTypeRule } from "../no-unsafe-dictionary-type.ts";
+import { RuleTester } from "../test/rule-tester.ts";
+
+import { noUnsafeDictionaryTypeRule } from "./no-unsafe-dictionary-type.ts";
 
 
 const tester = new RuleTester();

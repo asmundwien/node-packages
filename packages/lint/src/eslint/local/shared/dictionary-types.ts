@@ -34,28 +34,41 @@ interface ResolvedType {
 	readonly substitutions: TypeAliasEnvironment;
 }
 
+const UNSAFE_DICTIONARY_VALUE = {
+	ANY: "any",
+	EMPTY_OBJECT: "empty-object",
+	OBJECT: "object",
+	UNION: "union",
+	UNKNOWN: "unknown",
+} as const;
+
+type UnsafeDictionaryValue = (typeof UNSAFE_DICTIONARY_VALUE)[keyof typeof UNSAFE_DICTIONARY_VALUE];
+
 interface UnsafeDictionary {
 	readonly kind: "unsafe-dictionary";
-	readonly unsafeValue: "any" | "empty-object" | "object" | "union" | "unknown";
+	readonly unsafeValue: UnsafeDictionaryValue;
 }
 
-type WideningTargetKind =
-	| "anonymous object"
-	| "generic container"
-	| "object"
-	| "open dictionary"
-	| "unknown";
+const WIDENING_TARGET_KIND = {
+	ANONYMOUS_OBJECT: "anonymous object",
+	GENERIC_CONTAINER: "generic container",
+	OBJECT: "object",
+	OPEN_DICTIONARY: "open dictionary",
+	UNKNOWN: "unknown",
+} as const;
 
-interface WideningTarget {
+type WideningTargetKind = (typeof WIDENING_TARGET_KIND)[keyof typeof WIDENING_TARGET_KIND];
+
+export interface WideningTarget {
 	readonly kind: WideningTargetKind;
 }
 
-interface TypeEnvironment {
+export interface TypeEnvironment {
 	readonly typeAliases: LexicalTypeAliasEnvironment;
 }
 
 
-function createTypeEnvironment(
+export function createTypeEnvironment(
 	program: ESTree.Program,
 	visitorKeys: Readonly<Record<string, readonly string[]>>,
 ): TypeEnvironment {
@@ -164,7 +177,7 @@ function unsafeIntersectionValue(
 	for (const member of type.types) {
 		const unsafe = unsafeDirectValue(member, environment, substitutions, resolvingAliases);
 
-		if (unsafe === "any") {return "any";}
+		if (unsafe === UNSAFE_DICTIONARY_VALUE.ANY) {return UNSAFE_DICTIONARY_VALUE.ANY;}
 
 		firstUnsafe ??= unsafe;
 
@@ -182,20 +195,20 @@ function unsafeDirectValue(
 ): UnsafeDictionary["unsafeValue"] | null {
 	const unwrapped = unwrapTransparentType(type);
 
-	if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword) {return "unknown";}
+	if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword) {return UNSAFE_DICTIONARY_VALUE.UNKNOWN;}
 
-	if (unwrapped.type === AST_NODE_TYPES.TSAnyKeyword) {return "any";}
+	if (unwrapped.type === AST_NODE_TYPES.TSAnyKeyword) {return UNSAFE_DICTIONARY_VALUE.ANY;}
 
-	if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return "object";}
+	if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return UNSAFE_DICTIONARY_VALUE.OBJECT;}
 
 	if (unwrapped.type === AST_NODE_TYPES.TSTypeLiteral && isEffectivelyEmptyTypeLiteral(unwrapped))
-		{return "empty-object";}
+		{return UNSAFE_DICTIONARY_VALUE.EMPTY_OBJECT;}
 
 	if (unwrapped.type === AST_NODE_TYPES.TSUnionType) {
 		return unwrapped.types.some(
 			(member) => unsafeDirectValue(member, environment, substitutions, resolvingAliases) !== null,
 		)
-			? "union"
+			? UNSAFE_DICTIONARY_VALUE.UNION
 			: null;
 	}
 
@@ -231,7 +244,7 @@ function unsafeDirectValue(
 	const interfaceDeclarations = visibleTypeInterfaces(name, unwrapped, environment.typeAliases);
 
 	if (interfaceDeclarations.length > 0) {
-		return isEffectivelyEmptyInterface(interfaceDeclarations) ? "empty-object" : null;
+		return isEffectivelyEmptyInterface(interfaceDeclarations) ? UNSAFE_DICTIONARY_VALUE.EMPTY_OBJECT : null;
 	}
 
 	const alias = visibleTypeAlias(name, unwrapped, environment.typeAliases);
@@ -333,7 +346,7 @@ function dictionaryValueTypes(
 	return dictionaryValueTypes(alias.typeAnnotation, environment, nextSubstitutions, nextResolving);
 }
 
-function classifyUnsafeDictionaryValue(
+export function classifyUnsafeDictionaryValue(
 	valueType: ESTree.TypeNode,
 	environment: TypeEnvironment,
 ): UnsafeDictionary | null {
@@ -342,7 +355,7 @@ function classifyUnsafeDictionaryValue(
 	return unsafeValue === null ? null : { kind: "unsafe-dictionary", unsafeValue };
 }
 
-function classifyUnsafeDictionary(
+export function classifyUnsafeDictionary(
 	type: ESTree.TypeNode,
 	environment: TypeEnvironment,
 ): UnsafeDictionary | null {
@@ -362,25 +375,25 @@ function classifyUnsafeDictionary(
 	return null;
 }
 
-function classifyWideningTarget(
+export function classifyWideningTarget(
 	type: ESTree.TypeNode,
 	environment: TypeEnvironment,
 ): WideningTarget | null {
 	const unwrapped = unwrapTransparentType(type);
 
-	if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword) {return { kind: "unknown" };}
+	if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword) {return { kind: WIDENING_TARGET_KIND.UNKNOWN };}
 
-	if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return { kind: "object" };}
+	if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return { kind: WIDENING_TARGET_KIND.OBJECT };}
 
 	if (unwrapped.type === AST_NODE_TYPES.TSTypeLiteral) {
 		if (unwrapped.members.length === 0) {return null;}
 
 		return unwrapped.members.some((member) => member.type === AST_NODE_TYPES.TSIndexSignature)
-			? { kind: "open dictionary" }
-			: { kind: "anonymous object" };
+			? { kind: WIDENING_TARGET_KIND.OPEN_DICTIONARY }
+			: { kind: WIDENING_TARGET_KIND.ANONYMOUS_OBJECT };
 	}
 
-	if (unwrapped.type === AST_NODE_TYPES.TSMappedType) {return { kind: "open dictionary" };}
+	if (unwrapped.type === AST_NODE_TYPES.TSMappedType) {return { kind: WIDENING_TARGET_KIND.OPEN_DICTIONARY };}
 
 	if (unwrapped.type !== AST_NODE_TYPES.TSTypeReference) {return null;}
 
@@ -396,7 +409,7 @@ function classifyWideningTarget(
 
 	if (name === "Record" && isBuiltIn(name, unwrapped, environment)) {
 		return hasBroadRecordKey(unwrapped, environment, new Map())
-			? { kind: "open dictionary" }
+			? { kind: WIDENING_TARGET_KIND.OPEN_DICTIONARY }
 			: null;
 	}
 
@@ -417,7 +430,7 @@ function classifyWideningTarget(
 						new Set([alias]),
 					);
 
-		return resolved?.kind === "open dictionary" ? { kind: "generic container" } : null;
+		return resolved?.kind === WIDENING_TARGET_KIND.OPEN_DICTIONARY ? { kind: WIDENING_TARGET_KIND.GENERIC_CONTAINER } : null;
 	}
 
 	const substitutions = aliasSubstitution(alias, unwrapped, new Map(), new Set());
@@ -514,19 +527,19 @@ function classifyAliasBroadTarget(
 ): WideningTarget | null {
 	const unwrapped = unwrapTransparentType(type);
 
-	if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword) {return { kind: "unknown" };}
+	if (unwrapped.type === AST_NODE_TYPES.TSUnknownKeyword) {return { kind: WIDENING_TARGET_KIND.UNKNOWN };}
 
-	if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return { kind: "object" };}
+	if (unwrapped.type === AST_NODE_TYPES.TSObjectKeyword) {return { kind: WIDENING_TARGET_KIND.OBJECT };}
 
 	if (unwrapped.type === AST_NODE_TYPES.TSTypeLiteral) {
 		return unwrapped.members.some((member) => member.type === AST_NODE_TYPES.TSIndexSignature)
-			? { kind: "open dictionary" }
+			? { kind: WIDENING_TARGET_KIND.OPEN_DICTIONARY }
 			: null;
 	}
 
 	if (unwrapped.type === AST_NODE_TYPES.TSMappedType) {
 		return isBroadMappedKey(unwrapped.constraint, environment, substitutions, resolvingAliases)
-			? { kind: "open dictionary" }
+			? { kind: WIDENING_TARGET_KIND.OPEN_DICTIONARY }
 			: null;
 	}
 
@@ -557,7 +570,7 @@ function classifyAliasBroadTarget(
 
 	if (name === "Record" && isBuiltIn(name, unwrapped, environment)) {
 		return hasBroadRecordKey(unwrapped, environment, substitutions, resolvingAliases)
-			? { kind: "open dictionary" }
+			? { kind: WIDENING_TARGET_KIND.OPEN_DICTIONARY }
 			: null;
 	}
 
@@ -580,7 +593,7 @@ function classifyAliasBroadTarget(
 	);
 }
 
-function isKnownEvidenceExpression(expression: ESTree.Expression): boolean {
+export function isKnownEvidenceExpression(expression: ESTree.Expression): boolean {
 	let current = expression;
 
 	while (
@@ -604,12 +617,4 @@ function isKnownEvidenceExpression(expression: ESTree.Expression): boolean {
 	);
 }
 
-export {
-	type TypeEnvironment,
-	type WideningTarget,
-	classifyUnsafeDictionary,
-	classifyUnsafeDictionaryValue,
-	classifyWideningTarget,
-	createTypeEnvironment,
-	isKnownEvidenceExpression,
-};
+

@@ -5,11 +5,11 @@ import { unicornSafetyRules } from './unicorn-safety-rules.ts';
 
 import type { Linter } from 'eslint';
 
-const unicornRules: Linter.RulesRecord = {
+export const unicornRules: Linter.RulesRecord = {
   ...unicornApiRules,
   ...unicornArchitectureRules,
   ...unicornConventionRules,
   ...unicornSafetyRules,
 };
 
-export { unicornRules };
+

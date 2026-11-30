@@ -1,8 +1,8 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
-import type { CreateRule, ESTree } from '../types.ts';
+import type { Context, CreateRule, ESTree } from '../types.ts';
 
-const frameworkFilenames: Readonly<Record<string, true>> = {
+const frameworkFilenames = {
   default: true,
   error: true,
   forbidden: true,
@@ -19,48 +19,170 @@ const frameworkFilenames: Readonly<Record<string, true>> = {
   route: true,
   template: true,
   unauthorized: true,
-};
+} satisfies Readonly<Record<string, true>>;
 
 function isCallableInitializer(node: ESTree.Expression | null): boolean {
-  if (node === null) {
-    return false;
+  let expression = node;
+
+  while (expression !== null) {
+    if (
+      expression.type === AST_NODE_TYPES.ArrowFunctionExpression ||
+      expression.type === AST_NODE_TYPES.FunctionExpression
+    ) {
+      return true;
+    }
+
+    if (
+      expression.type !== AST_NODE_TYPES.TSAsExpression &&
+      expression.type !== AST_NODE_TYPES.TSSatisfiesExpression &&
+      expression.type !== AST_NODE_TYPES.TSNonNullExpression &&
+      expression.type !== AST_NODE_TYPES.TSTypeAssertion
+    ) {
+      return false;
+    }
+
+    ({ expression } = expression);
   }
 
-  switch (node.type) {
-    case AST_NODE_TYPES.ArrowFunctionExpression:
-    case AST_NODE_TYPES.FunctionExpression:
-      return true;
-    case AST_NODE_TYPES.TSAsExpression:
-    case AST_NODE_TYPES.TSSatisfiesExpression:
-    case AST_NODE_TYPES.TSNonNullExpression:
-    case AST_NODE_TYPES.TSTypeAssertion:
-      return isCallableInitializer(node.expression);
-    default:
-      return false;
-  }
+  return false;
 }
 
 function kebabName(name: string): string {
   return name
-    .replace(/([A-Z]+)([A-Z][a-z])/gu, '$1-$2')
-    .replace(/([a-z\d])([A-Z])/gu, '$1-$2')
-    .replace(/_/gu, '-')
+    .replaceAll(/(?<acronym>[A-Z]+)(?<word>[A-Z][a-z])/gu, '$<acronym>-$<word>')
+    .replaceAll(/(?<lower>[a-z\d])(?<upper>[A-Z])/gu, '$<lower>-$<upper>')
+    .replaceAll('_', '-')
     .toLowerCase();
 }
 
+function collectLocalDeclaration(declaration: ESTree.Node, callables: Set<string>): void {
+  if (
+    (declaration.type === AST_NODE_TYPES.FunctionDeclaration ||
+      declaration.type === AST_NODE_TYPES.TSDeclareFunction) &&
+    declaration.id !== null
+  ) {
+    callables.add(declaration.id.name);
+  } else if (declaration.type === AST_NODE_TYPES.VariableDeclaration) {
+    for (const binding of declaration.declarations) {
+      if (binding.id.type === AST_NODE_TYPES.Identifier && isCallableInitializer(binding.init)) {
+        callables.add(binding.id.name);
+      }
+    }
+  }
+}
+
+function collectLocalCallables(program: ESTree.Program): Set<string> {
+  const callables = new Set<string>();
+
+  for (const statement of program.body) {
+    if (statement.type === AST_NODE_TYPES.ExportNamedDeclaration) {
+      if (statement.declaration !== null) {
+        collectLocalDeclaration(statement.declaration, callables);
+      }
+    } else if (statement.type === AST_NODE_TYPES.ExportDefaultDeclaration) {
+      collectLocalDeclaration(statement.declaration, callables);
+    } else {
+      collectLocalDeclaration(statement, callables);
+    }
+  }
+
+  return callables;
+}
+
+function collectPublicDeclaration(
+  declaration: ESTree.Node,
+  localCallables: ReadonlySet<string>,
+  publicCallables: Map<string, ESTree.Node>,
+): void {
+  if (
+    (declaration.type === AST_NODE_TYPES.FunctionDeclaration ||
+      declaration.type === AST_NODE_TYPES.TSDeclareFunction) &&
+    declaration.id !== null
+  ) {
+    publicCallables.set(declaration.id.name, declaration.id);
+  } else if (declaration.type === AST_NODE_TYPES.VariableDeclaration) {
+    for (const binding of declaration.declarations) {
+      if (binding.id.type === AST_NODE_TYPES.Identifier && localCallables.has(binding.id.name)) {
+        publicCallables.set(binding.id.name, binding.id);
+      }
+    }
+  }
+}
+
+function collectNamedExports(
+  statement: ESTree.ExportNamedDeclaration,
+  localCallables: ReadonlySet<string>,
+  publicCallables: Map<string, ESTree.Node>,
+): void {
+  if (statement.exportKind === 'type' || statement.source !== null) {
+    return;
+  }
+
+  if (statement.declaration !== null) {
+    collectPublicDeclaration(statement.declaration, localCallables, publicCallables);
+  }
+
+  for (const specifier of statement.specifiers) {
+    if (specifier.exportKind === 'type' || !localCallables.has(specifier.local.name)) {
+      continue;
+    }
+
+    const publicName = specifier.exported.type === AST_NODE_TYPES.Identifier
+      ? specifier.exported.name
+      : specifier.exported.value;
+
+    publicCallables.set(publicName === 'default' ? specifier.local.name : publicName, specifier.exported);
+  }
+}
+
+function collectPublicCallables(
+  program: ESTree.Program,
+  localCallables: ReadonlySet<string>,
+): Map<string, ESTree.Node> {
+  const publicCallables = new Map<string, ESTree.Node>();
+
+  for (const statement of program.body) {
+    if (statement.type === AST_NODE_TYPES.ExportNamedDeclaration) {
+      collectNamedExports(statement, localCallables, publicCallables);
+    } else if (statement.type === AST_NODE_TYPES.ExportDefaultDeclaration) {
+      if (statement.declaration.type === AST_NODE_TYPES.Identifier) {
+        if (localCallables.has(statement.declaration.name)) {
+          publicCallables.set(statement.declaration.name, statement.declaration);
+        }
+      } else {
+        collectPublicDeclaration(statement.declaration, localCallables, publicCallables);
+      }
+    }
+  }
+
+  return publicCallables;
+}
+
+function reportFilename(context: Context, program: ESTree.Program, basename: string): void {
+  const publicCallables = collectPublicCallables(program, collectLocalCallables(program));
+
+  if (publicCallables.size !== 1) {
+    return;
+  }
+
+  const extension = basename.slice(basename.lastIndexOf('.'));
+
+  for (const [name, node] of publicCallables) {
+    const expected = `${kebabName(name)}${extension}`;
+
+    if (basename !== expected) {
+      context.report({
+        data: { expected, name },
+        messageId: 'filenameMatchesExport',
+        node,
+      });
+    }
+  }
+}
+
 export const filenameMatchesExportRule: CreateRule = {
-  meta: {
-    type: 'suggestion',
-    docs: {
-      description: 'Match a module filename to its single public function or component.',
-    },
-    schema: [],
-    messages: {
-      filenameMatchesExport: 'Name this file "{{expected}}" to match its public callable "{{name}}".',
-    },
-  },
   create(context) {
-    const filename = context.filename.replace(/\\/gu, '/');
+    const filename = context.filename.replaceAll('\\', '/');
     const basename = filename.slice(filename.lastIndexOf('/') + 1);
     const extension = /\.(?:[cm]?[jt]s|[jt]sx)$/u.exec(basename)?.[0];
 
@@ -72,7 +194,7 @@ export const filenameMatchesExportRule: CreateRule = {
 
     if (
       stem === 'index' ||
-      frameworkFilenames[stem] === true ||
+      Object.hasOwn(frameworkFilenames, stem) ||
       /(?:^|\.)(?:test|spec|stories|story|config)(?:\.|$)/u.test(stem) ||
       /(?:^|\/)(?:__tests__|__mocks__|__stories__|tests?|stories)(?:\/|$)/u.test(filename)
     ) {
@@ -81,102 +203,18 @@ export const filenameMatchesExportRule: CreateRule = {
 
     return {
       'Program:exit'(program: ESTree.Program) {
-        const localCallables = new Set<string>();
-        const publicCallables = new Map<string, ESTree.Node>();
-
-        function collectDeclaration(declaration: ESTree.Node): void {
-          if (
-            (declaration.type === AST_NODE_TYPES.FunctionDeclaration ||
-              declaration.type === AST_NODE_TYPES.TSDeclareFunction) &&
-            declaration.id !== null
-          ) {
-            localCallables.add(declaration.id.name);
-          } else if (declaration.type === AST_NODE_TYPES.VariableDeclaration) {
-            for (const binding of declaration.declarations) {
-              if (binding.id.type === AST_NODE_TYPES.Identifier && isCallableInitializer(binding.init)) {
-                localCallables.add(binding.id.name);
-              }
-            }
-          }
-        }
-
-        function collectPublicDeclaration(declaration: ESTree.Node): void {
-          if (
-            (declaration.type === AST_NODE_TYPES.FunctionDeclaration ||
-              declaration.type === AST_NODE_TYPES.TSDeclareFunction) &&
-            declaration.id !== null
-          ) {
-            publicCallables.set(declaration.id.name, declaration.id);
-          } else if (declaration.type === AST_NODE_TYPES.VariableDeclaration) {
-            for (const binding of declaration.declarations) {
-              if (binding.id.type === AST_NODE_TYPES.Identifier && localCallables.has(binding.id.name)) {
-                publicCallables.set(binding.id.name, binding.id);
-              }
-            }
-          }
-        }
-
-        for (const statement of program.body) {
-          if (statement.type === AST_NODE_TYPES.ExportNamedDeclaration) {
-            if (statement.declaration !== null) {
-              collectDeclaration(statement.declaration);
-            }
-          } else if (statement.type === AST_NODE_TYPES.ExportDefaultDeclaration) {
-            collectDeclaration(statement.declaration);
-          } else {
-            collectDeclaration(statement);
-          }
-        }
-
-        for (const statement of program.body) {
-          if (statement.type === AST_NODE_TYPES.ExportNamedDeclaration) {
-            if (statement.exportKind === 'type' || statement.source !== null) {
-              continue;
-            }
-
-            if (statement.declaration !== null) {
-              collectPublicDeclaration(statement.declaration);
-            }
-
-            for (const specifier of statement.specifiers) {
-              if (specifier.exportKind === 'type' || specifier.local.type !== AST_NODE_TYPES.Identifier) {
-                continue;
-              }
-
-              if (localCallables.has(specifier.local.name)) {
-                const publicName = specifier.exported.type === AST_NODE_TYPES.Identifier
-                  ? specifier.exported.name
-                  : specifier.exported.value;
-                publicCallables.set(publicName === 'default' ? specifier.local.name : publicName, specifier.exported);
-              }
-            }
-          } else if (statement.type === AST_NODE_TYPES.ExportDefaultDeclaration) {
-            if (statement.declaration.type === AST_NODE_TYPES.Identifier) {
-              if (localCallables.has(statement.declaration.name)) {
-                publicCallables.set(statement.declaration.name, statement.declaration);
-              }
-            } else {
-              collectPublicDeclaration(statement.declaration);
-            }
-          }
-        }
-
-        if (publicCallables.size !== 1) {
-          return;
-        }
-
-        for (const [name, node] of publicCallables) {
-          const expectedStem = kebabName(name);
-
-          if (stem !== expectedStem) {
-            context.report({
-              node,
-              messageId: 'filenameMatchesExport',
-              data: { expected: `${expectedStem}${extension}`, name },
-            });
-          }
-        }
+        reportFilename(context, program, basename);
       },
     };
+  },
+  meta: {
+    docs: {
+      description: 'Match a module filename to its single public function or component.',
+    },
+    messages: {
+      filenameMatchesExport: 'Name this file "{{expected}}" to match its public callable "{{name}}".',
+    },
+    schema: [],
+    type: 'suggestion',
   },
 };

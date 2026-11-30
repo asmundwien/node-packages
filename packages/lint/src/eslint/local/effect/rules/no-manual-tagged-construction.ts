@@ -11,7 +11,7 @@ import {
 
 import type { CreateRule } from "../../types.ts";
 
-const noManualTaggedConstructionRule: CreateRule = {
+export const noManualTaggedConstructionRule: CreateRule = {
 	create(context) {
 		return {
 			ObjectExpression(node) {
@@ -45,4 +45,4 @@ const noManualTaggedConstructionRule: CreateRule = {
 	},
 };
 
-export { noManualTaggedConstructionRule };
+

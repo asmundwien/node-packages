@@ -8,7 +8,7 @@ type VisitorKeys = Readonly<Record<string, readonly string[]>>;
 /**
 Visit parser-owned child fields without allocating a child list.
 */
-function forEachChild(
+export function forEachChild(
 	node: ESTree.Node,
 	visitorKeys: VisitorKeys,
 	visit: (child: ESTree.Node) => void,
@@ -55,7 +55,7 @@ function hasInferTypeParameter(
 /**
 Find the nearest lexical scope that binds this type parameter name.
 */
-function lexicalTypeParameterScope(
+export function lexicalTypeParameterScope(
 	name: string,
 	node: ESTree.Node,
 	visitorKeys: VisitorKeys,
@@ -94,4 +94,4 @@ function lexicalTypeParameterScope(
 	return undefined;
 }
 
-export { forEachChild, lexicalTypeParameterScope };
+

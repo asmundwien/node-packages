@@ -3,10 +3,10 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import { createPaddingLineRule } from "../vendor/eslint-stylistic/padding-line-between-statements.ts";
+import { createPaddingLineRule } from "../vendor/eslint-stylistic/create-padding-line-rule.ts";
 
 import type { CreateRule, ESTree, SourceCode } from "../types.ts";
-import type { NodeTestObject } from "../vendor/eslint-stylistic/padding-line-between-statements.ts";
+import type { NodeTestObject } from "../vendor/eslint-stylistic/create-padding-line-rule.ts";
 
 /**
 A `const`/`let`/`var`/`using` declaration, optionally exported, written on one line.

@@ -22,7 +22,7 @@ import type {
   PaddingType,
   SelectorOption,
   StatementMatcher,
-} from './padding-line-options.d.ts'
+} from './padding-line-options.js'
 
 type ASTNode = ESTree.Node
 
@@ -41,7 +41,7 @@ type NodeTest = (
   sourceCode: SourceCode,
 ) => boolean
 
-interface NodeTestObject {
+export interface NodeTestObject {
   test: NodeTest
 }
 
@@ -632,7 +632,7 @@ Build the vendored padding rule with caller-owned, typed policy options.
 `statementTypes` registers caller-defined statement types, looked up before
 the upstream table, for syntax the upstream matchers do not distinguish.
 */
-function createPaddingLineRule<Extra extends string = never>(
+export function createPaddingLineRule<Extra extends string = never>(
   options: PolicyOptions<NoInfer<Extra>>,
   statementTypes?: Record<Extra, NodeTestObject>,
 ): CreateRule {
@@ -977,6 +977,6 @@ return {
 }
 }
 
-export { createPaddingLineRule };
 
-export type { NodeTestObject };
+
+

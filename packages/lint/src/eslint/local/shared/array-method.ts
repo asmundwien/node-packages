@@ -1,6 +1,6 @@
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "./scope.ts";
+import { resolveVariable } from "./resolve-variable.ts";
 import { createTypeAliasEnvironment, hasVisibleTypeBinding } from "./type-alias-resolution.ts";
 
 import type { ESTree, SourceCode, Variable } from "../types.ts";
@@ -8,7 +8,7 @@ import type { ESTree, SourceCode, Variable } from "../types.ts";
 /**
 Unwrap syntax-only wrappers when inspecting array methods and accumulator references.
 */
-function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
+export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
   let current = node;
 
   while (
@@ -27,7 +27,7 @@ function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
 /**
 Resolve a local binding by scope, not by identifier spelling.
 */
-function resolveArrayBinding(sourceCode: SourceCode, node: ESTree.Node): Variable | null {
+export function resolveArrayBinding(sourceCode: SourceCode, node: ESTree.Node): Variable | null {
   const current = unwrapArrayExpression(node);
 
   return current.type === AST_NODE_TYPES.Identifier ? resolveVariable(sourceCode, current) : null;
@@ -36,7 +36,7 @@ function resolveArrayBinding(sourceCode: SourceCode, node: ESTree.Node): Variabl
 /**
 Read static method names, including computed string literals, without evaluating expressions.
 */
-function arrayMethodTarget(
+export function arrayMethodTarget(
   node: ESTree.Node,
 ): { readonly name: string; readonly object: ESTree.Node } | null {
   const current = unwrapArrayExpression(node);
@@ -77,7 +77,7 @@ function isArrayAnnotation(sourceCode: SourceCode, type: ESTree.TypeNode): boole
 /**
 Recognize local array evidence; unknown receivers and iterator pipelines are deliberately excluded.
 */
-function isKnownArrayExpression(
+export function isKnownArrayExpression(
   sourceCode: SourceCode,
   node: ESTree.Node,
   visited = new Set<Variable>(),
@@ -125,4 +125,4 @@ function isKnownArrayExpression(
   return false;
 }
 
-export { arrayMethodTarget, isKnownArrayExpression, resolveArrayBinding, unwrapArrayExpression };
+

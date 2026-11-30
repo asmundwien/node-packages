@@ -9,7 +9,7 @@ import {
 
 import type { CreateRule } from "../../types.ts";
 
-const noManualTagComparisonRule: CreateRule = {
+export const noManualTagComparisonRule: CreateRule = {
 	create(context) {
 		return {
 			BinaryExpression(node) {
@@ -50,4 +50,4 @@ const noManualTagComparisonRule: CreateRule = {
 	},
 };
 
-export { noManualTagComparisonRule };
+

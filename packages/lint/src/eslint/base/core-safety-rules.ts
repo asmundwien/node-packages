@@ -9,12 +9,12 @@ const maximumFunctionLines = 50;
 const maximumFunctionStatements = 10;
 const maximumParameters = 3;
 
-const restrictedProperties = [{
+export const restrictedProperties = [{
   message: 'Use toSpliced() for an updated copy or slice() for removed elements; return the result explicitly.',
   property: 'splice',
 }];
 
-const coreSafetyRules: Linter.RulesRecord = {
+export const coreSafetyRules: Linter.RulesRecord = {
   // [correctness] Return values from array transformation callbacks so missing returns do not silently produce undefined elements.
   'array-callback-return': 'error',
   // [architectural-prevention] Keep instance methods dependent on instance state so class ownership does not hide otherwise standalone behavior.
@@ -207,4 +207,4 @@ const coreSafetyRules: Linter.RulesRecord = {
   'valid-typeof': 'error',
 };
 
-export { coreSafetyRules, restrictedProperties };
+

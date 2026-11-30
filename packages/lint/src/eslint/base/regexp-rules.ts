@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const regexpRules: Linter.RulesRecord = {
+export const regexpRules: Linter.RulesRecord = {
   // [correctness] Reject quantifiers over possibly empty expressions because their counts can misrepresent the minimum accepted input length.
   'regexp/confusing-quantifier': 'error',
   // [correctness] Catch regex elements that contradict nearby assertions before an intended matching branch becomes impossible.
@@ -39,4 +39,4 @@ const regexpRules: Linter.RulesRecord = {
   'regexp/no-zero-quantifier': 'error',
 };
 
-export { regexpRules };
+

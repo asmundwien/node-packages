@@ -3,7 +3,7 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "../shared/scope.ts";
+import { resolveVariable } from "../shared/resolve-variable.ts";
 
 import type { CreateRule, ESTree, SourceCode } from "../types.ts";
 

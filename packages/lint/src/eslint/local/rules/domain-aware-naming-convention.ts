@@ -1,9 +1,10 @@
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 import { plugin } from 'typescript-eslint';
 
 import { isCanonicalDomainProperty } from '../shared/finite-domains.ts';
 
-import type { TSESLint } from '@typescript-eslint/utils';
 import type { ESTree } from '../types.ts';
+import type { TSESLint } from '@typescript-eslint/utils';
 
 // SAFETY: typescript-eslint reexports the upstream plugin, including its rule modules, but CompatiblePlugin omits their types.
 const typedPlugin = plugin as typeof plugin & { rules: Record<string, TSESLint.RuleModule<string, unknown[]>> };
@@ -25,7 +26,7 @@ export const domainAwareNamingConventionRule: typeof namingConventionRule = {
     return {
       ...listeners,
       [objectPropertySelector](node: ESTree.Property) {
-        if (node.key.type === 'Identifier' && isCanonicalDomainProperty(context.sourceCode, node)) {
+        if (node.key.type === AST_NODE_TYPES.Identifier && isCanonicalDomainProperty(context.sourceCode, node)) {
           return;
         }
 

@@ -17,7 +17,7 @@ import {
 	functionParameterTypeAnnotation,
 	hasUnknownType,
 } from "../shared/function-parameters.ts";
-import { resolveVariable } from "../shared/scope.ts";
+import { resolveVariable } from "../shared/resolve-variable.ts";
 import { doesResolvedTypeMatch, visibleTypeAlias } from "../shared/type-alias-resolution.ts";
 
 import type { CreateRule, ESTree, SourceCode, Variable } from "../types.ts";

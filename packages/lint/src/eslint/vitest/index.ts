@@ -22,7 +22,7 @@ const runnerConfigFiles = [
   '**/.mocharc.*',
 ];
 
-const vitest: Linter.Config[] = defineConfig({
+export const vitest: Linter.Config[] = defineConfig({
   files: testFiles,
   ignores: runnerConfigFiles,
   name: '@asmundwien/lint/vitest',
@@ -232,4 +232,4 @@ const vitest: Linter.Config[] = defineConfig({
   settings: { vitest: { typecheck: true } },
 });
 
-export { vitest };
+

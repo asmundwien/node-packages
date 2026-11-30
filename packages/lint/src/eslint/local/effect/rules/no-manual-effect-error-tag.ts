@@ -10,7 +10,7 @@ import {
 
 import type { CreateRule } from "../../types.ts";
 
-const noManualEffectErrorTagRule: CreateRule = {
+export const noManualEffectErrorTagRule: CreateRule = {
 	create(context) {
 		return {
 			BinaryExpression(node) {
@@ -58,4 +58,4 @@ const noManualEffectErrorTagRule: CreateRule = {
 	},
 };
 
-export { noManualEffectErrorTagRule };
+

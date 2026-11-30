@@ -11,7 +11,7 @@ import { typeSafety } from './type-safety.ts';
 
 import type { Linter } from 'eslint';
 
-const typescript: Linter.Config[] = defineConfig({
+export const typescript: Linter.Config[] = defineConfig({
   files: ['**/*.{ts,tsx,mts,cts}'],
   languageOptions: {
     parser,
@@ -35,4 +35,4 @@ const typescript: Linter.Config[] = defineConfig({
   },
 });
 
-export { typescript };
+

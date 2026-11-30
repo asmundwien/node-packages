@@ -1,7 +1,4 @@
 import { filenameMatchesExportRule } from './rules/filename-matches-export.ts';
-import { preferDirectNamedExportsRule } from './rules/prefer-direct-named-exports.ts';
-import { requireCanonicalStringDomainRule } from './rules/require-canonical-string-domain.ts';
-import { requireColocatedUnitTestsRule } from './rules/require-colocated-unit-tests.ts';
 import { noArrayFilterMapRule } from './rules/no-array-filter-map.ts';
 import { noChainedTypeAssertionsRule } from './rules/no-chained-type-assertions.ts';
 import { noConditionalEmptyObjectSpreadRule } from './rules/no-conditional-empty-object-spread.ts';
@@ -18,6 +15,9 @@ import { noUnknownReturnsRule } from './rules/no-unknown-returns.ts';
 import { noUnknownTypeAliasesRule } from './rules/no-unknown-type-aliases.ts';
 import { noUnsafeDictionaryTypeRule } from './rules/no-unsafe-dictionary-type.ts';
 import { noWidenThenAssertRule } from './rules/no-widen-then-assert.ts';
+import { preferDirectNamedExportsRule } from './rules/prefer-direct-named-exports.ts';
+import { requireCanonicalStringDomainRule } from './rules/require-canonical-string-domain.ts';
+import { requireColocatedUnitTestsRule } from './rules/require-colocated-unit-tests.ts';
 import { requireReadableSpacingRule } from './rules/require-readable-spacing.ts';
 import { requireSafetyCommentForTypeAssertionRule } from './rules/require-safety-comment-for-type-assertion.ts';
 
@@ -28,9 +28,6 @@ const plugin: TSESLint.FlatConfig.Plugin = {
   meta: { name: '@asmundwien/lint/local' },
   rules: {
     'filename-matches-export': filenameMatchesExportRule,
-    'prefer-direct-named-exports': preferDirectNamedExportsRule,
-    'require-canonical-string-domain': requireCanonicalStringDomainRule,
-    'require-colocated-unit-tests': requireColocatedUnitTestsRule,
     'no-array-filter-map': noArrayFilterMapRule,
     'no-chained-type-assertions': noChainedTypeAssertionsRule,
     'no-conditional-empty-object-spread': noConditionalEmptyObjectSpreadRule,
@@ -47,12 +44,15 @@ const plugin: TSESLint.FlatConfig.Plugin = {
     'no-unknown-type-aliases': noUnknownTypeAliasesRule,
     'no-unsafe-dictionary-type': noUnsafeDictionaryTypeRule,
     'no-widen-then-assert': noWidenThenAssertRule,
+    'prefer-direct-named-exports': preferDirectNamedExportsRule,
+    'require-canonical-string-domain': requireCanonicalStringDomainRule,
+    'require-colocated-unit-tests': requireColocatedUnitTestsRule,
     'require-readable-spacing': requireReadableSpacingRule,
     'require-safety-comment-for-type-assertion': requireSafetyCommentForTypeAssertionRule,
   },
 };
 
-const local: Linter.Config = {
+export const local: Linter.Config = {
   files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
   name: '@asmundwien/lint/local',
   // SAFETY: Native rule cases verify this JavaScript plugin; the two libraries expose different language-neutral plugin declarations.
@@ -60,12 +60,6 @@ const local: Linter.Config = {
   rules: {
     // [standardization] Match a single public operation to its filename so agents can locate the owning implementation deterministically.
     'local/filename-matches-export': 'error',
-    // [standardization] Export local declarations at their definitions so visibility changes do not require a separate export list edit.
-    'local/prefer-direct-named-exports': 'error',
-    // [standardization] Define finite string domains once as const objects and derive their types from those runtime values.
-    'local/require-canonical-string-domain': 'error',
-    // [standardization] Place unit tests beside their source while integration and E2E roots retain cross-module scenarios.
-    'local/require-colocated-unit-tests': 'error',
     // [architectural-prevention] Avoid adjacent eager array passes while retaining lazy iterator pipelines and their callback semantics.
     'local/no-array-filter-map': 'error',
     // [enforcement-integrity] Reject assertion chains that manufacture a type through an intermediate unchecked contract.
@@ -98,6 +92,12 @@ const local: Linter.Config = {
     'local/no-unsafe-dictionary-type': 'error',
     // [enforcement-integrity] Preserve type evidence instead of erasing it and asserting a narrower contract later.
     'local/no-widen-then-assert': 'error',
+    // [standardization] Export local declarations at their definitions so visibility changes do not require a separate export list edit.
+    'local/prefer-direct-named-exports': 'error',
+    // [standardization] Define finite string domains once as const objects and derive their types from those runtime values.
+    'local/require-canonical-string-domain': 'error',
+    // [standardization] Place unit tests beside their source while integration and E2E roots retain cross-module scenarios.
+    'local/require-colocated-unit-tests': 'error',
     // [standardization] Separate declarations and control flow with blank lines while retaining compact bindings and overloads.
     'local/require-readable-spacing': 'error',
     // [enforcement-integrity] Require a nearby nonempty SAFETY justification for every non-const type assertion.
@@ -105,4 +105,3 @@ const local: Linter.Config = {
   },
 };
 
-export { local };

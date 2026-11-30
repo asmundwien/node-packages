@@ -2,7 +2,7 @@ import type { Linter } from 'eslint';
 
 // Compiler delegations require a consumer tsc check with noCheck disabled.
 // Project Service supplies lint types but does not run compiler diagnostics.
-const compilerDelegations: Linter.RulesRecord = {
+export const compilerDelegations: Linter.RulesRecord = {
   // [correctness] Off (covered): Consumer tsc reports missing named exports with TS2305 for resolved module declarations; accurate dependency declarations are required for type/value export checking.
   'import-x/named': 'off',
   // [correctness] Off (covered): Consumer tsc rejects replacing class declarations with TS2629, preserving the declared constructor binding.
@@ -35,4 +35,4 @@ const compilerDelegations: Linter.RulesRecord = {
   'no-with': 'off',
 };
 
-export { compilerDelegations };
+

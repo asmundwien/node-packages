@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const coreConventionRules: Linter.RulesRecord = {
+export const coreConventionRules: Linter.RulesRecord = {
   // [standardization] Pair setters with getters so generated properties follow the selected readable-and-writable accessor contract rather than write-only interfaces.
   'accessor-pairs': 'error',
   // [standardization] Keep variable use inside its declaring block so reviewers can follow block boundaries even for function-scoped declarations.
@@ -190,4 +190,4 @@ const coreConventionRules: Linter.RulesRecord = {
   'yoda': 'error',
 };
 
-export { coreConventionRules };
+

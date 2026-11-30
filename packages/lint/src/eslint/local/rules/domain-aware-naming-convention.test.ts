@@ -1,19 +1,80 @@
+import { describe } from "vitest";
+
 import { RuleTester } from '../test/rule-tester.ts';
+
 import { domainAwareNamingConventionRule } from './domain-aware-naming-convention.ts';
 
 const tester = new RuleTester();
+
 const options = [{
-  selector: 'default',
   format: ['camelCase'],
+  selector: 'default',
 }, {
-  selector: 'variable',
   format: ['camelCase', 'UPPER_CASE'],
+  selector: 'variable',
 }, {
-  selector: 'typeLike',
   format: ['PascalCase'],
+  selector: 'typeLike',
 }];
 
-tester.run('@typescript-eslint/naming-convention', domainAwareNamingConventionRule, {
+const cases = {
+  invalid: [
+    {
+      code: 'const settings = { RETRY_COUNT: 2 };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const SETTINGS = { RETRY: "retry" } as const;',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'class Settings { RETRY_COUNT = 2; }',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const STATUS = { OPEN: "open", CLOSED: "closed" } as const; type Status = typeof STATUS[keyof typeof STATUS]; type bad_type = string;',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const STATUS = { OPEN: "open", CLOSED: "closed" } as const; type Status = typeof STATUS[keyof typeof STATUS]; const bad_name = STATUS.OPEN;',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const COUNTS = { TOTAL: 1 } as const; type Counts = typeof COUNTS[keyof typeof COUNTS];',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const HANDLERS = { OPEN: () => true } as const; type Handlers = typeof HANDLERS[keyof typeof HANDLERS];',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const NODES = { OPEN: { test: isNode } } as const; type Nodes = typeof NODES[keyof typeof NODES];',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const STATUS = { OPEN: "open" } as const; type Status = typeof STATUS[keyof typeof OTHER];',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const STATUS = { OPEN: "open" } as const; type Renamed = typeof STATUS[keyof typeof STATUS];',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+    {
+      code: 'const STATUS = { OPEN: "open" } as const; type Status = typeof STATUS[keyof typeof STATUS]; function local() { const STATUS = { OPEN: "open" } as const; }',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options,
+    },
+  ],
   valid: [
     {
       code: 'const STATUS = { OPEN: "open", CLOSED: "closed" } as const; type Status = typeof STATUS[keyof typeof STATUS];',
@@ -25,34 +86,23 @@ tester.run('@typescript-eslint/naming-convention', domainAwareNamingConventionRu
     },
     {
       code: 'const settings = { UPPER: 2 };',
-      options: [{ selector: 'default', format: null }],
+      options: [{ format: null, selector: 'default' }],
     },
-  ],
-  invalid: [
+    {
+      code: 'const STATUS = { OPEN: "open" } as const satisfies Record<string, string>; type Status = typeof STATUS[keyof typeof STATUS];',
+      options,
+    },
+    {
+      code: "const QUOTE = { DOUBLE: '\"', SINGLE: \"'\", ESCAPED: '\\u0061' } as const; type Quote = typeof QUOTE[keyof typeof QUOTE];",
+      options,
+    },
     {
       code: 'const settings = { RETRY_COUNT: 2 };',
-      options,
-      errors: [{ messageId: 'doesNotMatchFormat' }],
-    },
-    {
-      code: 'const SETTINGS = { RETRY: "retry" } as const;',
-      options,
-      errors: [{ messageId: 'doesNotMatchFormat' }],
-    },
-    {
-      code: 'class Settings { RETRY_COUNT = 2; }',
-      options,
-      errors: [{ messageId: 'doesNotMatchFormat' }],
-    },
-    {
-      code: 'const STATUS = { OPEN: "open", CLOSED: "closed" } as const; type Status = typeof STATUS[keyof typeof STATUS]; type bad_type = string;',
-      options,
-      errors: [{ messageId: 'doesNotMatchFormat' }],
-    },
-    {
-      code: 'const STATUS = { OPEN: "open", CLOSED: "closed" } as const; type Status = typeof STATUS[keyof typeof STATUS]; const bad_name = STATUS.OPEN;',
-      options,
-      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: [{ filter: '^RETRY_COUNT$', format: ['UPPER_CASE'], selector: 'objectLiteralProperty' }],
     },
   ],
+};
+
+describe("domain-aware naming", () => {
+  tester.run('@typescript-eslint/naming-convention', domainAwareNamingConventionRule, cases);
 });

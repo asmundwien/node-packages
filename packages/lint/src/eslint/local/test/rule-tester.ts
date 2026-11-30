@@ -10,7 +10,7 @@ ESLintRuleTester.itOnly = test.only;
 
 ESLintRuleTester.it = test;
 
-class RuleTester {
+export class RuleTester {
   readonly #tester: ESLintRuleTester;
 
   public constructor(config: ConstructorParameters<typeof ESLintRuleTester>[0] = {}) {
@@ -33,4 +33,4 @@ class RuleTester {
   }
 }
 
-export { RuleTester };
+

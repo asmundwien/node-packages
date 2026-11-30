@@ -1,6 +1,6 @@
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "../../shared/scope.ts";
+import { resolveVariable } from "../../shared/resolve-variable.ts";
 
 import type { ESTree, SourceCode } from "../../types.ts";
 
@@ -8,13 +8,13 @@ const broadEffectCatchMethods = new Set(["catch", "catchAll", "catchIf"]);
 
 const equalityOperators = new Set(["!=", "!==", "==", "==="]);
 
-function isStringLiteral(
+export function isStringLiteral(
 	node: ESTree.Node | null | undefined,
 ): node is ESTree.StringLiteral {
 	return node?.type === AST_NODE_TYPES.Literal && typeof node.value === "string";
 }
 
-function isTagMember(
+export function isTagMember(
 	node: ESTree.Node | null | undefined,
 ): node is ESTree.MemberExpression {
 	return node?.type === AST_NODE_TYPES.MemberExpression &&
@@ -26,7 +26,7 @@ function isTagMember(
 				node.property.value === "_tag"));
 }
 
-function tagMemberFromComparison(
+export function tagMemberFromComparison(
 	node: ESTree.BinaryExpression,
 ): ESTree.MemberExpression | undefined {
 	if (!equalityOperators.has(node.operator)) {return undefined;}
@@ -50,7 +50,7 @@ function isBroadEffectCatchCall(
 		broadEffectCatchMethods.has(node.callee.property.name);
 }
 
-function isInsideBroadEffectHandler(node: ESTree.Node): boolean {
+export function isInsideBroadEffectHandler(node: ESTree.Node): boolean {
 	if (node.type === AST_NODE_TYPES.Program) {return false;}
 
 	let { parent: current } = node;
@@ -72,7 +72,7 @@ function isInsideBroadEffectHandler(node: ESTree.Node): boolean {
 	return false;
 }
 
-function isReasonTagMember(node: ESTree.MemberExpression): boolean {
+export function isReasonTagMember(node: ESTree.MemberExpression): boolean {
 	return node.object.type === AST_NODE_TYPES.MemberExpression &&
 		((!node.object.computed &&
 			node.object.property.type === AST_NODE_TYPES.Identifier &&
@@ -82,7 +82,7 @@ function isReasonTagMember(node: ESTree.MemberExpression): boolean {
 				node.object.property.value === "reason"));
 }
 
-function propertyName(property: ESTree.Property): string | undefined {
+export function propertyName(property: ESTree.Property): string | undefined {
 	if (!property.computed && property.key.type === AST_NODE_TYPES.Identifier) {
 		return property.key.name;
 	}
@@ -132,7 +132,7 @@ function isEffectMatchImport(
 	});
 }
 
-function isMatchPatternObject(
+export function isMatchPatternObject(
 	sourceCode: SourceCode,
 	node: ESTree.ObjectExpression,
 ): boolean {
@@ -154,12 +154,4 @@ function isMatchPatternObject(
 	);
 }
 
-export {
-	isInsideBroadEffectHandler,
-	isMatchPatternObject,
-	isReasonTagMember,
-	isStringLiteral,
-	isTagMember,
-	propertyName,
-	tagMemberFromComparison,
-};
+

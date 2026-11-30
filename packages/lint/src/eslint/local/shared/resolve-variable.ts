@@ -5,7 +5,7 @@ import type { ESTree, SourceCode, Variable } from "../types.ts";
 /**
 Resolve a runtime identifier to its value binding, skipping type-only declarations.
 */
-function resolveVariable(
+export function resolveVariable(
 	sourceCode: SourceCode,
 	identifier: ESTree.Identifier,
 ): Variable | null {
@@ -31,4 +31,4 @@ function resolveVariable(
 	return null;
 }
 
-export { resolveVariable };
+
