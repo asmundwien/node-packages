@@ -1,12 +1,10 @@
 # Configuration policy
 
-The lint and compiler packages constrain agent-generated code to reduce human review burden. Choose constraints for a concrete risk or deliberate convention, not strictness alone. Prevention does not require a prior incident. Fix the underlying concern rather than evade a check.
+The lint and compiler packages constrain agent-generated code to reduce human review burden. Require a concrete risk or deliberate convention, not a prior incident. Fix the underlying concern rather than evade a check.
 
 ## Decision rationale
 
-Give each rule exactly one single-line rationale comment immediately before its configuration. Combine requirements and exceptions in that line. Do not wrap it or add separate rationale comments.
-
-Keep rationale beside each configuration decision, including overrides. Explain the chosen value and material tradeoffs. Label it with applicable purposes in this order:
+Put exactly one single-line rationale comment immediately before each configuration decision, including overrides. Explain the value, tradeoffs, requirements, and exceptions in that line. Use applicable purposes in this order:
 
 | Purpose                    | Intent                                                                        |
 | -------------------------- | ----------------------------------------------------------------------------- |
