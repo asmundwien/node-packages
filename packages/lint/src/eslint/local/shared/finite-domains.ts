@@ -26,7 +26,7 @@ export function isStringLiteral(node: ESTree.Node | null | undefined): node is E
 	return node?.type === AST_NODE_TYPES.Literal && (node.raw.startsWith('"') || node.raw.startsWith("'"));
 }
 
-export function isLiteralStringUnion(node: ESTree.TypeNode): boolean {
+function isLiteralStringUnion(node: ESTree.TypeNode): boolean {
 	const pending = [node];
 
 	while (pending.length > 0) {
