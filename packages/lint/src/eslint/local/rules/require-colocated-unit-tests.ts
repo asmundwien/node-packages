@@ -2,6 +2,7 @@
 Require unit tests to have a sibling source file; integration and E2E roots remain separate.
 */
 import { statSync } from 'node:fs';
+import path from 'node:path';
 
 import type { CreateRule } from '../types.ts';
 
@@ -16,7 +17,7 @@ export const requireColocatedUnitTestsRule: CreateRule = {
     const filename = context.filename.replaceAll('\\', '/');
     const match = /^(?<stem>.*)\.(?:test|spec)\.(?:[cm]?[jt]s|[jt]sx)$/u.exec(filename);
 
-    if (match === null || filename.split('/').some(segment => segment === 'integration' || segment === 'e2e')) {
+    if (match === null || path.relative(context.cwd, context.filename).replaceAll('\\', '/').split('/').some(segment => segment === 'integration' || segment === 'e2e')) {
       return {};
     }
 

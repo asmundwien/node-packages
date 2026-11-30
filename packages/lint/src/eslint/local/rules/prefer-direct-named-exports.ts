@@ -2,8 +2,8 @@ import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
 import type { Context, CreateRule, ESTree } from '../types.ts';
 
-function collectLocalNames(context: Context, program: ESTree.Program): ReadonlySet<string> {
-  const localNames = new Set<string>();
+function collectLocalNames(context: Context, program: ESTree.Program): ReadonlyMap<string, boolean> {
+  const localNames = new Map<string, boolean>();
 
   for (const statement of program.body) {
     const declaration = statement.type === AST_NODE_TYPES.ExportNamedDeclaration
@@ -14,13 +14,18 @@ function collectLocalNames(context: Context, program: ESTree.Program): ReadonlyS
       declaration === null ||
       declaration.type === AST_NODE_TYPES.ImportDeclaration ||
       declaration.type === AST_NODE_TYPES.TSImportEqualsDeclaration ||
-      declaration.type === AST_NODE_TYPES.ExportDefaultDeclaration
+      declaration.type === AST_NODE_TYPES.ExportDefaultDeclaration ||
+      (declaration.type === AST_NODE_TYPES.VariableDeclaration &&
+        (declaration.kind === 'using' || declaration.kind === 'await using'))
     ) {
       continue;
     }
 
+    const isTypeOnly = declaration.type === AST_NODE_TYPES.TSInterfaceDeclaration ||
+      declaration.type === AST_NODE_TYPES.TSTypeAliasDeclaration;
+
     for (const variable of context.sourceCode.getDeclaredVariables(declaration)) {
-      localNames.add(variable.name);
+      localNames.set(variable.name, isTypeOnly && localNames.get(variable.name) !== false);
     }
   }
 
@@ -30,7 +35,7 @@ function collectLocalNames(context: Context, program: ESTree.Program): ReadonlyS
 function reportExportList(
   context: Context,
   statement: ESTree.ExportNamedDeclaration,
-  localNames: ReadonlySet<string>,
+  localNames: ReadonlyMap<string, boolean>,
 ): void {
   if (statement.source !== null) {
     return;
@@ -38,6 +43,11 @@ function reportExportList(
 
   for (const specifier of statement.specifiers) {
     const localName = specifier.local.name;
+    const isTypeOnlyExport = statement.exportKind === 'type' || specifier.exportKind === 'type';
+
+    if (isTypeOnlyExport && localNames.get(localName) !== true) {
+      continue;
+    }
 
     const publicName = specifier.exported.type === AST_NODE_TYPES.Identifier
       ? specifier.exported.name

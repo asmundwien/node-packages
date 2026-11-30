@@ -4,8 +4,6 @@ import { setup } from "@asmundwien/lint/eslint";
 
 const pairSize = 2;
 
-const fixtureStatementLimit = 12;
-
 const classifierComplexityLimit = 30;
 const analysisParameterLimit = 4;
 const traversalStatementLimit = 25;
@@ -152,43 +150,6 @@ const config = defineConfig(
         { format: ["PascalCase"], selector: "typeLike" },
         { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
       ],
-    },
-  },
-  {
-    files: ["src/eslint/integration/consumer-assertions.test.ts"],
-    rules: {
-      // [correctness] Off (compatibility): This consumer-policy test imports the dev-only Vitest runner; other unpublished imports remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
-    },
-  },
-  {
-    files: ["src/eslint/integration/consumer-conventions.test.ts"],
-    rules: {
-      // [correctness] Off (compatibility): This consumer-policy test imports the dev-only Vitest runner; other unpublished imports remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
-    },
-  },
-  {
-    files: ["src/eslint/integration/consumer-effect.test.ts"],
-    rules: {
-      // [correctness] Off (compatibility): This consumer-policy test imports the dev-only Vitest runner; other unpublished imports remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
-    },
-  },
-  {
-    files: ["src/eslint/integration/consumer-fixtures.ts"],
-    rules: {
-      // [architectural-prevention] Off (scope): Seventy-five lines bound each reviewed temporary consumer fixture lifetime, including compiler setup and cleanup.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-      // [architectural-prevention] Off (scope): Twelve statements keep temporary files, compiler setup, diagnostics and cleanup under one fixture lifetime.
-      "max-statements": ["error", fixtureStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/integration/consumer.test.ts"],
-    rules: {
-      // [correctness] Off (scope): These native test entry points import the dev-only Vitest runner; installed copies require development dependencies and other unpublished imports remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
     },
   },
   {

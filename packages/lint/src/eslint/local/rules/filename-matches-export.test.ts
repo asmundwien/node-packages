@@ -15,6 +15,21 @@ const cases = {
         filename: '/src/wrong.ts',
       },
       {
+        code: 'export declare function readRecord(): void;',
+        errors: [{ ...error, data: { expected: 'read-record.d.ts', name: 'readRecord' } }],
+        filename: '/src/wrong.d.ts',
+      },
+      {
+        code: 'export declare function readRecord(): void;',
+        errors: [{ ...error, data: { expected: 'read-record.d.mts', name: 'readRecord' } }],
+        filename: '/src/wrong.d.mts',
+      },
+      {
+        code: 'export declare function readRecord(): void;',
+        errors: [{ ...error, data: { expected: 'read-record.d.cts', name: 'readRecord' } }],
+        filename: '/src/wrong.d.cts',
+      },
+      {
         code: 'export function getURL() {}',
         errors: [{ ...error, data: { expected: 'get-url.ts', name: 'getURL' } }],
         filename: '/src/get-u-r-l.ts',
@@ -87,6 +102,14 @@ const cases = {
     ],
     valid: [
       { code: 'export function readRecord() {}', filename: '/src/read-record.ts' },
+      { code: 'export declare function readRecord(): void;', filename: '/src/read-record.d.ts' },
+      { code: 'export declare function readRecord(): void;', filename: '/src/read-record.d.mts' },
+      { code: 'export declare function readRecord(): void;', filename: '/src/read-record.d.cts' },
+      { code: 'export declare function readRecord(): void;', filename: '/src/index.d.ts' },
+      { code: 'export declare function readRecord(): void;', filename: '/src/index.d.mts' },
+      { code: 'export declare function readRecord(): void;', filename: '/src/index.d.cts' },
+      { code: 'function readRecord() {} export type { readRecord };', filename: '/src/misc.ts' },
+      { code: 'function readRecord() {} export { type readRecord };', filename: '/src/misc.ts' },
       { code: 'export const RecordCard = () => <div />;', filename: '/src/record-card.tsx' },
       { code: 'export async function readRecord() {}', filename: '/src/read-record.mts' },
       { code: 'export function readRecord() {}', filename: '/src/read-record.js' },

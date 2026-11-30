@@ -34,6 +34,7 @@ export interface TypeAliasEnvironment {
 type ResolvedTypeMatcher = (
 	type: ESTree.TypeNode,
 	isMatchingType: (child: ESTree.TypeNode) => boolean,
+	matchChildWith: (child: ESTree.TypeNode, matcher: ResolvedTypeMatcher) => boolean,
 ) => boolean;
 
 const environmentsByProgram = new WeakMap<ESTree.Program, TypeAliasEnvironment>();
@@ -260,15 +261,12 @@ function aliasSubstitutions(
 /**
 Match a type after resolving visible aliases and substituting their type parameters.
 */
-export function doesResolvedTypeMatch(
-	type: ESTree.TypeNode,
-	environment: TypeAliasEnvironment,
-	isMatchingResolvedType: ResolvedTypeMatcher,
-): boolean {
+export function doesResolvedTypeMatch(type: ESTree.TypeNode, environment: TypeAliasEnvironment, isMatchingResolvedType: ResolvedTypeMatcher): boolean {
 	function doesMatch(
 		typeToMatch: ESTree.TypeNode,
 		initialSubstitutions: Substitutions,
 		initialResolvingAliases: ResolutionPath,
+		matcher: ResolvedTypeMatcher,
 	): boolean {
 		let current = typeToMatch;
 		let substitutions = initialSubstitutions;
@@ -303,12 +301,14 @@ export function doesResolvedTypeMatch(
       resolvingAliases = nextResolving;
 		}
 
-    return isMatchingResolvedType(current, (child) =>
-      doesMatch(child, substitutions, resolvingAliases),
+    return matcher(
+      current,
+      (child) => doesMatch(child, substitutions, resolvingAliases, matcher),
+      (child, childMatcher) => doesMatch(child, substitutions, resolvingAliases, childMatcher),
     );
 	}
 
-	return doesMatch(type, new Map(), new Set());
+	return doesMatch(type, new Map(), new Set(), isMatchingResolvedType);
 }
 
 

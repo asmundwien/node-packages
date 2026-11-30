@@ -19,6 +19,8 @@ export const typeSafety: Linter.RulesRecord = {
   '@typescript-eslint/no-confusing-void-expression': 'error',
   // [correctness] Reject duplicate runtime members that overwrite earlier behavior while retaining overload declarations that describe one implementation.
   '@typescript-eslint/no-dupe-class-members': 'error',
+  // [correctness] Give enum members distinct literal values so separate states do not become indistinguishable at runtime.
+  '@typescript-eslint/no-duplicate-enum-values': 'error',
   // [enforcement-integrity] Reject empty implementations that can satisfy a generated signature without doing the promised work; typed constructor exceptions retain their declaration contracts.
   '@typescript-eslint/no-empty-function': 'error',
   // [correctness] Reject empty object contracts that accept every non-nullish value when callers may expect an object with a meaningful shape.

@@ -4,7 +4,7 @@ import {
 	declarationContainer,
 	domainMemberValue,
 	initializer,
-	isLiteralStringUnion,
+	isStringDomainUnion,
 	isStringLiteral,
 	isStringTupleType,
 	isStringTupleValue,
@@ -234,7 +234,9 @@ function validateDeclaration(analysis: DomainAnalysis, declaration: ESTree.Varia
 
 	const alias = companionFor(analysis, declaration);
 
-	if (alias !== undefined) { validatePair(analysis, declaration, alias); }
+	if (alias !== undefined && alias.typeAnnotation.type !== AST_NODE_TYPES.TSTypeLiteral) {
+		validatePair(analysis, declaration, alias);
+	}
 }
 
 export const requireCanonicalStringDomainRule: CreateRule = {
@@ -265,8 +267,8 @@ export const requireCanonicalStringDomainRule: CreateRule = {
 				}
 			},
 			TSUnionType(node) {
-				if (analysis === undefined || !isLiteralStringUnion(node) || isUtilityKeyUnion(node, analysis.environment) ||
-					node.parent.type === AST_NODE_TYPES.TSUnionType && isLiteralStringUnion(node.parent)) { return; }
+				if (analysis === undefined || !isStringDomainUnion(node) || isUtilityKeyUnion(node, analysis.environment) ||
+					node.parent.type === AST_NODE_TYPES.TSUnionType && isStringDomainUnion(node.parent)) { return; }
 
 				context.report({ messageId: "literalUnion", node });
 			},

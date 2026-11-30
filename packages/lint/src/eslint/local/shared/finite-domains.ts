@@ -42,15 +42,33 @@ export function isLiteralStringUnion(node: ESTree.TypeNode): boolean {
 	return true;
 }
 
+export function isStringDomainUnion(node: ESTree.TSUnionType): boolean {
+	const pending: ESTree.TypeNode[] = [node];
+	let stringCount = 0;
+
+	while (pending.length > 0) {
+		const current = pending.pop();
+
+		if (current?.type === AST_NODE_TYPES.TSUnionType) {
+			pending.push(...current.types);
+		} else if (current?.type === AST_NODE_TYPES.TSLiteralType && isStringLiteral(current.literal)) {
+			stringCount += 1;
+		} else if (current?.type !== AST_NODE_TYPES.TSUndefinedKeyword) {
+			return false;
+		}
+	}
+
+	return stringCount > 1;
+}
+
 export function isStringTupleType(node: ESTree.TypeNode, environment: TypeAliasEnvironment): boolean {
-	return doesResolvedTypeMatch(node, environment, (resolved, matches) => {
+	return doesResolvedTypeMatch(node, environment, (resolved, matches, matchChildWith) => {
 		return resolved.type === AST_NODE_TYPES.TSTypeOperator && resolved.operator === "readonly"
 			? resolved.typeAnnotation !== undefined && matches(resolved.typeAnnotation)
 			: resolved.type === AST_NODE_TYPES.TSTupleType && resolved.elementTypes.length > 0 &&
 				resolved.elementTypes.every((element) => {
-					return doesResolvedTypeMatch(
+					return matchChildWith(
 						element.type === AST_NODE_TYPES.TSNamedTupleMember ? element.elementType : element,
-						environment,
 						(type) => isLiteralStringUnion(type),
 					);
 				});
@@ -207,9 +225,11 @@ export function isCanonicalDomainProperty(sourceCode: SourceCode, property: ESTr
 function immutableAlias(declaration: ESTree.VariableDeclarator): ESTree.Identifier | undefined {
 	if (declaration.id.type === AST_NODE_TYPES.Identifier && declaration.id.typeAnnotation !== undefined) { return undefined; }
 
-	const value = declaration.init === null ? undefined : initializer(declaration.init);
+	let value = declaration.init;
 
-	return declaration.parent.kind === "const" && value?.expression.type === AST_NODE_TYPES.Identifier ? value.expression : undefined;
+	while (value?.type === AST_NODE_TYPES.TSSatisfiesExpression) { value = value.expression; }
+
+	return declaration.parent.kind === "const" && value?.type === AST_NODE_TYPES.Identifier ? value : undefined;
 }
 
 function resolvedDeclarator(sourceCode: SourceCode, identifier: ESTree.Identifier): ESTree.VariableDeclarator | undefined {
@@ -231,7 +251,8 @@ function resolvedDeclarator(sourceCode: SourceCode, identifier: ESTree.Identifie
 
 export function stringDomainObject(declaration: ESTree.VariableDeclarator, sourceCode: SourceCode): ESTree.ObjectExpression | undefined {
 	const expression = declaration.init === null ? undefined : initializer(declaration.init).expression;
-	const resolved = expression?.type === AST_NODE_TYPES.Identifier ? resolvedDeclarator(sourceCode, expression) : undefined;
+	const alias = immutableAlias(declaration);
+	const resolved = alias === undefined ? undefined : resolvedDeclarator(sourceCode, alias);
 	const value = resolved?.init === null || resolved?.init === undefined ? expression : initializer(resolved.init).expression;
 
 	return value?.type === AST_NODE_TYPES.ObjectExpression ? value : undefined;

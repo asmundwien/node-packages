@@ -114,7 +114,7 @@ function collectNamedExports(
   localCallables: ReadonlySet<string>,
   publicCallables: Map<string, ESTree.Node>,
 ): void {
-  if (statement.exportKind === 'type' || statement.source !== null) {
+  if (statement.source !== null) {
     return;
   }
 
@@ -123,7 +123,11 @@ function collectNamedExports(
   }
 
   for (const specifier of statement.specifiers) {
-    if (specifier.exportKind === 'type' || !localCallables.has(specifier.local.name)) {
+    if (
+      statement.exportKind === 'type' ||
+      specifier.exportKind === 'type' ||
+      !localCallables.has(specifier.local.name)
+    ) {
       continue;
     }
 
@@ -158,14 +162,16 @@ function collectPublicCallables(
   return publicCallables;
 }
 
-function reportFilename(context: Context, program: ESTree.Program, basename: string): void {
+function reportFilename(
+  context: Context,
+  program: ESTree.Program,
+  { basename, extension }: { basename: string; extension: string },
+): void {
   const publicCallables = collectPublicCallables(program, collectLocalCallables(program));
 
   if (publicCallables.size !== 1) {
     return;
   }
-
-  const extension = basename.slice(basename.lastIndexOf('.'));
 
   for (const [name, node] of publicCallables) {
     const expected = `${kebabName(name)}${extension}`;
@@ -184,7 +190,7 @@ export const filenameMatchesExportRule: CreateRule = {
   create(context) {
     const filename = context.filename.replaceAll('\\', '/');
     const basename = filename.slice(filename.lastIndexOf('/') + 1);
-    const extension = /\.(?:[cm]?[jt]s|[jt]sx)$/u.exec(basename)?.[0];
+    const extension = /(?:\.d\.[cm]?ts|\.(?:[cm]?[jt]s|[jt]sx))$/u.exec(basename)?.[0];
 
     if (extension === undefined) {
       return {};
@@ -203,7 +209,7 @@ export const filenameMatchesExportRule: CreateRule = {
 
     return {
       'Program:exit'(program: ESTree.Program) {
-        reportFilename(context, program, basename);
+        reportFilename(context, program, { basename, extension });
       },
     };
   },

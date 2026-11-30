@@ -5,7 +5,7 @@ export type SourceCode = TSESLint.SourceCode;
 
 export type Variable = TSESLint.Scope.Variable;
 
-export type Context<Options extends readonly unknown[] = readonly unknown[]> = Pick<TSESLint.RuleContext<string, Options>, 'sourceCode' | 'filename' | 'options' | 'report'>;
+export type Context<Options extends readonly unknown[] = readonly unknown[]> = Pick<TSESLint.RuleContext<string, Options>, 'cwd' | 'sourceCode' | 'filename' | 'options' | 'report'>;
 
 type VisitorObject = TSESLint.RuleListener;
 

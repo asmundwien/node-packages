@@ -16,12 +16,17 @@ const cases = {
 		{ code: "function pay(status: 'open' | 'paid'): void {}", errors: [{ messageId: "literalUnion" }] },
 		{ code: "const status: 'open' | 'paid' = 'open';", errors: [{ messageId: "literalUnion" }] },
 		{ code: "type Optional = ('open' | 'paid') | undefined;", errors: [{ messageId: "literalUnion" }] },
+		{ code: "type Optional = 'open' | 'paid' | undefined;", errors: [{ messageId: "literalUnion" }] },
 		{
 			code: "const STATUSES = ['open', 'paid'] as const; type Status = (typeof STATUSES)[number];",
 			errors: [{ messageId: "tupleUnion" }],
 		},
 		{
 			code: "const STATUSES = ['open', 'paid'] as const; const COPY = STATUSES; type Status = (typeof COPY)[number];",
+			errors: [{ messageId: "tupleUnion" }],
+		},
+		{
+			code: "const STATUSES = ['open', 'paid'] as const; const COPY = STATUSES satisfies readonly string[]; type Status = (typeof COPY)[number];",
 			errors: [{ messageId: "tupleUnion" }],
 		},
 		{
@@ -37,6 +42,18 @@ const cases = {
 		{
 			code: "type Values = readonly [first: 'open', second: 'paid']; type Status = Values[number];",
 			errors: [{ messageId: "tupleUnion" }],
+		},
+		{
+			code: "type Pair<T> = readonly [T, T]; type Status = Pair<'open'>[number];",
+			errors: [{ messageId: "tupleUnion" }],
+		},
+		{
+			code: "type Pair<T> = readonly [first: T, second: T]; type Status = Pair<'open'>[number];",
+			errors: [{ messageId: "tupleUnion" }],
+		},
+		{
+			code: `const statusObject = { OPEN: "open" } as const; const INVOICE_STATUS = statusObject satisfies Record<string, string>; ${pair}`,
+			errors: [{ messageId: "constObject" }],
 		},
 		{
 			code: `const INVOICE_STATUS = { OPEN: "open" }; ${pair}`,
@@ -197,15 +214,25 @@ const cases = {
 		"const MESSAGES = { HELLO: 'hello', GOODBYE: 'goodbye' } as const;",
 		"const messages = { HELLO: 'hello', GOODBYE: 'goodbye' } as const;",
 		"const messages = { greeting: 'hello', farewell: 'goodbye' };",
+		"type Config = { title: string }; const CONFIG = { title: 'hello' } satisfies Config;",
+		"type Config = { title: string }; const CONFIG = { title: 'hello' } as const satisfies Config;",
 		"const MESSAGES = { HELLO: 'hello', ALIAS: 'hello', EMPTY: '' } as const;",
 		"const DATA = ['open', 'paid'] as const;",
 		"const data = ['open', 'paid']; type Data = (typeof data)[number];",
 		"const DATA = [1, 2] as const; type Data = (typeof DATA)[number];",
 		"const DATA = ['open', 2] as const; type Data = (typeof DATA)[number];",
 		"type Row = readonly [string, string]; type Cell = Row[number];",
+		"type Values<T> = readonly T[]; type Status = Values<'open'>[number];",
+		"type Pair<T> = readonly [T, T]; type Status = Pair<string>[number];",
+		"const STATUSES = ['open', 'paid'] as const; const COPY = STATUSES as readonly string[]; type Status = (typeof COPY)[number];",
+		"const STATUSES = ['open', 'paid'] as const; const COPY = <readonly string[]>STATUSES; type Status = (typeof COPY)[number];",
+		"const STATUSES = ['open', 'paid'] as const; const COPY = (STATUSES as readonly string[]) satisfies readonly string[]; type Status = (typeof COPY)[number];",
+		"const SOURCE = { OPEN: 'open' } as const; const REGISTRY = SOURCE as Record<string, string>; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
+		"const SOURCE = { OPEN: 'open' } as const; const REGISTRY = <Record<string, string>>SOURCE; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
 		"type Event = { kind: 'created'; id: string } | { kind: 'deleted'; id: string };",
 		"type Marker = 'created'; const event: { kind: 'created' } = { kind: 'created' };",
 		"type OptionalStatus = 'open' | undefined; type Mixed = 'open' | 1;",
+		"type OptionalStatus = 'open' | undefined | undefined;",
 		"const current = 'open'; if (current === 'open') { consume('open'); }",
 		"enum Status { Open = 'open', Paid = 'paid' } type Value = (typeof Status)[keyof typeof Status];",
 		"import { INVOICE_STATUS as IMPORTED_STATUS } from './domain.ts'; type InvoiceStatus = (typeof IMPORTED_STATUS)[keyof typeof IMPORTED_STATUS];",
