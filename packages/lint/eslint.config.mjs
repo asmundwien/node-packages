@@ -89,7 +89,7 @@ const config = defineConfig(
     files: ["src/eslint/local/effect/rules/prefer-effect-match.ts"],
     name: "lint/local/effect/prefer-effect-match",
     rules: {
-      // [architectural-prevention] Off (scope): Twenty-five statements keep the reviewed conditional traversal together while bounding function responsibilities.
+      // [architectural-prevention] Off (scope): Duplicate suppression and alternate-chain traversal determine one diagnostic; 25 statements keep the recognition algorithm together but also permit that budget for other functions in this file.
       "max-statements": ["error", traversalStatementLimit],
     },
   },
@@ -97,7 +97,7 @@ const config = defineConfig(
     files: ["src/eslint/local/local-registry.ts"],
     name: "lint/local/registry",
     rules: {
-      // [architectural-prevention] Off (scope): Twenty-four dependencies bound the reviewed registry's explicit rule imports without splitting its registration contract.
+      // [architectural-prevention] Off (scope): The registry maps every rule name to an explicit import; intermediate registries add indirection without separating behavior, so only this composition file permits up to 24 dependencies.
       "import-x/max-dependencies": ["error", { ...ruleOptions.base["import-x/max-dependencies"][0], max: 24 }],
     },
   },
@@ -105,13 +105,11 @@ const config = defineConfig(
     files: ["src/eslint/local/rules/no-known-value-widening.ts"],
     name: "lint/local/no-known-value-widening",
     rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep parser nodes and lexical analysis state explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-      // [architectural-prevention] Off (scope): A 550-line ceiling retains the related evidence classifiers and shared state while bounding module growth.
+      // [architectural-prevention] Off (scope): Initializer evidence and predicate-argument evidence intentionally differ in their treatment of declared types; keeping both policies beside their listeners permits a larger 550-line review unit.
       "max-lines": ["error", knownValueFileLineLimit],
-      // [architectural-prevention] Off (scope): A 175-line ceiling keeps the evidence visitors in one factory while bounding function size.
+      // [architectural-prevention] Off (scope): Program initialization and the environment-dependent listener table stay in one factory; the 175-line ceiling counts nested adapters and also applies to ordinary functions in this file.
       "max-lines-per-function": ["error", visitorLineLimit],
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed evidence traversal algorithms.
+      // [architectural-prevention] Off (scope): Evidence walks track stable const bindings and cycles, while predicate arguments also honor declared types and return contracts; 25 statements keep each walk explicit but also allow that budget for other functions here.
       "max-statements": ["error", traversalStatementLimit],
     },
   },
@@ -119,7 +117,7 @@ const config = defineConfig(
     files: ["src/eslint/local/rules/no-object-parameters.ts"],
     name: "lint/local/no-object-parameters",
     rules: {
-      // [architectural-prevention] Off (scope): A 75-line ceiling retains the complete parameter visitor factory while bounding function size.
+      // [architectural-prevention] Off (scope): Program initialization and all parameter-node listeners share one type environment; the 75-line ceiling includes the registration table and nested checker, and also applies to ordinary functions in this file.
       "max-lines-per-function": ["error", compactVisitorLineLimit],
     },
   },
@@ -139,7 +137,7 @@ const config = defineConfig(
     files: ["src/eslint/local/rules/no-unknown-returns.ts"],
     name: "lint/local/no-unknown-returns",
     rules: {
-      // [architectural-prevention] Off (scope): A 75-line ceiling retains the complete return-type visitor factory while bounding function size.
+      // [architectural-prevention] Off (scope): Alias-aware return checks and all return-node listeners share one type environment; the 75-line ceiling includes nested checks and registrations, and also applies to ordinary functions in this file.
       "max-lines-per-function": ["error", compactVisitorLineLimit],
     },
   },

@@ -337,6 +337,45 @@ function hasParentAssertion(node: ESTree.TSAsExpression | ESTree.TSTypeAssertion
 	return node.parent.type === AST_NODE_TYPES.TSAsExpression || node.parent.type === AST_NODE_TYPES.TSTypeAssertion;
 }
 
+function predicateCallWidening(
+	sourceCode: SourceCode,
+	call: ESTree.CallExpression,
+	environment: TypeEnvironment,
+): TSESLint.ReportDescriptor<"widening"> | null {
+	const owner = localFunctionForCall(sourceCode, call.callee);
+
+	if (owner === null) {return null;}
+
+	const parameterIndex = typePredicateSubjectIndex(sourceCode, owner);
+
+	if (parameterIndex === null) {return null;}
+
+	const parameter = owner.params[parameterIndex];
+	const argument = call.arguments[parameterIndex];
+
+	if (parameter === undefined || argument === undefined || argument.type === AST_NODE_TYPES.SpreadElement) {
+		return null;
+	}
+
+	const parameterAnnotation = functionParameterTypeAnnotation(parameter);
+
+	if (parameterAnnotation === null ||
+		parameterAnnotation === undefined ||
+		!hasUnknownType(parameterAnnotation.typeAnnotation) ||
+		!hasKnownCallArgumentEvidence(sourceCode, argument, environment)) {
+		return null;
+	}
+
+	return {
+		data: {
+			subject: `argument for parameter \`${functionParameterBindingName(parameter, sourceCode)}\` of \`${functionName(sourceCode, owner)}\``,
+			target: "unknown",
+		},
+		messageId: "widening",
+		node: argument,
+	};
+}
+
 export const noKnownValueWideningRule: CreateRule = {
   create(context) {
     let environment: TypeEnvironment | null = null;
@@ -407,41 +446,11 @@ export const noKnownValueWideningRule: CreateRule = {
         			CallExpression(node) {
         				if (environment === null) {return;}
         
-        				const owner = localFunctionForCall(context.sourceCode, node.callee);
-        
-        				if (owner === null) {return;}
-        
-        				const parameterIndex = typePredicateSubjectIndex(context.sourceCode, owner);
-        
-        				if (parameterIndex === null) {return;}
-        
-        				const parameter = owner.params[parameterIndex];
-        				const argument = node.arguments[parameterIndex];
-        
-        				if (parameter === undefined || argument === undefined || argument.type === AST_NODE_TYPES.SpreadElement) {
-        					return;
+        				const finding = predicateCallWidening(context.sourceCode, node, environment);
+
+        				if (finding !== null) {
+        					context.report(finding);
         				}
-        
-        				const parameterAnnotation = functionParameterTypeAnnotation(parameter);
-        
-        				if (parameterAnnotation === null ||
-        					parameterAnnotation === undefined ||
-        					!hasUnknownType(parameterAnnotation.typeAnnotation) || !hasKnownCallArgumentEvidence(
-        						context.sourceCode,
-        						argument,
-        						environment,
-        					)) {
-        					return;
-        				}
-        
-        				context.report({
-                data: {
-                						subject: `argument for parameter \`${functionParameterBindingName(parameter, context.sourceCode)}\` of \`${functionName(context.sourceCode, owner)}\``,
-                						target: "unknown",
-                					},
-                messageId: "widening",
-                node: argument,
-              });
         			},
         			Program(node) {
         				environment = createTypeEnvironment(
