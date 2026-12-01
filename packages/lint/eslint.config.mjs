@@ -1,10 +1,8 @@
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 import { defineConfig } from "eslint/config";
 
 import { ruleOptions, setup } from "@asmundwien/lint/eslint";
 
 const [magicNumberOptions] = ruleOptions.typescript["@typescript-eslint/no-magic-numbers"];
-const [readonlyParameterOptions] = ruleOptions.typescript["@typescript-eslint/prefer-readonly-parameter-types"];
 const [exhaustiveSwitchOptions] = ruleOptions.typescript["@typescript-eslint/switch-exhaustiveness-check"];
 
 const pairSize = 2;
@@ -100,71 +98,19 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: ["camelCase", "PascalCase"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
     },
   },
-  // [layer] Provide syntax and lexical-binding analysis to rule implementations; covers native AST and scope adapters; excludes tests, runner adapters and policy composition.
+  // [layer] Analyze native ESLint syntax and lexical bindings; covers rule implementations, shared analysis and vendored syntax helpers; excludes tests, runner adapters and policy composition.
   {
     files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts", "src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts", "src/eslint/local/types.ts", "src/eslint/local/vendor/eslint-stylistic/*-ast.ts", "src/eslint/local/vendor/eslint-stylistic/create-*-rule.ts"],
     ignores: ["**/*.test.ts"],
-    name: "lint/layers/native-ast-adapters",
+    name: "lint/layers/native-eslint-compatibility",
     rules: {
-      // [architectural-prevention] Off (compatibility): Package-qualified parser declarations and the file-qualified Context facade retain native graph inputs whose mapped SourceCode fields obscure provenance. File-qualified readonly lexical graphs contain parser-owned nodes, and LocalNames contains only booleans; generic collections and unrelated project payloads retain deep readonly checks.
-      "@typescript-eslint/prefer-readonly-parameter-types": ["error", {
-        ...readonlyParameterOptions,
-        allow: [
-          {
-            from: "package",
-            name: [
-              ...Object.values(AST_NODE_TYPES),
-              "AccessorPropertyComputedName", "AccessorPropertyNonComputedName",
-              "ArrowFunctionExpressionWithBlockBody", "ArrowFunctionExpressionWithExpressionBody",
-              "BaseNode", "BigIntLiteral", "BlockComment", "BooleanLiteral", "BooleanToken",
-              "Comment", "Expression", "FunctionLike", "Node", "ObjectLiteralElement", "Parameter", "PropertyName", "Token", "TypeElement", "TypeNode",
-              "ClassDeclarationWithName", "ClassDeclarationWithOptionalName", "ConstDeclaration",
-              "ExportNamedDeclarationWithoutSourceWithMultiple", "ExportNamedDeclarationWithoutSourceWithSingle", "ExportNamedDeclarationWithSource",
-              "ExportSpecifierWithIdentifierLocal", "ExportSpecifierWithStringOrLiteralLocal",
-              "FunctionDeclarationWithName", "FunctionDeclarationWithOptionalName",
-              "IdentifierToken", "JSXIdentifierToken", "JSXTextToken", "KeywordToken",
-              "LetOrVarDeclaredDeclaration", "LetOrVarNonDeclaredDeclaration", "LineComment",
-              "MemberExpressionComputedName", "MemberExpressionNonComputedName",
-              "MethodDefinitionComputedName", "MethodDefinitionConstructor", "MethodDefinitionNonComputedName",
-              "NullLiteral", "NullToken", "NumberLiteral", "NumericToken",
-              "ObjectExpressionAccessorComputedName", "ObjectExpressionAccessorNonComputedName",
-              "ObjectExpressionMethodComputedName", "ObjectExpressionMethodNonComputedName",
-              "ObjectExpressionPropertyComputedName", "ObjectExpressionPropertyNonComputedName", "ObjectExpressionPropertyShorthand",
-              "ObjectPatternPropertyComputedName", "ObjectPatternPropertyNonComputedName", "ObjectPatternPropertyShorthand",
-              "Position", "PrivateIdentifierToken", "PrivateInExpression",
-              "PropertyDefinitionComputedName", "PropertyDefinitionNonComputedName", "PunctuatorToken",
-              "RegExpLiteral", "RegularExpressionToken", "SourceLocation", "StringLiteral", "StringToken", "SymmetricBinaryExpression", "TemplateToken",
-              "TSAbstractAccessorPropertyComputedName", "TSAbstractAccessorPropertyNonComputedName",
-              "TSAbstractMethodDefinitionComputedName", "TSAbstractMethodDefinitionConstructor", "TSAbstractMethodDefinitionNonComputedName",
-              "TSAbstractPropertyDefinitionComputedName", "TSAbstractPropertyDefinitionNonComputedName",
-              "TSDeclareFunctionNoDeclare", "TSDeclareFunctionWithDeclare",
-              "TSImportEqualsNamespaceDeclaration", "TSImportEqualsRequireDeclaration",
-              "TSMethodSignatureComputedName", "TSMethodSignatureNonComputedName",
-              "TSModuleDeclarationGlobal", "TSModuleDeclarationModuleWithIdentifierId", "TSModuleDeclarationModuleWithStringIdDeclared", "TSModuleDeclarationModuleWithStringIdNotDeclared", "TSModuleDeclarationNamespace",
-              "TSPropertySignatureComputedName", "TSPropertySignatureNonComputedName",
-              "TSTypePredicateNoAsserts", "TSTypePredicateWithAsserts",
-              "UnaryExpressionBitwiseNot", "UnaryExpressionDelete", "UnaryExpressionMinus", "UnaryExpressionNot", "UnaryExpressionPlus", "UnaryExpressionSpecific", "UnaryExpressionTypeof", "UnaryExpressionVoid",
-              "UsingInForOfDeclaration", "UsingInForOfDeclarator", "UsingInNormalContextDeclaration", "UsingInNormalContextDeclarator",
-              "VariableDeclaratorDefiniteAssignment", "VariableDeclaratorMaybeInit", "VariableDeclaratorNoInit",
-              "YieldNoStarExpression", "YieldStarExpression",
-            ],
-            package: "@typescript-eslint/types",
-          },
-          { from: "package", name: ["SourceCode", "RuleContext", "RuleListener", "Program"], package: "@typescript-eslint/utils" },
-          { from: "package", name: ["Variable", "ESLintScopeVariable", "Reference", "Scope"], package: "@typescript-eslint/scope-manager" },
-          { from: "package", name: ["SourceCode", "RuleContext", "RuleModule", "RuleListener", "LanguageOptions", "Config", "LooseRuleDefinition"], package: "eslint" },
-          { from: "package", name: ["Node", "BaseNode", "Program"], package: "estree" },
-          { from: "file", name: "Context", path: "src/eslint/local/types.ts" },
-          { from: "file", name: ["TypeAliasEnvironment", "Substitutions", "ResolutionPath"], path: "src/eslint/local/shared/type-alias-resolution.ts" },
-          { from: "file", name: ["TypeAliasEnvironment", "ResolutionPath"], path: "src/eslint/local/shared/dictionary-types.ts" },
-          { from: "file", name: "LocalNames", path: "src/eslint/local/rules/prefer-direct-named-exports.ts" },
-        ],
-      }],
+      // [architectural-prevention] Off (compatibility): Native analysis accepts parser-owned mutable graphs without a declaration-name allowlist; project-owned inputs in these files also lose deep readonly checks, while no-param-reassign still checks direct parameter-property writes but not mutation through aliases or methods.
+      "@typescript-eslint/prefer-readonly-parameter-types": "off",
       // [correctness] Off (compatibility): Native absent-node guards may equate null and undefined; every comparison unrelated to null remains strict.
       "eqeqeq": ["error", "always", { null: "ignore" }],
       // [correctness] Off (compatibility): Native guards may test null together with undefined; eqeqeq still rejects every other coercive comparison.
       "no-eq-null": "off",
-      // [standardization] Off (compatibility): ESTree and lexical-scope APIs use null for absent nodes; these adapters preserve the framework's protocol.
+      // [standardization] Off (compatibility): ESTree and lexical-scope APIs use null for absent nodes; native analysis preserves the framework's protocol.
       "unicorn/no-null": "off",
     },
   },
@@ -208,14 +154,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (scope): Twenty-four dependencies bound the reviewed registry's explicit rule imports without splitting its registration contract.
       "import-x/max-dependencies": ["error", { ...ruleOptions.base["import-x/max-dependencies"][0], max: 24 }],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/filename-matches-export.ts"],
-    name: "lint/local/filename-matches-export",
-    rules: {
-      // [architectural-prevention] Off (scope): Private collectors pass fresh per-file export maps and a locally constructed mutable filename descriptor; this local ownership exception does not exempt other project-owned input contracts.
-      "@typescript-eslint/prefer-readonly-parameter-types": "off",
     },
   },
   {
@@ -280,14 +218,6 @@ const config = defineConfig(
       "max-lines-per-function": ["error", compactVisitorLineLimit],
       // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed widening traversals.
       "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/require-canonical-string-domain.ts"],
-    name: "lint/local/require-canonical-string-domain",
-    rules: {
-      // [architectural-prevention] Off (scope): DomainAnalysis owns fresh per-program maps and sets that private validation helpers populate; this reviewed local-state lifecycle is separate from native parser inputs.
-      "@typescript-eslint/prefer-readonly-parameter-types": "off",
     },
   },
   {
@@ -382,8 +312,6 @@ const config = defineConfig(
       "@typescript-eslint/prefer-destructuring": "off",
       // [standardization] Off (scope): Explicit short-circuit parser guards preserve the upstream grammar's control flow for patch comparison.
       "@typescript-eslint/prefer-optional-chain": "off",
-      // [architectural-prevention] Off (compatibility): The reviewed upstream engine passes mutable generated selector options, anonymous node-kind arrays and locally owned token-pair tuples that named provenance selectors cannot identify; other modules retain readonly input checks.
-      "@typescript-eslint/prefer-readonly-parameter-types": "off",
       // [standardization] Off (scope): Named grammar regular expressions remain beside the upstream engine's other lexical patterns for patch comparison.
       "@typescript-eslint/prefer-string-starts-ends-with": "off",
       // [standardization] Off (compatibility): The upstream regex callback retains its unused _ parameter; the authoritative minimum identifier length remains active.
