@@ -78,8 +78,7 @@ function hasKnownEvidence(
 		const declarator = variableDeclarator(variable);
 
 		if (
-			declarator === null ||
-			declarator.id.type !== AST_NODE_TYPES.Identifier ||
+			declarator?.id.type !== AST_NODE_TYPES.Identifier ||
 			declarator.init === null ||
 			!isStableConstVariable(variable, declarator)
 		) {
@@ -113,7 +112,7 @@ function localFunctionForCall(
 
 	const variable = resolveVariable(sourceCode, unwrapped);
 
-	if (variable === null || variable.defs.length !== 1) {return null;}
+	if (variable?.defs.length !== 1) {return null;}
 
 	const [definition] = variable.defs;
 
@@ -223,8 +222,7 @@ function hasKnownCallArgumentEvidence(
 		const declarator = variableDeclarator(variable);
 
 		if (
-			declarator === null ||
-			declarator.id.type !== AST_NODE_TYPES.Identifier ||
+			declarator?.id.type !== AST_NODE_TYPES.Identifier ||
 			declarator.init === null ||
 			!isStableConstVariable(variable, declarator)
 		) {
@@ -293,12 +291,10 @@ function sourceKeyName(sourceCode: SourceCode, key: ESTree.PropertyName): string
 	return sourceCode.getText(key);
 }
 
-function functionName(sourceCode: SourceCode, owner: FunctionExpression | null): string {
-	if (owner === null) {return "anonymous function";}
-
+function functionName(sourceCode: SourceCode, owner: FunctionExpression): string {
 	if ("id" in owner && owner.id != null) {return owner.id.name;}
 
-	const parent = owner.parent;
+	const {parent} = owner;
 
 	if (parent.type === AST_NODE_TYPES.VariableDeclarator && parent.id.type === AST_NODE_TYPES.Identifier)
 		{return parent.id.name;}
@@ -325,7 +321,7 @@ function isEmptyObjectExpression(sourceCode: SourceCode, expression: ESTree.Expr
 
 		const declarator = variableDeclarator(variable);
 
-		if (declarator === null || declarator.id.type !== AST_NODE_TYPES.Identifier ||
+		if (declarator?.id.type !== AST_NODE_TYPES.Identifier ||
 			declarator.init === null || !isStableConstVariable(variable, declarator)) {return false;}
 
 		visitedVariables.add(variable);
@@ -400,7 +396,7 @@ export const noKnownValueWideningRule: CreateRule = {
         
         				const declarator = variableDeclarator(variable);
         
-        				if (declarator === null || declarator.id.type !== AST_NODE_TYPES.Identifier) {return;}
+        				if (declarator?.id.type !== AST_NODE_TYPES.Identifier) {return;}
         
         				reportFlow(
         					node.right,
@@ -469,7 +465,7 @@ export const noKnownValueWideningRule: CreateRule = {
         				reportFlow(
         					node.argument,
         					targetFromAnnotation(owner?.returnType),
-        					`return value of \`${functionName(context.sourceCode, owner)}\``,
+        					`return value of \`${owner === null ? "anonymous function" : functionName(context.sourceCode, owner)}\``, 
         				);
         			},
         			TSAsExpression(node) {

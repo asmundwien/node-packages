@@ -60,7 +60,7 @@ function hasSafetyJustificationBefore(
   sourceCode: SourceCode,
   owner: ESTree.Node,
   assertion: TypeAssertion,
-  pattern: RegExp,
+  pattern: Readonly<RegExp>,
 ): boolean {
   return sourceCode
     .getCommentsBefore(owner)
@@ -84,7 +84,7 @@ function hasSafetyJustificationBefore(
 function hasSafetyComment(
   sourceCode: SourceCode,
   node: TypeAssertion,
-  pattern: RegExp,
+  pattern: Readonly<RegExp>,
 ): boolean {
   let current: ESTree.Node = node;
 

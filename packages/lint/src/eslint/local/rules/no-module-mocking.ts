@@ -52,10 +52,10 @@ function isTestFrameworkObject(
   });
 }
 
-function moduleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
+function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
   if (!("property" in callee) || !("object" in callee) || !("computed" in callee) || !isTestFrameworkObject(sourceCode, callee.object)) {return false;}
 
-  const property = callee.property;
+  const {property} = callee;
 
   const method = callee.computed
     ? (property.type === AST_NODE_TYPES.Literal &&
@@ -77,7 +77,7 @@ export const noModuleMockingRule: CreateRule = {
       CallExpression(node) {
         if (node.callee.type === AST_NODE_TYPES.Super) {return;}
 
-        if (moduleMockCall(context.sourceCode, node.callee)) {
+        if (isModuleMockCall(context.sourceCode, node.callee)) {
           context.report({ messageId: "moduleMock", node });
         }
       },

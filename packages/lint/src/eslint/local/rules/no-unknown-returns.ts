@@ -33,7 +33,7 @@ export const noUnknownReturnsRule: CreateRule = {
       doesResolvedTypeMatch(type, environment, (resolved, isMatchingType) => {
         if (resolved.type === AST_NODE_TYPES.TSUnknownKeyword) {return true;}
 
-        if (resolved.type === AST_NODE_TYPES.TSUnionType) {return resolved.types.some(isMatchingType);}
+        if (resolved.type === AST_NODE_TYPES.TSUnionType) {return resolved.types.some((member) => isMatchingType(member));}
 
         if (
           resolved.type !== AST_NODE_TYPES.TSTypeReference ||

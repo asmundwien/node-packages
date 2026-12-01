@@ -29,11 +29,11 @@ function isConstAssertion(node: TypeAssertionExpression): boolean {
 
 function isOutermostAssertionInChain(node: TypeAssertionExpression): boolean {
   let current: ESTree.Node = node;
-  let parent = current.parent;
+  let {parent} = current;
 
   while (isTransparentExpression(parent) && parent.expression === current) {
     current = parent;
-    parent = current.parent;
+    ({ parent } = current);
   }
 
   return !isTypeAssertionExpression(parent) || parent.expression !== current;

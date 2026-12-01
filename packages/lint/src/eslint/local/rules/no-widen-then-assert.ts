@@ -54,7 +54,7 @@ function isBroadRecordKeyType(type: ESTree.TypeNode): boolean {
     return true;
   }
 
-  if (unwrapped.type === AST_NODE_TYPES.TSUnionType) {return unwrapped.types.every(isBroadRecordKeyType);}
+  if (unwrapped.type === AST_NODE_TYPES.TSUnionType) {return unwrapped.types.every((member) => isBroadRecordKeyType(member));}
 
   return unwrapped.type === AST_NODE_TYPES.TSTypeReference && typeReferenceName(unwrapped) === "PropertyKey";
 }
@@ -159,7 +159,7 @@ function isDefinitelyObjectType(type: ESTree.TypeNode): boolean {
     }
 
     case AST_NODE_TYPES.TSIntersectionType: {
-      return unwrapped.types.every(isDefinitelyObjectType);
+      return unwrapped.types.every((member) => isDefinitelyObjectType(member));
     }
 
     case AST_NODE_TYPES.TSTypeOperator: {
@@ -277,8 +277,7 @@ function knownValueEvidence(
 
     const declarator = variableDeclarator(variable);
 
-    if (declarator === null ||
-      declarator.id.type !== AST_NODE_TYPES.Identifier ||
+    if (declarator?.id.type !== AST_NODE_TYPES.Identifier ||
       declarator.parent.kind !== "const" ||
       declarator.init === null ||
       variable.references.some((reference) => reference.isWrite() && reference.init !== true) ||
@@ -301,8 +300,7 @@ function widenedBinding(
   const declarator = variableDeclarator(variable);
 
   if (
-    declarator === null ||
-    declarator.parent.kind !== "const" ||
+    declarator?.parent.kind !== "const" ||
     declarator.id.type !== AST_NODE_TYPES.Identifier ||
     declarator.init === null ||
     variable.references.some((reference) => reference.isWrite() && reference.init !== true)

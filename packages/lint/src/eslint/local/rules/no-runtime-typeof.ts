@@ -9,7 +9,7 @@ import type { CreateRule, ESTree } from "../types.ts";
 Return whether a typeof result is compared with the literal string "undefined".
 */
 function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
-	const parent = node.parent;
+	const {parent} = node;
 
 	if ((parent.type !== AST_NODE_TYPES.BinaryExpression) || !["===", "!==", "==", "!="].includes(parent.operator)) {return false;}
 

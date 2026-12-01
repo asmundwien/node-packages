@@ -29,7 +29,7 @@ export const noUnknownTypeAliasesRule: CreateRule = {
     				if (environment === null || !doesResolvedTypeMatch(
     					node.typeAnnotation,
     					environment,
-    					(resolved, isMatchingType) => resolved.type === AST_NODE_TYPES.TSUnknownKeyword || resolved.type === AST_NODE_TYPES.TSUnionType && resolved.types.some(isMatchingType),
+    					(resolved, isMatchingType) => resolved.type === AST_NODE_TYPES.TSUnknownKeyword || resolved.type === AST_NODE_TYPES.TSUnionType && resolved.types.some((member) => isMatchingType(member)),
     				)) {return;}
     
     				context.report({

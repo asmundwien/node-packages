@@ -22,6 +22,7 @@ Keep `setup(options)` as the baseline. Exceptions require human approval and a r
 
 - Append at most one override per adjusted file, sorted by path. Use one literal project-relative path in `files`, without globs or overlapping lists.
 - Include only adjustments, with explicit rule keys. Named constants may hold complex shared option values; rule bundles and object spreads must not hide adjusted checks.
+- Prefer supported rule options over disabling a rule. Preserve baseline options when adding an allowance; ESLint replaces supplied rule options rather than merging their nested objects or selector lists.
 
 When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` before and after for each affected file.
 

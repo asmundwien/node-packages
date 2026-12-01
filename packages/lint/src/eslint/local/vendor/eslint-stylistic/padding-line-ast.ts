@@ -34,7 +34,7 @@ export function isNotSemicolonToken(token: Token): boolean {
 /**
 Compare token/node boundaries, including attached comments.
 */
-export function isTokenOnSameLine(left: { loc: Location }, right: { loc: Location }): boolean {
+export function isTokenOnSameLine(left: { readonly loc: Location }, right: { readonly loc: Location }): boolean {
   return left.loc.end.line === right.loc.start.line;
 }
 

@@ -87,10 +87,7 @@ export function propertyName(property: ESTree.Property): string | undefined {
 		return property.key.name;
 	}
 
-	if (
-		property.key.type === AST_NODE_TYPES.Literal &&
-		typeof property.key.value === "string"
-	) {
+	if (isStringLiteral(property.key)) {
 		return property.key.value;
 	}
 

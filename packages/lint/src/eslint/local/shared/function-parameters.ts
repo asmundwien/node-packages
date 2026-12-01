@@ -8,7 +8,7 @@ type FunctionParameter = ESTree.Parameter | ESTree.MemberExpression;
 Return whether a type is or contains TypeScript's absorbing unknown top type.
 */
 export function hasUnknownType(type: ESTree.TypeNode): boolean {
-	return type.type === AST_NODE_TYPES.TSUnknownKeyword || type.type === AST_NODE_TYPES.TSUnionType && type.types.some(hasUnknownType);
+	return type.type === AST_NODE_TYPES.TSUnknownKeyword || type.type === AST_NODE_TYPES.TSUnionType && type.types.some((member) => hasUnknownType(member));
 }
 
 /**

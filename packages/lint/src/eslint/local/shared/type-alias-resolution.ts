@@ -15,7 +15,7 @@ interface TypeBinding {
 	readonly scope: TypeScope;
 }
 
-type ResolutionPath = ReadonlySet<ESTree.TSTypeAliasDeclaration | ESTree.TSTypeParameter>;
+type ResolutionPath = Readonly<ReadonlySet<ESTree.TSTypeAliasDeclaration | ESTree.TSTypeParameter>>;
 
 interface Substitution {
 	readonly resolvingAliases: ResolutionPath;
@@ -23,7 +23,7 @@ interface Substitution {
 	readonly type: ESTree.TypeNode;
 }
 
-type Substitutions = ReadonlyMap<string, Substitution>;
+type Substitutions = Readonly<ReadonlyMap<string, Substitution>>;
 
 export interface TypeAliasEnvironment {
 	readonly aliases: readonly ESTree.TSTypeAliasDeclaration[];
@@ -34,7 +34,7 @@ export interface TypeAliasEnvironment {
 type ResolvedTypeMatcher = (
 	type: ESTree.TypeNode,
 	isMatchingType: (child: ESTree.TypeNode) => boolean,
-	matchChildWith: (child: ESTree.TypeNode, matcher: ResolvedTypeMatcher) => boolean,
+	doesChildMatchWith: (child: ESTree.TypeNode, isMatchingType: ResolvedTypeMatcher) => boolean,
 ) => boolean;
 
 const environmentsByProgram = new WeakMap<ESTree.Program, TypeAliasEnvironment>();
@@ -266,7 +266,7 @@ export function doesResolvedTypeMatch(type: ESTree.TypeNode, environment: TypeAl
 		typeToMatch: ESTree.TypeNode,
 		initialSubstitutions: Substitutions,
 		initialResolvingAliases: ResolutionPath,
-		matcher: ResolvedTypeMatcher,
+		isMatchingType: ResolvedTypeMatcher,
 	): boolean {
 		let current = typeToMatch;
 		let substitutions = initialSubstitutions;
@@ -301,9 +301,9 @@ export function doesResolvedTypeMatch(type: ESTree.TypeNode, environment: TypeAl
       resolvingAliases = nextResolving;
 		}
 
-    return matcher(
+    return isMatchingType(
       current,
-      (child) => doesMatch(child, substitutions, resolvingAliases, matcher),
+      (child) => doesMatch(child, substitutions, resolvingAliases, isMatchingType),
       (child, childMatcher) => doesMatch(child, substitutions, resolvingAliases, childMatcher),
     );
 	}

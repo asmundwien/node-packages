@@ -11,7 +11,7 @@ Return whether an identifier names a noncomputed member access, whose property n
 function isBorrowedMemberName(node: ESTree.Node): boolean {
   if (node.type === AST_NODE_TYPES.Program) {return false;}
 
-  const parent = node.parent;
+  const {parent} = node;
 
   return parent.type === AST_NODE_TYPES.MemberExpression && parent.property === node && !parent.computed;
 }
@@ -24,7 +24,7 @@ function hasForbiddenSymbolName(name: string): boolean {
 
 export const noForbiddenTermInSymbolNamesRule: CreateRule = {
   create(context) {
-    function reportForbiddenSymbolName(node: ESTree.Node & { name: string }) {
+    function reportForbiddenSymbolName(node: ESTree.Identifier | ESTree.JSXIdentifier | ESTree.PrivateIdentifier) {
       if (!hasForbiddenSymbolName(node.name) || isBorrowedMemberName(node)) {return;}
 
       context.report({

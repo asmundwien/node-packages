@@ -16,7 +16,7 @@ import type { CreateRule, ESTree, SourceCode, Variable } from "../types.ts";
 function enclosingReducer(sourceCode: SourceCode, node: ESTree.Node) {
   if (node.type === AST_NODE_TYPES.Program) {return null;}
 
-  let parent = node.parent;
+  let {parent} = node;
 
   while (parent.type !== AST_NODE_TYPES.Program) {
     if (parent.type === AST_NODE_TYPES.FunctionDeclaration) {return null;}
@@ -30,7 +30,7 @@ function enclosingReducer(sourceCode: SourceCode, node: ESTree.Node) {
       if (owner.type !== AST_NODE_TYPES.CallExpression) {return null;}
 
       const method = arrayMethodTarget(owner.callee);
-      const firstArgument = owner.arguments[0];
+      const [firstArgument] = owner.arguments;
 
       if (
         firstArgument === undefined || method === null || owner.arguments.length > 2 ||
@@ -38,7 +38,7 @@ function enclosingReducer(sourceCode: SourceCode, node: ESTree.Node) {
         unwrapArrayExpression(firstArgument) !== callback
       ) {return null;}
 
-      const firstParameter = callback.params[0];
+      const [firstParameter] = callback.params;
       const accumulatorParameter = firstParameter?.type === AST_NODE_TYPES.AssignmentPattern ? firstParameter.left : firstParameter;
 
       if (accumulatorParameter?.type !== AST_NODE_TYPES.Identifier) {return null;}
@@ -50,7 +50,7 @@ function enclosingReducer(sourceCode: SourceCode, node: ESTree.Node) {
       return accumulator === undefined ? null : { accumulator, initialValue: owner.arguments[1] };
     }
 
-    parent = parent.parent;
+    ({ parent } = parent);
   }
 
   return null;
@@ -123,7 +123,7 @@ export const noReduceAccumulatorCopyRule: CreateRule = {
             let isAccumulatorCopy = false;
     
             if (method.name === "assign" && isGlobalCopyOwner(context.sourceCode, method.object, "Object")) {
-              const target = node.arguments[0];
+              const [target] = node.arguments;
     
               if (target !== undefined && unwrapArrayExpression(target).type === AST_NODE_TYPES.ObjectExpression) {
                 for (let index = 1; index < node.arguments.length; index += 1) {
@@ -136,10 +136,10 @@ export const noReduceAccumulatorCopyRule: CreateRule = {
                 }
               }
             } else if (method.name === "from" && isGlobalCopyOwner(context.sourceCode, method.object, "Array")) {
-              const source = node.arguments[0];
+              const [source] = node.arguments;
               isAccumulatorCopy = source !== undefined && isAccumulatorReference(context.sourceCode, source, accumulator);
             } else if (["concat", "slice", "toSpliced", "toSorted", "toReversed", "with"].includes(method.name)) {
-              const initialValue = reducer.initialValue;
+              const {initialValue} = reducer;
     
               const isArrayAccumulator = initialValue !== undefined &&
                 isKnownArrayExpression(context.sourceCode, initialValue);

@@ -71,6 +71,10 @@ function isSelectorOption(option: PolicyStatementOption<string>): option is Sele
   return typeof option === 'object' && !Array.isArray(option)
 }
 
+function isStringLiteral(node: ASTNode): node is ESTree.StringLiteral {
+  return node.type === AST_NODE_TYPES.Literal && typeof node.value === 'string'
+}
+
 /**
 Creates tester which check if a node starts with specific keyword with the appropriate AST_NODE_TYPES.
 @param keyword The keyword to test.
@@ -218,8 +222,7 @@ function isDirective(
 ): boolean {
   return (
     isTopLevelExpressionStatement(node)
-    && node.expression.type === AST_NODE_TYPES.Literal
-    && typeof node.expression.value === 'string'
+    && isStringLiteral(node.expression)
     && !isParenthesized(node.expression, sourceCode)
   )
 }

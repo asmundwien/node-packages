@@ -22,7 +22,7 @@ export const noArrayFilterMapRule: CreateRule = {
 
         const inner = arrayMethodTarget(innerCall.callee);
 
-        if (inner === null || inner.name !== (outer.name === "map" ? "filter" : "map") || !isKnownArrayExpression(context.sourceCode, inner.object)) {return;}
+        if (inner?.name !== (outer.name === "map" ? "filter" : "map") || !isKnownArrayExpression(context.sourceCode, inner.object)) {return;}
 
         context.report({ data: { first: inner.name, second: outer.name }, messageId: "arrayFilterMap", node });
       },

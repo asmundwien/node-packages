@@ -89,13 +89,13 @@ function isPlainAliasConsumerUse(node: ESTree.TypeNode, environment: TypeEnviron
 
 function isInsideTypeParameterConstraint(node: ESTree.TypeNode): boolean {
 	let child: ESTree.Node = node;
-	let parent = node.parent;
+	let {parent} = node;
 
 	while (parent.type !== AST_NODE_TYPES.Program) {
 		if (parent.type === AST_NODE_TYPES.TSTypeParameter && parent.constraint === child) {return true;}
 
 		child = parent;
-		parent = child.parent;
+		({ parent } = child);
 	}
 
 	return false;

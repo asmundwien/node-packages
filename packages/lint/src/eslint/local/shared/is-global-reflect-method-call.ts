@@ -22,7 +22,7 @@ export function isGlobalReflectMethodCall(
 ): boolean {
   if (callee.type !== AST_NODE_TYPES.MemberExpression || !isGlobalReflect(sourceCode, callee.object)) {return false;}
 
-  const property = callee.property;
+  const {property} = callee;
 
   return callee.computed
     ? property.type === AST_NODE_TYPES.Literal && property.value === methodName

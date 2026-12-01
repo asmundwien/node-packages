@@ -34,7 +34,7 @@ export const noObjectParametersRule: CreateRule = {
     			return environment !== null &&
     			doesResolvedTypeMatch(type, environment, (resolved, isMatchingType) => {
     				return resolved.type === AST_NODE_TYPES.TSObjectKeyword || (
-    					resolved.type === AST_NODE_TYPES.TSUnionType && resolved.types.some(isMatchingType)
+    					resolved.type === AST_NODE_TYPES.TSUnionType && resolved.types.some((member) => isMatchingType(member))
     				);
     			});
     		}

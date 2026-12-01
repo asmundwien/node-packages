@@ -53,7 +53,7 @@ export const preferEffectMatchRule: CreateRule = {
 					if (comparedValue(alternate.test) !== value) {break;}
 
 					literalChecks += 1;
-					alternate = alternate.alternate;
+					({ alternate } = alternate);
 				}
 
 				if (literalChecks > 1) {
