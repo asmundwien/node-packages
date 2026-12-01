@@ -58,6 +58,4 @@ export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions
   ];
 }
 
-
-
-
+export { ruleOptions } from './policy-rules.ts';

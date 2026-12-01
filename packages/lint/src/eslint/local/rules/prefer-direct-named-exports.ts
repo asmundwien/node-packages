@@ -2,7 +2,9 @@ import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
 import type { Context, CreateRule, ESTree } from '../types.ts';
 
-function collectLocalNames(context: Context, program: ESTree.Program): ReadonlyMap<string, boolean> {
+type LocalNames = ReadonlyMap<string, boolean>;
+
+function collectLocalNames(context: Context, program: ESTree.Program): LocalNames {
   const localNames = new Map<string, boolean>();
 
   for (const statement of program.body) {
@@ -35,7 +37,7 @@ function collectLocalNames(context: Context, program: ESTree.Program): ReadonlyM
 function reportExportList(
   context: Context,
   statement: ESTree.ExportNamedDeclaration,
-  localNames: ReadonlyMap<string, boolean>,
+  localNames: LocalNames,
 ): void {
   if (statement.source !== null) {
     return;

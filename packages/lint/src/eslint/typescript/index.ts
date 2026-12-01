@@ -2,12 +2,11 @@ import { defineConfig } from 'eslint/config';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import { parser } from 'typescript-eslint';
 
-import { domainAwareTypescriptPlugin } from '../local/rules/domain-aware-naming-convention.ts';
-
-import { compilerDelegations } from './compiler-delegations.ts';
-import { coreRuleReplacements } from './core-rule-replacements.ts';
-import { typeConventions } from './type-conventions.ts';
-import { typeSafety } from './type-safety.ts';
+import { compilerDelegations } from './compiler-delegation-rules.ts';
+import { coreRuleReplacements } from './core-replacement-rules.ts';
+import { typeConventions } from './type-convention-rules.ts';
+import { typeSafety } from './type-safety-rules.ts';
+import { typescriptRegistry } from './typescript-registry.ts';
 
 import type { Linter } from 'eslint';
 
@@ -21,7 +20,7 @@ export const typescript: Linter.Config[] = defineConfig({
   },
   name: '@asmundwien/lint/typescript',
   plugins: {
-    '@typescript-eslint': domainAwareTypescriptPlugin,
+    '@typescript-eslint': typescriptRegistry,
     unicorn: eslintPluginUnicorn,
   },
   rules: {
@@ -35,4 +34,4 @@ export const typescript: Linter.Config[] = defineConfig({
   },
 });
 
-
+export { typescriptRuleOptions } from './typescript-option-rules.ts';

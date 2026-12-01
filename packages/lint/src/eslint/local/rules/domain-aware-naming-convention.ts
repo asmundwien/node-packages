@@ -7,7 +7,7 @@ import type { ESTree } from '../types.ts';
 import type { TSESLint } from '@typescript-eslint/utils';
 
 // SAFETY: typescript-eslint reexports the upstream plugin, including its rule modules, but CompatiblePlugin omits their types.
-const typedPlugin = plugin as typeof plugin & { rules: Record<string, TSESLint.RuleModule<string, unknown[]>> };
+export const typedPlugin = plugin as typeof plugin & { rules: Record<string, TSESLint.RuleModule<string, unknown[]>> };
 const namingConventionRule = typedPlugin.rules['naming-convention'];
 
 if (namingConventionRule === undefined) {
@@ -35,10 +35,3 @@ export const domainAwareNamingConventionRule: typeof namingConventionRule = {
     };
   },
 };
-
-const wrappedPlugin = {
-  ...plugin,
-  rules: { ...typedPlugin.rules, 'naming-convention': domainAwareNamingConventionRule },
-};
-
-export const domainAwareTypescriptPlugin: typeof plugin = wrappedPlugin;
