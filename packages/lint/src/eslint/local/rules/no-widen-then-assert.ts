@@ -13,6 +13,8 @@ import {
 
 import type { CreateRule, ESTree, SourceCode, Variable } from "../types.ts";
 
+const recordTypeArgumentCount = 2;
+
 const BROAD_TYPE_KIND = {
   OBJECT: "object",
   RECORD: "record",
@@ -74,7 +76,7 @@ function isBroadRecordType(type: ESTree.TypeNode): boolean {
     const parameters = unwrapped.typeArguments?.params ?? [];
 
     return (
-      parameters.length === 2 &&
+      parameters.length === recordTypeArgumentCount &&
       parameters[0] !== undefined &&
       parameters[1] !== undefined &&
       isBroadRecordKeyType(parameters[0]) &&
@@ -192,7 +194,7 @@ function isDefinitelyNarrowerRecordType(type: ESTree.TypeNode): boolean {
   const parameters = unwrapped.typeArguments?.params ?? [];
 
   return (
-    parameters.length === 2 && parameters[1] !== undefined && !isUnknownOrAnyType(parameters[1])
+    parameters.length === recordTypeArgumentCount && parameters[1] !== undefined && !isUnknownOrAnyType(parameters[1])
   );
 }
 

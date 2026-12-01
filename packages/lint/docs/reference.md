@@ -18,6 +18,10 @@ Project Service gives ESLint rules access to TypeScript's type information. It d
 
 Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inline configuration fail CI.
 
+## TypeScript naming
+
+The published baseline applies naming formats to object-literal properties, including keys whose spelling requires quotes. Quoting a key does not exempt it from naming checks. The [shared naming options](../src/eslint/typescript/type-convention-option-rules.ts) define the baseline selectors.
+
 ## Separation layers and file-specific overrides
 
 Keep `setup(options)` as the baseline. Fix code that violates the intended contract before relaxing a rule. Define project-specific adjustments in the consuming project's `eslint.config.mjs`, with a concrete reason, accepted pattern and scope for each adjustment.
@@ -47,16 +51,13 @@ Use the questions below when deciding whether to keep an exception local or stan
 
 Choose a file pattern that identifies a responsibility. For example, `**/*.test.ts` selects tests wherever they are located, while `src/lint/rules/*.test.ts` selects only the consuming project's ESLint rule tests. A convention such as `src/lint/settings/*-rules.ts` identifies files containing rule-setting dictionaries.
 
-ESLint looks up rules by their exact identifiers, such as `custom-plugin/no-implicit-state`. Renaming that key to fit the project's usual naming convention would refer to a different rule. A settings layer can allow these external keys while retaining normal naming checks for local variables and functions.
-
-The example below adds a naming exception for object keys that need quotation marks in JavaScript, such as keys containing `/` or `-`. `objectLiteralProperty` limits the exception to object properties. `requiresQuotes` selects keys whose spelling requires quotes, rather than every key written in quotes. The other naming options remain unchanged.
-
 ### Compose layers and file exceptions explicitly
 
 - Place named separation-layer configurations after the baseline and before individual implementation exceptions.
 - Append at most one implementation exception per adjusted file, sorted by path. Use one literal project-relative path in `files` for each exception.
 - Include only adjustments, with explicit rule keys. Reuse authoritative exported baseline options rather than maintaining a second baseline. Follow the [public rule-option format](./contributing.md#public-rule-options) for option tuples. Do not define reusable options objects or rule bundles in `eslint.config.*`; keep each project-specific adjustment inline in its owning rule entry. Destructuring imported baseline options is permitted.
 - Prefer supported rule options over disabling a rule. Preserve baseline options when adding an allowance; ESLint replaces supplied rule options rather than merging their nested objects or selector lists. Adding a naming selector must retain the other intended naming selectors.
+- A project-wide compatibility adjustment belongs in the project's `eslint.config.mjs`, not in the published baseline. Keep its allowance in later entries that replace the same rule's options. For quote-required object-literal keys, append `{ format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }` to the baseline naming options; ordinary quoted identifiers remain checked.
 - Record the required pattern, affected scope and remaining checks immediately beside each adjustment. Keep finite ceilings for implementation size, complexity and arity.
 
 All matching configurations compose. A later exact-file entry adds to earlier layers; it does not isolate the file from them. Use `ignores` on a layer entry when its glob would otherwise include files with a different responsibility.
@@ -75,7 +76,7 @@ Each adjusted rule keeps a separate rationale comment. State the outcome or conv
 
 Readers should be able to understand these decisions without first encountering a lint failure. If the layer's role or a rule's justification is hard to explain, revisit the responsibilities or rule choice. Treat that as architectural feedback in the consuming project and in this library's own configuration.
 
-This example extends the public naming options for a settings layer, permits RuleTester registration in rule tests and keeps synchronous filesystem access specific to one implementation.
+This example extends the public naming options for native visitor methods, permits RuleTester registration in rule tests and keeps synchronous filesystem access specific to one implementation.
 
 ```js
 import { defineConfig } from "eslint/config";
@@ -87,16 +88,18 @@ export default defineConfig(
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
   }),
-  // [layer] Define lint policy as data; covers rule-setting dictionaries; excludes implementations and tests.
+  // [layer] Implement syntax-based diagnostics; covers native visitor implementations; excludes tests and policy settings.
   {
-    files: ["src/lint/settings/*-rules.ts"],
-    name: "project/rule-settings",
+    files: ["src/lint/rules/*.ts"],
+    ignores: ["**/*.test.ts"],
+    name: "project/native-visitors",
     rules: {
-      // [standardization] Off (compatibility): ESLint needs exact external rule IDs to find the configured rules; ordinary identifiers retain baseline naming checks.
+      // [standardization] Off (compatibility): ESLint visitor methods use PascalCase AST kinds and quote-required selectors; bindings and ordinary properties retain baseline naming checks.
       "@typescript-eslint/naming-convention": [
         "error",
         ...ruleOptions.typescript["@typescript-eslint/naming-convention"],
-        { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
+        { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" },
+        { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralMethod" },
       ],
     },
   },

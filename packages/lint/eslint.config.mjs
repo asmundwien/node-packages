@@ -21,51 +21,14 @@ const aliasFileLineLimit = 350;
 const grammarFileLineLimit = 1100;
 const grammarFunctionLineLimit = 350;
 
-const configFileLineLimit = 2000;
-
 const config = defineConfig(
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
   }),
-  // [layer] Define lint policy as data; covers rule-setting and option dictionaries; excludes registries, plugin assembly and implementations.
-  {
-    files: ["src/eslint/**/*-rules.ts"],
-    ignores: ["**/*.test.ts"],
-    name: "lint/layers/rule-settings",
-    rules: {
-      // [standardization] Off (compatibility): Rule and option dictionaries retain quote-required external keys; every other baseline naming selector remains active.
-      "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
-    },
-  },
-  // [layer] Expose the plugin's supported rules; covers plugin rule registries; excludes rule settings, composition and implementations.
-  {
-    files: ["src/eslint/**/*-registry.ts"],
-    ignores: ["**/*.test.ts"],
-    name: "lint/layers/rule-registries",
-    rules: {
-      // [standardization] Off (compatibility): Registered rule names retain their required quoted spelling; bindings and ordinary properties retain baseline naming checks.
-      "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
-    },
-  },
-  // [layer] Assemble runnable ESLint policies; covers policy and plugin index modules; excludes dictionaries and implementation modules.
-  {
-    files: ["src/eslint/**/index.ts"],
-    name: "lint/layers/policy-composition",
-    rules: {
-      // [standardization] Off (compatibility): Composition retains quote-required namespace and settings keys without relaxing other naming selectors.
-      "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
-    },
-  },
-  // [layer] Verify each module independently; covers colocated unit tests; excludes production modules and test-runner adapters.
-  {
-    files: ["src/**/*.test.ts"],
-    name: "lint/layers/unit-tests",
-    rules: {
-      // [correctness] Off (compatibility): Only the vitest package is an accepted unpublished import; unrelated development dependencies remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
-    },
-  },
+  { files: ["**/*.{ts,tsx,mts,cts}"], name: "lint/project-naming",
+    // [standardization] Off (compatibility): This package defines external rule and settings dictionaries throughout its source; quote-required property keys retain their spelling while ordinary identifiers keep baseline naming checks.
+    rules: { "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }] } },
   // [layer] Exercise diagnostics and fixes through ESLint; covers native rule-test suites; excludes production code and other test suites.
   {
     files: ["src/eslint/local/rules/*.test.ts", "src/eslint/local/effect/rules/*.test.ts"],
@@ -84,8 +47,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (compatibility): RuleTester.run accepts an anonymous mutable case-collection object that provenance-qualified named-type selectors cannot identify; caller-owned property mutation remains prohibited.
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
-      // [correctness] Off (compatibility): The collection bridge imports only the exact development-only vitest module; other unpublished imports remain checked.
-      "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
     },
   },
   // [layer] Implement syntax-based diagnostics; covers native ESLint visitors; excludes tests, shared analysis and settings.
@@ -122,22 +83,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (compatibility): Explicit type predicates classify native child values and schema-validated options; runtime typeof outside annotated guards remains prohibited.
       "local/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
-    },
-  },
-  {
-    files: ["eslint.config.mjs"],
-    name: "lint/eslint-config",
-    rules: {
-      // [architectural-prevention] Off (scope): A 2000-line ceiling keeps explicit implementation exceptions together while bounding configuration growth.
-      "max-lines": ["error", configFileLineLimit],
-    },
-  },
-  {
-    files: ["src/eslint/import-resolution.ts"],
-    name: "lint/import-resolution",
-    rules: {
-      // [standardization] Off (compatibility): Resolver settings require quote-only import-x keys; every other baseline naming selector remains active.
-      "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
     },
   },
   {
@@ -184,8 +129,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (scope): Four parameters keep reducer syntax and lexical state explicit while retaining a reviewed arity ceiling.
       "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-      // [standardization] Off (scope): Two denotes reducer arity in this reviewed algorithm; every authoritative baseline magic-number option remains active.
-      "@typescript-eslint/no-magic-numbers": ["error", { ...magicNumberOptions, ignore: [...magicNumberOptions.ignore, pairSize] }],
       // [architectural-prevention] Off (scope): A 75-line ceiling retains the reducer visitor factory while bounding function size.
       "max-lines-per-function": ["error", compactVisitorLineLimit],
       // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed accumulator traversal.
@@ -206,8 +149,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (scope): Four parameters keep parser nodes and widening evidence explicit while retaining a reviewed arity ceiling.
       "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-      // [standardization] Off (scope): Two denotes reviewed adjacent syntax boundaries; every authoritative baseline magic-number option remains active.
-      "@typescript-eslint/no-magic-numbers": ["error", { ...magicNumberOptions, ignore: [...magicNumberOptions.ignore, pairSize] }],
       // [correctness] Off (compatibility): The reviewed object-type classifier returns false for unsupported AST kinds; other baseline exhaustiveness options remain active.
       "@typescript-eslint/switch-exhaustiveness-check": ["error", { ...exhaustiveSwitchOptions, considerDefaultExhaustiveForUnions: true }],
       // [architectural-prevention] Off (scope): Complexity 30 bounds the reviewed syntax-dispatch algorithm.
@@ -348,7 +289,7 @@ const config = defineConfig(
     files: ["src/eslint/node/index.ts"],
     name: "lint/node-composition",
     rules: {
-      // [standardization] Off (compatibility): Node's exact __dirname and __filename global keys supplement the quoted settings-key allowance; other baseline naming selectors remain active.
+      // [standardization] Off (compatibility): Node's required __dirname and __filename global keys retain their exact spelling; every other baseline naming selector remains active.
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }, { filter: "^__(dirname|filename)$", format: [], selector: "objectLiteralProperty" }],
       // [standardization] Off (compatibility): The n binding preserves eslint-plugin-n's required default-export name; the authoritative minimum identifier length remains active for every other identifier.
       "id-length": ["error", { ...ruleOptions.base["id-length"][0], exceptions: ["n"] }],

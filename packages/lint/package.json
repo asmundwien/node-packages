@@ -27,6 +27,9 @@
   },
   "files": [
     "src/",
+    "!src/**/*.test.*",
+    "!src/**/*.spec.*",
+    "!src/**/{test,tests,__tests__}/**",
     "docs/",
     "README.md",
     "LICENSE"

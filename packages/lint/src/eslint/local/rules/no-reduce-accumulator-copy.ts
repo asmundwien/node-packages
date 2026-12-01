@@ -12,6 +12,7 @@ import {
 
 import type { CreateRule, ESTree, SourceCode, Variable } from "../types.ts";
 
+const maximumReduceArguments = 2;
 
 function enclosingReducer(sourceCode: SourceCode, node: ESTree.Node) {
   if (node.type === AST_NODE_TYPES.Program) {return null;}
@@ -33,7 +34,7 @@ function enclosingReducer(sourceCode: SourceCode, node: ESTree.Node) {
       const [firstArgument] = owner.arguments;
 
       if (
-        firstArgument === undefined || method === null || owner.arguments.length > 2 ||
+        firstArgument === undefined || method === null || owner.arguments.length > maximumReduceArguments ||
         (method.name !== "reduce" && method.name !== "reduceRight") ||
         unwrapArrayExpression(firstArgument) !== callback
       ) {return null;}

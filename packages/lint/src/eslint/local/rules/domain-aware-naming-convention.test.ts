@@ -1,5 +1,7 @@
 import { describe } from "vitest";
 
+import { ruleOptions } from '@asmundwien/lint/eslint';
+
 import { RuleTester } from '../test/rule-tester.ts';
 
 import { domainAwareNamingConventionRule } from './domain-aware-naming-convention.ts';
@@ -17,8 +19,45 @@ const options = [{
   selector: 'typeLike',
 }];
 
+const baselineOptions = [...ruleOptions.typescript['@typescript-eslint/naming-convention']];
+
 const cases = {
   invalid: [
+    {
+      code: 'const settings = { "plugin/rule-name": "error" };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
+    {
+      code: 'const customer = { "first-name": "Ada" };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
+    {
+      code: 'const settings = { "anything goes!": true };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
+    {
+      code: 'const settings = { "retry_count": 3 };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
+    {
+      code: 'const settings = { "RETRY_COUNT": 3 };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
+    {
+      code: 'const actions = { "run-task"() {} };',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
+    {
+      code: 'interface Headers { "x-request-id": string; }',
+      errors: [{ messageId: 'doesNotMatchFormat' }],
+      options: baselineOptions,
+    },
     {
       code: 'const settings = { RETRY_COUNT: 2 };',
       errors: [{ messageId: 'doesNotMatchFormat' }],
