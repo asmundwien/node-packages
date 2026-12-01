@@ -30,7 +30,7 @@ const config = defineConfig(
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
   }),
-  // [layer] Declarative rule settings; excludes registries, plugin assembly and implementations; because external rule identifiers require quoted dictionary keys.
+  // [layer] Define lint policy as data; covers rule-setting and option dictionaries; excludes registries, plugin assembly and implementations.
   {
     files: ["src/eslint/**/*-rules.ts"],
     ignores: ["**/*.test.ts"],
@@ -40,7 +40,7 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
     },
   },
-  // [layer] Plugin rule registries; excludes rule settings, composition and implementations; because plugin registration uses external kebab-case rule identifiers.
+  // [layer] Expose the plugin's supported rules; covers plugin rule registries; excludes rule settings, composition and implementations.
   {
     files: ["src/eslint/**/*-registry.ts"],
     ignores: ["**/*.test.ts"],
@@ -50,7 +50,7 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
     },
   },
-  // [layer] ESLint policy and plugin composition; excludes dictionaries and implementation modules; because index modules compose external plugin namespaces and resolver settings.
+  // [layer] Assemble runnable ESLint policies; covers policy and plugin index modules; excludes dictionaries and implementation modules.
   {
     files: ["src/eslint/**/index.ts"],
     name: "lint/layers/policy-composition",
@@ -59,7 +59,7 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }],
     },
   },
-  // [layer] Colocated unit tests; excludes production modules and test-runner adapters; because test files import the exact development-only Vitest runner.
+  // [layer] Verify each module independently; covers colocated unit tests; excludes production modules and test-runner adapters.
   {
     files: ["src/**/*.test.ts"],
     name: "lint/layers/unit-tests",
@@ -68,7 +68,7 @@ const config = defineConfig(
       "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
     },
   },
-  // [layer] Native ESLint rule tests; excludes production code and non-RuleTester suites; because RuleTester registers cases during collection and uses native null fixtures.
+  // [layer] Exercise diagnostics and fixes through ESLint; covers native rule-test suites; excludes production code and other test suites.
   {
     files: ["src/eslint/local/rules/*.test.ts", "src/eslint/local/effect/rules/*.test.ts"],
     name: "lint/layers/rule-tests",
@@ -79,7 +79,7 @@ const config = defineConfig(
       "vitest/require-hook": ["error", { allowedFunctionCalls: ["tester.run"] }],
     },
   },
-  // [layer] Native test-runner adapters; excludes test cases and production syntax analysis; because adapters bridge mutable anonymous RuleTester signatures to Vitest collection.
+  // [layer] Connect native ESLint tests to Vitest; covers test-runner adapters; excludes test cases and production syntax analysis.
   {
     files: ["src/eslint/local/test/*-tester.ts"],
     name: "lint/layers/test-runner-adapters",
@@ -90,7 +90,7 @@ const config = defineConfig(
       "n/no-unpublished-import": ["error", { allowModules: ["vitest"] }],
     },
   },
-  // [layer] Native ESLint visitors; excludes tests, shared analysis and settings; because parser visitor dispatch requires PascalCase node kinds and quoted selectors.
+  // [layer] Implement syntax-based diagnostics; covers native ESLint visitors; excludes tests, shared analysis and settings.
   {
     files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts"],
     ignores: ["**/*.test.ts"],
@@ -100,7 +100,7 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: ["camelCase", "PascalCase"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
     },
   },
-  // [layer] Native AST and lexical-scope adapters; excludes tests, runner adapters and policy composition; because syntax analysis reads parser-owned graphs and preserves native absence protocols.
+  // [layer] Provide syntax and lexical-binding analysis to rule implementations; covers native AST and scope adapters; excludes tests, runner adapters and policy composition.
   {
     files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts", "src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts", "src/eslint/local/types.ts", "src/eslint/local/vendor/eslint-stylistic/*-ast.ts", "src/eslint/local/vendor/eslint-stylistic/create-*-rule.ts"],
     ignores: ["**/*.test.ts"],
@@ -168,7 +168,7 @@ const config = defineConfig(
       "unicorn/no-null": "off",
     },
   },
-  // [layer] Native syntax and option predicates; excludes visitor implementations, tests and policy composition; because boundary helpers classify parser values through explicitly annotated type guards.
+  // [layer] Classify inputs before syntax analysis; covers native syntax and option predicates; excludes visitor implementations, tests and policy composition.
   {
     files: ["src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts", "src/eslint/local/vendor/eslint-stylistic/*-ast.ts", "src/eslint/local/vendor/eslint-stylistic/create-*-rule.ts"],
     ignores: ["**/*.test.ts"],

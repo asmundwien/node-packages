@@ -12,7 +12,9 @@ TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each
 
 ## Compiler checks
 
-Run TypeScript in CI alongside ESLint, with `noCheck: false`, `allowUnreachableCode: false`, `strictNullChecks: true`, and `strictFunctionTypes: true`. The [shared compiler presets](../../tsconfig/README.md) supply these settings. Project Service supplies types, not [compiler diagnostics](../src/eslint/typescript/compiler-delegation-rules.ts).
+Run TypeScript in CI alongside ESLint, with `noCheck: false`, `allowUnreachableCode: false`, `strictNullChecks: true`, and `strictFunctionTypes: true`. The [shared compiler presets](../../tsconfig/README.md) supply these settings.
+
+Project Service gives ESLint rules access to TypeScript's type information. It does not make an ESLint run perform a full TypeScript compiler check. For example, this package delegates errors for assignments to `const` bindings to `tsc` instead of an ESLint rule. The [compiler delegations](../src/eslint/typescript/compiler-delegation-rules.ts) identify checks that depend on the separate compiler run.
 
 Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inline configuration fail CI.
 
@@ -35,9 +37,9 @@ Use the questions below when deciding whether to keep an exception local or stan
 | "Does this allowance depend on the exact algorithm we reviewed?" | Explicit file exception | Name the implementation file and explain its accepted pattern. Another algorithm needs its own review. |
 | "Only this synchronous ESLint rule must inspect sibling source paths." | Explicit file exception | Scope synchronous filesystem access to that file rather than all rule implementations or tests. |
 | "This classifier needs a larger complexity budget after design review." | Explicit file exception | Keep a finite reviewed ceiling on that implementation. A shared folder does not justify a shared complexity increase. |
-| "We have copied the same override into several files." | Investigate the architecture | Identify the shared responsibility and define or refine its separation layer. Keep a file exception only when its reason is specific to that implementation. |
+| "We have copied the same override into several files." | Investigate the architecture | Determine whether the repetition reflects a stable role or repeated implementation problems. A shared role can justify a layer; unrelated reasons remain separate. |
 | "There is only one file with this responsibility today." | Decide by the contract | A known recurring responsibility can justify a layer before a second file exists. A unique implementation detail remains a file exception. |
-| "These files happen to share a directory or fail the same rule." | Insufficient reason | Establish a common purpose and accepted pattern before granting shared permissions. |
+| "These files happen to share a directory or fail the same rule." | Investigate the architecture | Neither proves a shared responsibility. Consider rewriting code, moving misplaced files or keeping justified individual exceptions. Define a layer only when the files genuinely share a role. |
 | "Could we rename or move this file so the error disappears?" | Check the structure first | Move code only when its responsibility belongs in the destination layer. A permissive filename is not a reason to relocate unrelated code. |
 | "Could we extract a reusable options object instead?" | Not allowed in `eslint.config.*` | Reuse public baseline option exports, not locally defined shared exception objects. Resolve repeated project-specific adjustments through separation layers. |
 
@@ -45,7 +47,9 @@ Use the questions below when deciding whether to keep an exception local or stan
 
 Choose a file pattern that identifies a responsibility. For example, `**/*.test.ts` selects tests wherever they are located, while `src/lint/rules/*.test.ts` selects only the consuming project's ESLint rule tests. A convention such as `src/lint/settings/*-rules.ts` identifies files containing rule-setting dictionaries.
 
-A dictionary key such as `custom-plugin/no-implicit-state` needs different naming treatment from a local variable or function. Scope that adjustment to the settings layer and use the naming rule's `objectLiteralProperty` selector with the `requiresQuotes` modifier. Retain the baseline selectors for other identifiers. The naming rule accepts predefined naming categories rather than arbitrary AST queries.
+ESLint looks up rules by their exact identifiers, such as `custom-plugin/no-implicit-state`. Renaming that key to fit the project's usual naming convention would refer to a different rule. A settings layer can allow these external keys while retaining normal naming checks for local variables and functions.
+
+The example below adds a naming exception for object keys that need quotation marks in JavaScript, such as keys containing `/` or `-`. `objectLiteralProperty` limits the exception to object properties. `requiresQuotes` selects keys whose spelling requires quotes, rather than every key written in quotes. The other naming options remain unchanged.
 
 ### Compose layers and file exceptions explicitly
 
@@ -62,10 +66,14 @@ All matching configurations compose. A later exact-file entry adds to earlier la
 Put one single-line comment immediately before each separation-layer configuration object. Use this format:
 
 ```text
-// [layer] <responsibility>; excludes <nonmembers>; because <shared contract>.
+// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.
 ```
 
-The responsibility states what the layer is for. The exclusions state which nearby responsibilities it does not cover. The shared contract explains why new files with that responsibility need the same policy. Keep the comment consistent with `files` and `ignores`; the comment explains the scope, while those fields select it. Each adjusted rule still needs its own rationale comment.
+The intent states what this file group contributes to the project. The responsibility and exclusions identify what belongs in the group and what belongs elsewhere. Keep these boundaries consistent with `files` and `ignores`.
+
+Each adjusted rule keeps a separate rationale comment. State the outcome or convention it protects and the concrete risk or constraint behind the decision. For an exception, explain the conflicting contract, accepted pattern and checks that remain. The layer comment describes the group's role; the rule comments explain its individual policy decisions.
+
+Readers should be able to understand these decisions without first encountering a lint failure. If the layer's role or a rule's justification is hard to explain, revisit the responsibilities or rule choice. Treat that as architectural feedback in the consuming project and in this library's own configuration.
 
 This example extends the public naming options for a settings layer, permits RuleTester registration in rule tests and keeps synchronous filesystem access specific to one implementation.
 
@@ -79,12 +87,12 @@ export default defineConfig(
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
   }),
-  // [layer] Declarative rule settings; excludes implementations and tests; because external rule identifiers require quoted dictionary keys.
+  // [layer] Define lint policy as data; covers rule-setting dictionaries; excludes implementations and tests.
   {
     files: ["src/lint/settings/*-rules.ts"],
     name: "project/rule-settings",
     rules: {
-      // [standardization] Off (compatibility): External dictionary keys require quotes; retain the baseline naming selectors for other identifiers.
+      // [standardization] Off (compatibility): ESLint needs exact external rule IDs to find the configured rules; ordinary identifiers retain baseline naming checks.
       "@typescript-eslint/naming-convention": [
         "error",
         ...ruleOptions.typescript["@typescript-eslint/naming-convention"],
@@ -92,12 +100,12 @@ export default defineConfig(
       ],
     },
   },
-  // [layer] ESLint rule tests; excludes production code and other test suites; because RuleTester registers cases during collection.
+  // [layer] Exercise diagnostics and fixes through ESLint; covers RuleTester suites; excludes production code and other test suites.
   {
     files: ["src/lint/rules/*.test.ts"],
     name: "project/rule-tests",
     rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester registers cases with tester.run during collection; unrelated setup still requires hooks.
+      // [architectural-prevention] Off (compatibility): RuleTester registers cases before hooks run; allow tester.run without permitting unrelated setup during collection.
       "vitest/require-hook": ["error", { allowedFunctionCalls: ["tester.run"] }],
     },
   },
@@ -105,7 +113,7 @@ export default defineConfig(
     files: ["src/lint/rules/require-config-file.ts"],
     name: "project/require-config-file",
     rules: {
-      // [correctness] Off (compatibility): This synchronous ESLint rule checks sibling source-file metadata during rule creation.
+      // [correctness] Off (compatibility): ESLint creates this rule synchronously; sibling-file metadata must be available before it returns its listener.
       "n/no-sync": "off",
     },
   },
