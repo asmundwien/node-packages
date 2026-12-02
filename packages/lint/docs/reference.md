@@ -125,6 +125,24 @@ export default defineConfig(
 
 When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` for representative layer members and excluded files. Check both the intended allowance and the restrictions that must remain. Run the linter and compiler checks after changing its configuration.
 
+## Automatic blank-line grouping
+
+The base policy explicitly enables `@stylistic/padding-line-between-statements`, `@stylistic/lines-around-comment` and `@stylistic/no-multiple-empty-lines`. Blank lines separate module-level statements, declarations, multiline bindings and control-flow groups. Adjacent imports, single-line bindings of mixed declaration kinds and export visibility, and overloads with their implementation may stay grouped. Standalone line and block comments require separation from preceding code, including inside containers. Comments at the start of blocks, classes, objects, arrays, interfaces, type literals, enums and modules need no preceding blank line. Trailing comments do not start a group. At most one blank line is allowed between groups, with none at file boundaries. `--fix` changes whitespace only. The configured options are available through `ruleOptions.base` under each rule's identifier.
+
+The upstream comment rule treats contiguous comments as a group. A standalone comment immediately following a trailing comment may remain attached to that group without an intervening blank line. The statement-grouping rules still apply to the surrounding statements.
+
+## Native syntax restrictions
+
+The base policy configures `no-restricted-syntax` with explicit selectors for these restrictions.
+
+### Conditional empty-object spreads
+
+Rejects conditional spreads with an empty-object branch. Add optional properties explicitly or select complete objects. Preserve omission semantics; `value: undefined` is not an omitted property.
+
+### Shape in symbol names
+
+Rejects the case-insensitive substring `shape` in symbol names. Noncomputed member access such as `schema.shape` is accepted. Name symbols for their domain role.
+
 ## Vitest policy
 
 Applies to `*.test.*`, `*.spec.*`, and source files under `test`, `tests`, or `__tests__`. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
@@ -148,10 +166,6 @@ Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls
 ### local/no-chained-type-assertions
 
 Rejects assertion chains containing a non-const assertion. Const-only chains are accepted. Preserve the existing contract or validate input rather than asserting through an intermediate type.
-
-### local/no-conditional-empty-object-spread
-
-Rejects conditional spreads with an empty-object branch. Add optional properties explicitly or select complete objects. Preserve omission semantics; `value: undefined` is not an omitted property.
 
 ### local/no-known-value-widening
 
@@ -183,10 +197,6 @@ Rejects runtime `typeof` except equality or inequality comparisons with the stri
 
 `{ allowInTypeGuards: true }`, default `false`, permits runtime `typeof` inside explicitly annotated type predicates, including assertion predicates. Nested functions need their own predicate annotation. Changing this option requires an approved override.
 
-### local/no-shape-in-symbol-names
-
-Rejects the case-insensitive substring `shape` in symbol names. Noncomputed member access such as `schema.shape` is accepted. Name symbols for their domain role.
-
 ### local/no-unknown-parameters
 
 Rejects explicit inputs whose resolved type is `unknown`, except parameters named `cause` and the subject of an explicit type predicate. Inferred types are not checked.
@@ -214,10 +224,6 @@ Requires finite string domains to use a module-level UPPER_CASE const object ass
 ### local/require-colocated-unit-tests
 
 Requires a sibling source file with the same basename for `.test.*` and `.spec.*` unit-test files. Paths containing `integration` or `e2e` directories are exempt from the sibling-source requirement.
-
-### local/require-readable-spacing
-
-Requires blank lines between logical statement groups. Adjacent imports, consecutive undocumented single-line bindings, and overloads with their implementation may stay grouped. A leading comment starts a new binding group. `--fix` adds whitespace only; there are no spacing options.
 
 ### local/require-safety-comment-for-type-assertion
 

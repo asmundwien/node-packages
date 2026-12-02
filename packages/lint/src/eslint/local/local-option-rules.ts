@@ -2,7 +2,6 @@ export const localRulesOptions = {
   'local/filename-matches-export': [],
   'local/no-array-filter-map': [],
   'local/no-chained-type-assertions': [],
-  'local/no-conditional-empty-object-spread': [],
   'local/no-known-value-widening': [],
   'local/no-module-mocking': [],
   'local/no-object-parameters': [],
@@ -10,7 +9,6 @@ export const localRulesOptions = {
   'local/no-reflect-apply': [],
   'local/no-reflect-get': [],
   'local/no-runtime-typeof': [],
-  'local/no-shape-in-symbol-names': [],
   'local/no-unknown-parameters': [],
   'local/no-unknown-returns': [],
   'local/no-unknown-type-aliases': [],
@@ -19,6 +17,5 @@ export const localRulesOptions = {
   'local/prefer-direct-named-exports': [],
   'local/require-canonical-string-domain': [],
   'local/require-colocated-unit-tests': [],
-  'local/require-readable-spacing': [],
   'local/require-safety-comment-for-type-assertion': [],
 } as const;

@@ -1,3 +1,7 @@
+## Compatibility
+
+The packages have no consumers yet. Breaking changes are acceptable; backward compatibility is not required.
+
 ## Documentation
 
 ### All documentation must be canonical

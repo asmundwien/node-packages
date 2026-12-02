@@ -1,3 +1,4 @@
+import plugin from '@stylistic/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import { importX } from 'eslint-plugin-import-x';
 import regexp from 'eslint-plugin-regexp';
@@ -19,13 +20,16 @@ export const base: Linter.Config[] = defineConfig(
     linterOptions: {
       // [enforcement-integrity] Keep rule configuration outside source comments so generated code cannot bypass repository lint obligations inline.
       noInlineConfig: true,
+
       // [enforcement-integrity] Report obsolete disable directives as errors so stale suppression attempts do not remain in reviewed source.
       reportUnusedDisableDirectives: 'error',
+
       // [enforcement-integrity] Report unused inline configurations as errors so ineffective local policy changes cannot masquerade as enforced obligations.
       reportUnusedInlineConfigs: 'error',
     },
     name: '@asmundwien/lint/base',
     plugins: {
+      '@stylistic': plugin,
       'import-x': importX,
       regexp,
       unicorn: eslintPluginUnicorn,

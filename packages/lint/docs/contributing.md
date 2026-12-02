@@ -5,7 +5,7 @@ Follow the [repository contributing guide](../../../docs/contributing.md) and [c
 - Select rules explicitly rather than adopting upstream presets. Remove duplicate enforcement, not checks for distinct requirements.
 - Keep unit tests beside their implementations. Syntax-only local rules use the [native ESLint RuleTester adapter](../src/eslint/local/test/rule-tester.ts). Compiler-backed rules use the [typed tester](../src/eslint/local/test/typed-rule-tester.ts), which configures `@typescript-eslint/rule-tester` with Project Service. Cover accepted cases, diagnostics, and fixes.
 - Register rules in [`local/index.ts`](../src/eslint/local/index.ts) or [`local/effect/index.ts`](../src/eslint/local/effect/index.ts). Update the [reference](./reference.md) when consumer contracts change. Keep rationale, algorithms, attribution, and source links in source.
-- Preserve the [local-rule license](../src/eslint/local/LICENSE) and [spacing-engine license](../src/eslint/local/vendor/eslint-stylistic/LICENSE).
+- Preserve the [local-rule license](../src/eslint/local/LICENSE) for derived local rules and helpers. Spacing uses explicitly configured maintained rules from `@stylistic/eslint-plugin`; its integration cases live beside the [spacing policy](../src/eslint/base/spacing-rules.ts).
 - Define compiler-backed rules with the [shared rule creator](../src/eslint/local/shared/create-rule.ts), require parser services, and query the existing TypeScript checker. Use `@typescript-eslint/type-utils` and `ts-api-utils` for supported predicates and symbol checks. Keep policy decisions in rule classifiers; do not implement alias expansion, generic substitution, or parallel lexical type environments.
 
 ## Public rule options

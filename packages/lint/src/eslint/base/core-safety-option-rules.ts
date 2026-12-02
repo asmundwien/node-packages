@@ -12,6 +12,14 @@ export const restrictedProperties = [{
   property: 'splice',
 }] as const;
 
+export const restrictedSyntax = [{
+  message: 'This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.',
+  selector: 'ObjectExpression > SpreadElement[argument.type="ConditionalExpression"]:matches([argument.consequent.type="ObjectExpression"][argument.consequent.properties.length=0], [argument.alternate.type="ObjectExpression"][argument.alternate.properties.length=0])',
+}, {
+  message: 'Rename this symbol for its domain role; "shape" describes structure rather than ownership.',
+  selector: ':matches(Identifier, JSXIdentifier, PrivateIdentifier)[name=/shape/i]:not(MemberExpression[computed=false] > .property)',
+}] as const;
+
 export const coreSafetyRulesOptions = {
   'array-callback-return': [],
   'class-methods-use-this': [],
@@ -74,6 +82,7 @@ export const coreSafetyRulesOptions = {
   'no-prototype-builtins': [],
   'no-redeclare': [],
   'no-restricted-properties': [...restrictedProperties],
+  'no-restricted-syntax': [...restrictedSyntax],
   'no-script-url': [],
   'no-self-assign': [],
   'no-self-compare': [],

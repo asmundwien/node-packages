@@ -1,4 +1,4 @@
-import { restrictedProperties } from '../base/core-safety-option-rules.ts';
+import { restrictedProperties, restrictedSyntax } from '../base/core-safety-option-rules.ts';
 
 export const vitestRulesOptions = {
   'no-magic-numbers': [],
@@ -32,7 +32,7 @@ export const vitestRulesOptions = {
     message: 'Register unconditional test cases. Put environment-specific suites in scoped Vitest projects.',
     property: 'runIf',
   }],
-  'no-restricted-syntax': [{
+  'no-restricted-syntax': [...restrictedSyntax, {
     message: 'Register tests and suites unconditionally. Use parameterized cases or scoped Vitest projects.',
     selector: ':matches(IfStatement, SwitchCase, ConditionalExpression, LogicalExpression) CallExpression:matches([callee.name=/^(test|it|describe|suite)$/], [callee.object.name=/^(test|it|describe|suite)$/])',
   }],
