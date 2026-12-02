@@ -11,7 +11,6 @@ import { requireColocatedUnitTestsRule } from './require-colocated-unit-tests.ts
 
 import type { CreateRule } from '../types.ts';
 
-
 const directory = path.join(tmpdir(), `colocated-unit-tests-${randomUUID()}`);
 const tester = new RuleTester();
 const code = 'test("works", () => {});';
@@ -77,4 +76,3 @@ describe('colocated unit tests', () => {
     registerCheckoutAncestorTests(ancestor);
   });
 });
-

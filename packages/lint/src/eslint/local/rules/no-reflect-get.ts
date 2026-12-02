@@ -7,7 +7,6 @@ import { isGlobalReflectMethodCall } from "../shared/is-global-reflect-method-ca
 
 import type { CreateRule } from "../types.ts";
 
-
 export const noReflectGetRule: CreateRule = {
   create(context) {
     return {
@@ -33,4 +32,3 @@ export const noReflectGetRule: CreateRule = {
       type: "problem",
     },
 };
-

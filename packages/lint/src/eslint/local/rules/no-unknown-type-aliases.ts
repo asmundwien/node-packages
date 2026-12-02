@@ -42,4 +42,3 @@ export const noUnknownTypeAliasesRule = createRule({
   },
   name: 'no-unknown-type-aliases',
 });
-

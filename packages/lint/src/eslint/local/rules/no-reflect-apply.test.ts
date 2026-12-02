@@ -2,7 +2,6 @@ import { RuleTester } from "../test/rule-tester.ts";
 
 import { noReflectApplyRule } from "./no-reflect-apply.ts";
 
-
 const tester = new RuleTester();
 const error = { messageId: "reflectApply" };
 

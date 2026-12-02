@@ -2,7 +2,6 @@ import { RuleTester } from "../test/rule-tester.ts";
 
 import { noRuntimeTypeofRule } from "./no-runtime-typeof.ts";
 
-
 const tester = new RuleTester();
 const error = { messageId: "runtimeTypeof" };
 const allowInTypeGuards = [{ allowInTypeGuards: true }];

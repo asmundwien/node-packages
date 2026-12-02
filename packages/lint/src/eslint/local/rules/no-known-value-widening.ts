@@ -85,4 +85,3 @@ export const noKnownValueWideningRule = createRule({
   },
   name: 'no-known-value-widening',
 });
-

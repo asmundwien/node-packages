@@ -58,5 +58,3 @@ export function functionParameterBindingName(
 		? sourceText
 		: sourceText.slice(0, annotationStart - current.range[0]).trimEnd();
 }
-
-

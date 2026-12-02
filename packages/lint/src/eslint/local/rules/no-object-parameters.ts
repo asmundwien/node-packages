@@ -77,4 +77,3 @@ export const noObjectParametersRule = createRule({
   },
   name: 'no-object-parameters',
 });
-

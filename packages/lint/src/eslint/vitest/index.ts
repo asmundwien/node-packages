@@ -36,8 +36,10 @@ export const vitest: Linter.Config[] = defineConfig({
   linterOptions: {
     // [enforcement-integrity] Block source-level configuration in snapshot files so generated output cannot weaken the surrounding test policy.
     noInlineConfig: true,
+
     // [enforcement-integrity] Set unused-suppression diagnostics to errors; noInlineConfig is the active source-suppression protection.
     reportUnusedDisableDirectives: 'error',
+
     // [enforcement-integrity] Set unused inline-policy diagnostics to errors; noInlineConfig remains the active source-configuration protection.
     reportUnusedInlineConfigs: 'error',
   },

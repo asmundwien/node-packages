@@ -150,5 +150,3 @@ export function isMatchPatternObject(
 		isEffectMatchImport(sourceCode, callee.object)
 	);
 }
-
-

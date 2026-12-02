@@ -58,7 +58,7 @@ export function objectNameForType(name: string): string {
 		.toUpperCase();
 }
 
-export function localDeclarator(variable: Variable | null): ESTree.VariableDeclarator | undefined {
+function localDeclarator(variable: Variable | null): ESTree.VariableDeclarator | undefined {
 	if (variable?.defs.length !== 1) { return undefined; }
 
 	const [definition] = variable.defs;
@@ -104,7 +104,7 @@ export function declarationContainer(node: ESTree.Node): ESTree.Node {
 		parent.type === AST_NODE_TYPES.ExportDefaultDeclaration ? parent.parent : parent;
 }
 
-export function queriedIdentifier(node: ESTree.TypeNode): ESTree.Identifier | undefined {
+function queriedIdentifier(node: ESTree.TypeNode): ESTree.Identifier | undefined {
 	return node.type === AST_NODE_TYPES.TSTypeQuery && node.exprName.type === AST_NODE_TYPES.Identifier
 		? node.exprName : undefined;
 }
@@ -233,4 +233,3 @@ export function stringDomainObject(declaration: ESTree.VariableDeclarator, sourc
 
 	return value?.type === AST_NODE_TYPES.ObjectExpression ? value : undefined;
 }
-

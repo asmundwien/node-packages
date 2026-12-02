@@ -32,5 +32,3 @@ export class RuleTester {
     this.#tester.run(name, rule as Parameters<ESLintRuleTester['run']>[1], tests);
   }
 }
-
-

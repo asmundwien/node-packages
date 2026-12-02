@@ -64,5 +64,3 @@ export function isKnownArrayExpression(
 
   return true;
 }
-
-

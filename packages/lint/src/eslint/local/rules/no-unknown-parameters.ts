@@ -108,4 +108,3 @@ export const noUnknownParametersRule = createRule({
   },
   name: 'no-unknown-parameters',
 });
-

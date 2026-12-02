@@ -56,5 +56,3 @@ export const noServiceConstructorImportsRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

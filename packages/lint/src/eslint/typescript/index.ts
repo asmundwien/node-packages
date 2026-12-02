@@ -14,6 +14,7 @@ export const typescript: Linter.Config[] = defineConfig({
   files: ['**/*.{ts,tsx,mts,cts}'],
   languageOptions: {
     parser,
+
     // [correctness] Use Project Service to select each file's nearest tsconfig for type-aware rules, matching editor project discovery.
     parserOptions: { projectService: true },
     sourceType: 'module',

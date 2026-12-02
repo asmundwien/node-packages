@@ -75,5 +75,3 @@ export const preferEffectMatchRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

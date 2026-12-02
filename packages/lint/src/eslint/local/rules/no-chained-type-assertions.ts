@@ -82,4 +82,3 @@ export const noChainedTypeAssertionsRule: CreateRule = {
       type: "problem",
     },
 };
-

@@ -44,5 +44,3 @@ export const noManualTaggedConstructionRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

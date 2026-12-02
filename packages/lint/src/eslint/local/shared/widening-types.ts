@@ -27,7 +27,7 @@ export function classifyWideningTarget(type: ts.Type, checker: ts.TypeChecker): 
     ? WIDENING_TARGET.OPEN_DICTIONARY : null;
 }
 
-export function isInformativeType(type: ts.Type, checker: ts.TypeChecker): boolean {
+function isInformativeType(type: ts.Type, checker: ts.TypeChecker): boolean {
   if (isIntrinsicErrorType(type) || isTypeParameter(type) ||
     isTypeAnyType(type) || isTypeUnknownType(type) || isTypeNeverType(type) ||
     isIntrinsicNonPrimitiveType(type)) { return false; }

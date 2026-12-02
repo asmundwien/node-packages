@@ -20,6 +20,7 @@ export const domainAwareNamingConventionRule: typeof namingConventionRule = {
   ...namingConventionRule,
   create(context) {
     const listeners = namingConventionRule.create(context);
+
     // SAFETY: This upstream selector visits only Property nodes; RuleListener's selector index otherwise unions incompatible callback signatures.
     const checkProperty = listeners[objectPropertySelector] as ((node: ESTree.Property) => void) | undefined;
 

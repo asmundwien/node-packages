@@ -154,4 +154,3 @@ export const requireSafetyCommentForTypeAssertionRule: CreateRule<[SafetyComment
     type: "problem",
   },
 };
-

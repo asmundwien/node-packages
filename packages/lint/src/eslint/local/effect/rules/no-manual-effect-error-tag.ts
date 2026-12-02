@@ -57,5 +57,3 @@ export const noManualEffectErrorTagRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

@@ -18,7 +18,6 @@ function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
 	return other.type === AST_NODE_TYPES.Literal && other.value === "undefined";
 }
 
-
 type RuntimeFunction = ESTree.ArrowFunctionExpression | ESTree.FunctionLike;
 
 function isRuntimeFunction(node: ESTree.Node): node is RuntimeFunction {
@@ -83,4 +82,3 @@ export const noRuntimeTypeofRule: CreateRule<[{ allowInTypeGuards?: boolean }]> 
 		type: "problem",
 	},
 };
-

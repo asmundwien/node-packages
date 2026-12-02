@@ -28,5 +28,3 @@ export function isGlobalReflectMethodCall(
     ? property.type === AST_NODE_TYPES.Literal && property.value === methodName
     : property.type === AST_NODE_TYPES.Identifier && property.name === methodName;
 }
-
-

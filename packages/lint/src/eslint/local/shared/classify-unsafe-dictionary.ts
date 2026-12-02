@@ -3,7 +3,7 @@ import {
   isIntrinsicErrorType, isIntrinsicNonPrimitiveType, isObjectType,
   isSymbolFlagSet, isTypeParameter, unionConstituents,
 } from 'ts-api-utils';
-import { SymbolFlags } from 'typescript';
+import { SymbolFlags, TypeFlags } from 'typescript';
 
 import type ts from 'typescript';
 
@@ -48,6 +48,8 @@ export function classifyUnsafeDictionary(type: ts.Type, checker: ts.TypeChecker)
 
   for (const member of unionConstituents(type)) {
     for (const index of checker.getIndexInfosOfType(member)) {
+      if (index.keyType.flags === TypeFlags.Number && checker.isArrayLikeType(member)) { continue; }
+
       const unsafe = classifyUnsafeDictionaryValue(index.type, checker);
 
       if (unsafe !== null) { return unsafe; }

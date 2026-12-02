@@ -91,4 +91,3 @@ export const noUnsafeDictionaryTypeRule = createRule({
   },
   name: 'no-unsafe-dictionary-type',
 });
-

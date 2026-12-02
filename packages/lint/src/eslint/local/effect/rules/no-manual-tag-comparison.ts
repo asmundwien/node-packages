@@ -49,5 +49,3 @@ export const noManualTagComparisonRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

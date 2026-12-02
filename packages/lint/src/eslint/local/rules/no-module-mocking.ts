@@ -7,8 +7,6 @@ import { resolveVariable } from "../shared/resolve-variable.ts";
 
 import type { CreateRule, ESTree, SourceCode } from "../types.ts";
 
-
-
 const moduleMockMethods = new Set(["doMock", "mock", "unstable_mockModule"]);
 
 const testFrameworkNames = {
@@ -96,4 +94,3 @@ export const noModuleMockingRule: CreateRule = {
       type: "problem",
     },
 };
-

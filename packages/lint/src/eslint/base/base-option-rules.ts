@@ -6,6 +6,7 @@ import { spacingRulesOptions } from './spacing-option-rules.ts';
 import { unicornApiRulesOptions } from './unicorn-api-option-rules.ts';
 import { unicornArchitectureRulesOptions } from './unicorn-architecture-option-rules.ts';
 import { unicornConventionRulesOptions } from './unicorn-convention-option-rules.ts';
+import { unicornRedundancyRulesOptions } from './unicorn-redundancy-option-rules.ts';
 import { unicornSafetyRulesOptions } from './unicorn-safety-option-rules.ts';
 
 export const baseRuleOptions = {
@@ -17,5 +18,6 @@ export const baseRuleOptions = {
   ...unicornApiRulesOptions,
   ...unicornArchitectureRulesOptions,
   ...unicornConventionRulesOptions,
+  ...unicornRedundancyRulesOptions,
   ...unicornSafetyRulesOptions,
 } as const;

@@ -73,4 +73,3 @@ export const noUnknownReturnsRule = createRule({
   },
   name: 'no-unknown-returns',
 });
-

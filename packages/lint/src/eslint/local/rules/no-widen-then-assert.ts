@@ -74,4 +74,3 @@ export const noWidenThenAssertRule = createRule({
   },
   name: 'no-widen-then-assert',
 });
-

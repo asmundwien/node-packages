@@ -47,4 +47,3 @@ export const noArrayFilterMapRule = createRule({
     },
   name: "no-array-filter-map",
 });
-

@@ -176,4 +176,3 @@ export const noReduceAccumulatorCopyRule = createRule({
   },
   name: "no-reduce-accumulator-copy",
 });
-

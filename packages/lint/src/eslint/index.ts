@@ -18,10 +18,12 @@ export interface SetupOptions {
   Selects environment-specific rules, globals and import resolution. Use `generic` for runtime-neutral code, `node` for Node.js, or `react` for React 19 browser projects.
   */
   readonly runtime: Runtime;
+
   /**
   Absolute project root containing the import resolver's `tsconfig.json`.
   */
   readonly tsconfigRootDir: string;
+
   /**
   Enables Effect service, tagged-value construction and matching conventions. Defaults to false.
   */
