@@ -1,4 +1,4 @@
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 import { unionConstituents } from "ts-api-utils";
 
 import type { ESTree } from "../types.ts";
@@ -24,12 +24,8 @@ export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
   return current;
 }
 
-function isStringLiteral(node: ESTree.Node): node is ESTree.StringLiteral {
-  return node.type === AST_NODE_TYPES.Literal && typeof node.value === "string";
-}
-
 /**
-Read static method names, including computed string literals, without evaluating expressions.
+Read method names from identifiers or statically constant computed keys.
 */
 export function arrayMethodTarget(
   node: ESTree.Node,
@@ -38,17 +34,9 @@ export function arrayMethodTarget(
 
   if (current.type !== AST_NODE_TYPES.MemberExpression) {return null;}
 
-  const {property} = current;
+  const name = ASTUtils.getPropertyName(current);
 
-  if (!current.computed && property.type === AST_NODE_TYPES.Identifier) {
-    return { name: property.name, object: current.object };
-  }
-
-  if (current.computed && isStringLiteral(property)) {
-    return { name: property.value, object: current.object };
-  }
-
-  return null;
+  return name === null ? null : { name, object: current.object };
 }
 
 export function isKnownArrayExpression(

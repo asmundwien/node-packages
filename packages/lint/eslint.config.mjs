@@ -47,7 +47,16 @@ const config = defineConfig(
     name: "lint/layers/native-visitors",
     rules: {
       // [standardization] Off (compatibility): AST visitor methods and properties accept PascalCase kinds and quoted selectors; bindings and other identifiers retain all baseline selectors.
-      "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: ["camelCase", "PascalCase"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...ruleOptions.typescript["@typescript-eslint/naming-convention"].map((option) => {
+            return option.selector === "objectLiteralProperty"
+                ? { ...option, format: [...option.format, "PascalCase"] }
+                : option;
+        }),
+        { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" },
+        { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] },
+      ],
     },
   },
 

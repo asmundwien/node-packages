@@ -8,7 +8,6 @@ import type { ESTree, SourceCode, Variable } from "../types.ts";
 
 export const upperCaseName = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/u;
 export const pascalCaseName = /^[A-Z][A-Za-z0-9]*$/u;
-const domainObjects = new WeakMap<ESTree.ObjectExpression, boolean>();
 
 interface Initializer {
 	readonly expression: ESTree.Expression;
@@ -126,76 +125,6 @@ export function domainMemberValue(member: ESTree.ObjectLiteralElement): string |
 	return member.type === AST_NODE_TYPES.Property && !member.computed && !member.method && !member.shorthand &&
 		member.kind === "init" && member.key.type === AST_NODE_TYPES.Identifier && upperCaseName.test(member.key.name) &&
 		isStringLiteral(member.value) && member.value.value.length > 0 ? member.value.value : undefined;
-}
-
-function hasCanonicalMembers(object: ESTree.ObjectExpression): boolean {
-	const values = new Set<string>();
-
-	return object.properties.length > 0 && object.properties.every((member) => {
-		const value = domainMemberValue(member);
-
-		if (value === undefined || values.has(value)) { return false; }
-
-		values.add(value);
-
-		return true;
-	});
-}
-
-function hasCompanionType(sourceCode: SourceCode, declaration: ESTree.VariableDeclarator): boolean {
-	if (declaration.id.type !== AST_NODE_TYPES.Identifier) { return false; }
-
-	const variable = resolveVariable(sourceCode, declaration.id);
-	const objectName = declaration.id.name;
-
-	return variable?.references.some((reference) => {
-		const query = reference.identifier.parent;
-
-		if (query.type !== AST_NODE_TYPES.TSTypeQuery || query.parent.type !== AST_NODE_TYPES.TSIndexedAccessType ||
-			query.parent.objectType !== query || query.parent.parent.type !== AST_NODE_TYPES.TSTypeAliasDeclaration) { return false; }
-
-		const alias = query.parent.parent;
-		const queries = valueUnionQueries(query.parent);
-
-		return declarationContainer(alias).type === AST_NODE_TYPES.Program && pascalCaseName.test(alias.id.name) &&
-			objectNameForType(alias.id.name) === objectName && queries !== undefined &&
-			resolveVariable(sourceCode, queries.object) === variable && resolveVariable(sourceCode, queries.keys) === variable;
-	}) === true;
-}
-
-function isCanonicalDomainObject(sourceCode: SourceCode, object: ESTree.ObjectExpression): boolean {
-	let expression: ESTree.Expression = object;
-
-	while (
-		expression.parent.type === AST_NODE_TYPES.TSAsExpression ||
-		expression.parent.type === AST_NODE_TYPES.TSTypeAssertion ||
-		expression.parent.type === AST_NODE_TYPES.TSSatisfiesExpression
-	) {
-		expression = expression.parent;
-	}
-
-	const declaration = expression.parent;
-
-	return declaration.type === AST_NODE_TYPES.VariableDeclarator && declaration.id.type === AST_NODE_TYPES.Identifier &&
-		declaration.init === expression && declaration.parent.kind === "const" &&
-		declarationContainer(declaration.parent).type === AST_NODE_TYPES.Program &&
-		upperCaseName.test(declaration.id.name) && initializer(expression).hasConstAssertion &&
-		hasCanonicalMembers(object) && hasCompanionType(sourceCode, declaration);
-}
-
-export function isCanonicalDomainProperty(sourceCode: SourceCode, property: ESTree.Property): boolean {
-	if (property.parent.type !== AST_NODE_TYPES.ObjectExpression) { return false; }
-
-	const object = property.parent;
-	const cached = domainObjects.get(object);
-
-	if (cached !== undefined) { return cached; }
-
-	const isCanonical = isCanonicalDomainObject(sourceCode, object);
-
-	domainObjects.set(object, isCanonical);
-
-	return isCanonical;
 }
 
 function immutableAlias(declaration: ESTree.VariableDeclarator): ESTree.Identifier | undefined {

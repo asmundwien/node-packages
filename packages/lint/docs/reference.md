@@ -20,7 +20,7 @@ Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inli
 
 ## TypeScript naming
 
-The published baseline applies naming formats to object-literal properties, including keys whose spelling requires quotes. Quoting a key does not exempt it from naming checks. The [shared naming options](../src/eslint/typescript/type-convention-option-rules.ts) define the baseline selectors.
+Object-literal properties accept `camelCase` and `UPPER_CASE`, whether or not they belong to a canonical string domain. These formats also apply to quoted keys; quoting does not exempt a key from naming checks. The [shared naming options](../src/eslint/typescript/type-convention-option-rules.ts) define the baseline selectors for other identifiers.
 
 ## Separation layers and file-specific overrides
 
@@ -56,7 +56,7 @@ Choose a file pattern that identifies a responsibility. For example, `**/*.test.
 - Place named separation-layer configurations after the baseline and before individual implementation exceptions.
 - Append at most one implementation exception per adjusted file, sorted by path. Use one literal project-relative path in `files` for each exception.
 - Include only adjustments, with explicit rule keys. Reuse authoritative exported baseline options rather than maintaining a second baseline. Follow the [public rule-option format](./contributing.md#public-rule-options) for option tuples. Do not define reusable options objects or rule bundles in `eslint.config.*`; keep each project-specific adjustment inline in its owning rule entry. Destructuring imported baseline options is permitted.
-- Prefer supported rule options over disabling a rule. Preserve baseline options when adding an allowance; ESLint replaces supplied rule options rather than merging their nested objects or selector lists. Adding a naming selector must retain the other intended naming selectors.
+- Prefer supported rule options over disabling a rule. Preserve baseline options when adding an allowance; ESLint replaces supplied rule options rather than merging their nested objects or selector lists. Retain the other intended naming selectors. Replace an existing selector when changing its formats; appending a selector with equal priority does not override it.
 - A project-wide compatibility adjustment belongs in the project's `eslint.config.mjs`, not in the published baseline. Keep its allowance in later entries that replace the same rule's options. For quote-required object-literal keys, append `{ format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }` to the baseline naming options; ordinary quoted identifiers remain checked.
 - Record the required pattern, affected scope and remaining checks immediately beside each adjustment. Keep finite ceilings for implementation size, complexity and arity.
 
@@ -161,7 +161,7 @@ All general local rules are errors. Unless noted, local rules have no options or
 
 ### local/no-array-filter-map
 
-Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls on compiler-resolved arrays and tuples. Aliases, imported types and typed function results participate. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
+Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls on compiler-resolved arrays and tuples. Method-name checks accept statically constant computed keys. Aliases, imported types and typed function results participate. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
 
 ### local/no-chained-type-assertions
 
@@ -181,7 +181,7 @@ Rejects explicit inputs whose resolved type is the broad intrinsic `object` type
 
 ### local/no-reduce-accumulator-copy
 
-Rejects copying growing accumulators in compiler-resolved array or tuple `reduce` and `reduceRight` callbacks with spreads, built-in `Object.assign`, built-in `Array.from`, or array-copy methods. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
+Rejects copying growing accumulators in compiler-resolved array or tuple `reduce` and `reduceRight` callbacks with spreads, built-in `Object.assign`, built-in `Array.from`, or array-copy methods. Reducer and array-copy method-name checks accept statically constant computed keys. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
 
 ### local/no-reflect-apply
 
@@ -241,7 +241,7 @@ The Effect policy configures `no-restricted-syntax` to reject string comparisons
 
 ### local-effect/no-manual-tagged-construction
 
-Rejects object literals with a string-literal `_tag`. Use the owning Schema `.make`, tagged class or error constructor, or `Data.taggedEnum` variant constructor. Pattern objects passed directly to imported Effect `Match.when` or `Match.not` are exempt.
+Rejects object literals with a string-literal `_tag`, including statically constant computed keys. Use the owning Schema `.make`, tagged class or error constructor, or `Data.taggedEnum` variant constructor. Pattern objects passed directly to imported Effect `Match.when` or `Match.not` are exempt.
 
 ### Native service-constructor import restrictions
 

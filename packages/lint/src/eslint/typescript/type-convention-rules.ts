@@ -51,7 +51,7 @@ export const typeConventions = {
   // [standardization] Group members by the typed role and accessibility order so reviewers can locate generated class contracts and implementations predictably.
   '@typescript-eslint/member-ordering': ['error', ...typeConventionsOptions['@typescript-eslint/member-ordering']],
 
-  // [standardization] Use camelCase values and PascalCase types, allow PascalCase imports, variables and functions for components and UPPER_CASE variables for constants, and permit boundary underscores without implying privacy or exemption from unused checks.
+  // [standardization] Use camelCase values and PascalCase types, allow PascalCase imports, variables and functions for components, and UPPER_CASE variables and object-literal keys for constants; permit boundary underscores without implying privacy or exemption from unused checks.
   '@typescript-eslint/naming-convention': ['error', ...typeConventionsOptions['@typescript-eslint/naming-convention']],
 
   // [standardization] Choose array literals instead of ambiguous Array constructor syntax; generic Array<T> calls remain available to state element types explicitly.

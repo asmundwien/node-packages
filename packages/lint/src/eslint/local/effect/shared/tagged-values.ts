@@ -10,18 +10,6 @@ export function isStringLiteral(
 	return node?.type === AST_NODE_TYPES.Literal && typeof node.value === "string";
 }
 
-export function propertyName(property: ESTree.Property): string | undefined {
-	if (!property.computed && property.key.type === AST_NODE_TYPES.Identifier) {
-		return property.key.name;
-	}
-
-	if (isStringLiteral(property.key)) {
-		return property.key.value;
-	}
-
-	return undefined;
-}
-
 function isEffectMatchImport(
 	sourceCode: SourceCode,
 	identifier: ESTree.Identifier,

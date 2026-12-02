@@ -39,6 +39,11 @@ export const typeConventionsOptions = {
     leadingUnderscore: 'allow',
     selector: 'function',
     trailingUnderscore: 'allow',
+  }, {
+    format: ['camelCase', 'UPPER_CASE'],
+    leadingUnderscore: 'allow',
+    selector: 'objectLiteralProperty',
+    trailingUnderscore: 'allow',
   }],
   '@typescript-eslint/no-array-constructor': [],
   '@typescript-eslint/no-deprecated': [],
