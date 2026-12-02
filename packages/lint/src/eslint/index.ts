@@ -53,7 +53,7 @@ export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions
     ...runtimeConfigs[runtime],
     ...importResolution({ runtime, tsconfigRootDir }),
     ...vitest,
-    local,
+    ...local,
     ...(effect ? [effectPolicy] : []),
   ];
 }

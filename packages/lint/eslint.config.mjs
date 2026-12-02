@@ -3,25 +3,18 @@ import { defineConfig } from "eslint/config";
 import { ruleOptions, setup } from "@asmundwien/lint/eslint";
 
 const [magicNumberOptions] = ruleOptions.typescript["@typescript-eslint/no-magic-numbers"];
-const [exhaustiveSwitchOptions] = ruleOptions.typescript["@typescript-eslint/switch-exhaustiveness-check"];
 
 const pairSize = 2;
 
-const classifierComplexityLimit = 30;
 const analysisParameterLimit = 4;
 const traversalStatementLimit = 25;
-const dictionaryStatementLimit = 50;
-const visitorLineLimit = 175;
-const classifierLineLimit = 100;
 const compactVisitorLineLimit = 75;
-const knownValueFileLineLimit = 550;
-const dictionaryFileLineLimit = 700;
-const wideningFileLineLimit = 450;
-const aliasFileLineLimit = 350;
 const grammarFileLineLimit = 1100;
 const grammarFunctionLineLimit = 350;
 
 const config = defineConfig(
+  // [layer] Treat compiler fixtures as test input; covers only typed-rule contract fixtures; excludes executable tests and production code.
+  { ignores: ['src/eslint/local/test/fixtures/**'], name: 'lint/typed-rule-fixtures' },
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
@@ -49,7 +42,15 @@ const config = defineConfig(
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
     },
   },
-  // [layer] Implement syntax-based diagnostics; covers native ESLint visitors; excludes tests, shared analysis and settings.
+  {
+    files: ["src/eslint/local/test/typed-rule-tester.ts"],
+    name: "lint/local/typed-rule-tester",
+    rules: {
+      // [architectural-prevention] Off (compatibility): registerTests registers RuleTester cases during describe collection; other setup still requires hooks.
+      "vitest/require-hook": ["error", { allowedFunctionCalls: ["registerTests"] }],
+    },
+  },
+  // [layer] Implement source diagnostics; covers syntax and compiler-backed ESLint visitors; excludes tests, shared analysis and settings.
   {
     files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts"],
     ignores: ["**/*.test.ts"],
@@ -59,7 +60,7 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: ["camelCase", "PascalCase"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }, { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] }],
     },
   },
-  // [layer] Analyze native ESLint syntax and lexical bindings; covers rule implementations, shared analysis and vendored syntax helpers; excludes tests, runner adapters and policy composition.
+  // [layer] Analyze parser nodes and compiler types; covers rule implementations, shared analysis and vendored syntax helpers; excludes tests, runner adapters and policy composition.
   {
     files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts", "src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts", "src/eslint/local/types.ts", "src/eslint/local/vendor/eslint-stylistic/*-ast.ts", "src/eslint/local/vendor/eslint-stylistic/create-*-rule.ts"],
     ignores: ["**/*.test.ts"],
@@ -102,60 +103,12 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/rules/no-known-value-widening.ts"],
-    name: "lint/local/no-known-value-widening",
-    rules: {
-      // [architectural-prevention] Off (scope): Initializer evidence and predicate-argument evidence intentionally differ in their treatment of declared types; keeping both policies beside their listeners permits a larger 550-line review unit.
-      "max-lines": ["error", knownValueFileLineLimit],
-      // [architectural-prevention] Off (scope): Program initialization and the environment-dependent listener table stay in one factory; the 175-line ceiling counts nested adapters and also applies to ordinary functions in this file.
-      "max-lines-per-function": ["error", visitorLineLimit],
-      // [architectural-prevention] Off (scope): Evidence walks track stable const bindings and cycles, while predicate arguments also honor declared types and return contracts; 25 statements keep each walk explicit but also allow that budget for other functions here.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/no-object-parameters.ts"],
-    name: "lint/local/no-object-parameters",
-    rules: {
-      // [architectural-prevention] Off (scope): Program initialization and all parameter-node listeners share one type environment; the 75-line ceiling includes the registration table and nested checker, and also applies to ordinary functions in this file.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-    },
-  },
-  {
     files: ["src/eslint/local/rules/no-reduce-accumulator-copy.ts"],
     name: "lint/local/no-reduce-accumulator-copy",
     rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep reducer syntax and lexical state explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
       // [architectural-prevention] Off (scope): A 75-line ceiling retains the reducer visitor factory while bounding function size.
       "max-lines-per-function": ["error", compactVisitorLineLimit],
       // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed accumulator traversal.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/no-unknown-returns.ts"],
-    name: "lint/local/no-unknown-returns",
-    rules: {
-      // [architectural-prevention] Off (scope): Alias-aware return checks and all return-node listeners share one type environment; the 75-line ceiling includes nested checks and registrations, and also applies to ordinary functions in this file.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/no-widen-then-assert.ts"],
-    name: "lint/local/no-widen-then-assert",
-    rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep parser nodes and widening evidence explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-      // [correctness] Off (compatibility): The reviewed object-type classifier returns false for unsupported AST kinds; other baseline exhaustiveness options remain active.
-      "@typescript-eslint/switch-exhaustiveness-check": ["error", { ...exhaustiveSwitchOptions, considerDefaultExhaustiveForUnions: true }],
-      // [architectural-prevention] Off (scope): Complexity 30 bounds the reviewed syntax-dispatch algorithm.
-      "complexity": ["error", classifierComplexityLimit],
-      // [architectural-prevention] Off (scope): A 450-line ceiling retains the widening-analysis lifecycle while bounding module growth.
-      "max-lines": ["error", wideningFileLineLimit],
-      // [architectural-prevention] Off (scope): A 75-line ceiling retains each widening evidence classifier while bounding function size.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed widening traversals.
       "max-statements": ["error", traversalStatementLimit],
     },
   },
@@ -184,56 +137,10 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/shared/array-method.ts"],
-    name: "lint/local/shared/array-method",
-    rules: {
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed array-binding and fresh-accumulator traversal.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/shared/dictionary-types.ts"],
-    name: "lint/local/shared/dictionary-types",
-    rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep type nodes and alias-resolution state explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-      // [correctness] Off (compatibility): Alias classifiers use hoisted mutually recursive declarations; variable ordering remains checked.
-      "@typescript-eslint/no-use-before-define": ["error", { functions: false, typedefs: false }],
-      // [architectural-prevention] Off (scope): Complexity 30 bounds the reviewed dictionary and widening syntax dispatch.
-      "complexity": ["error", classifierComplexityLimit],
-      // [architectural-prevention] Off (scope): A 700-line ceiling keeps the dictionary and widening classifiers together while bounding module growth.
-      "max-lines": ["error", dictionaryFileLineLimit],
-      // [architectural-prevention] Off (scope): A 100-line ceiling bounds each cohesive alias classifier.
-      "max-lines-per-function": ["error", classifierLineLimit],
-      // [architectural-prevention] Off (scope): Fifty statements bound alias-resolution state machines whose explicit loop state avoids recursive call-stack growth.
-      "max-statements": ["error", dictionaryStatementLimit],
-    },
-  },
-  {
     files: ["src/eslint/local/shared/function-parameters.ts"],
     name: "lint/local/shared/function-parameters",
     rules: {
       // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed parameter-wrapper traversal.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/shared/lexical-type-parameters.ts"],
-    name: "lint/local/shared/lexical-type-parameters",
-    rules: {
-      // [architectural-prevention] Off (scope): Twenty-five statements bound lexical type-parameter traversal without merging other analysis responsibilities.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/shared/type-alias-resolution.ts"],
-    name: "lint/local/shared/type-alias-resolution",
-    rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep alias substitutions and resolution state explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-      // [architectural-prevention] Off (scope): A 350-line ceiling retains lexical bindings and alias environments together while bounding module growth.
-      "max-lines": ["error", aliasFileLineLimit],
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed lexical alias-resolution traversal.
       "max-statements": ["error", traversalStatementLimit],
     },
   },

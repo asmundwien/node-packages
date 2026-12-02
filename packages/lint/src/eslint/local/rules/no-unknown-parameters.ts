@@ -1,52 +1,82 @@
-/** Disallow explicit unknown inputs except parameters named cause and type-predicate subjects.
+/** Disallow unknown inputs except parameters named cause and explicit type-predicate subjects.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-parameters.ts
 */
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { isTypeUnknownType } from '@typescript-eslint/type-utils';
+import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
+import { isIntrinsicErrorType } from 'ts-api-utils';
 
+import { createRule } from '../shared/create-rule.ts';
 import {
   functionParameterBindingName,
   functionParameterTypeAnnotation,
-  hasUnknownType,
-} from "../shared/function-parameters.ts";
+} from '../shared/function-parameters.ts';
 
-import type { CreateRule, ESTree } from "../types.ts";
+import type { ParserServicesWithTypeInformation, TSESTree } from '@typescript-eslint/utils';
+import type { Declaration } from 'typescript';
 
 type ParameterOwner =
-  | ESTree.ArrowFunctionExpression
-  | ESTree.FunctionLike
-  | ESTree.TSCallSignatureDeclaration
-  | ESTree.TSConstructSignatureDeclaration
-  | ESTree.TSConstructorType
-  | ESTree.TSFunctionType
-  | ESTree.TSMethodSignature;
+  | TSESTree.ArrowFunctionExpression
+  | TSESTree.FunctionLike
+  | TSESTree.TSCallSignatureDeclaration
+  | TSESTree.TSConstructSignatureDeclaration
+  | TSESTree.TSConstructorType
+  | TSESTree.TSFunctionType
+  | TSESTree.TSMethodSignature;
 
-function isTypePredicateSubject(owner: ParameterOwner, parameterName: string): boolean {
-  const predicate = owner.returnType?.typeAnnotation;
+function explicitPredicateParameter(
+  node: ParameterOwner,
+  services: ParserServicesWithTypeInformation,
+): Declaration | undefined {
+  const annotation = node.returnType?.typeAnnotation;
 
-  return (
-    predicate?.type === AST_NODE_TYPES.TSTypePredicate &&
-    predicate.parameterName.type === AST_NODE_TYPES.Identifier &&
-    predicate.parameterName.name === parameterName
-  );
+  if (annotation?.type !== AST_NODE_TYPES.TSTypePredicate || annotation.parameterName.type !== AST_NODE_TYPES.Identifier) {
+    return undefined;
+  }
+
+  const checker = services.program.getTypeChecker();
+  const signature = checker.getSignatureFromDeclaration(services.esTreeNodeToTSNodeMap.get(node));
+  const predicate = signature === undefined ? undefined : checker.getTypePredicateOfSignature(signature);
+
+  return predicate !== undefined && 'parameterIndex' in predicate && predicate.parameterIndex !== undefined
+    ? signature?.parameters[predicate.parameterIndex]?.valueDeclaration
+    : undefined;
 }
 
-export const noUnknownParametersRule: CreateRule = {
+export const noUnknownParametersRule = createRule({
   create(context) {
-    function checkParameters(node: ParameterOwner) {
+    const services = ESLintUtils.getParserServices(context);
+
+    function checkParameter(parameter: ParameterOwner['params'][number], predicateParameter: Declaration | undefined): void {
+      const annotation = functionParameterTypeAnnotation(parameter);
+
+      if (annotation === null || annotation === undefined) {
+        return;
+      }
+
+      const type = services.getTypeAtLocation(annotation.typeAnnotation);
+
+      if (isIntrinsicErrorType(type) || !isTypeUnknownType(type)) {
+        return;
+      }
+
+      const name = functionParameterBindingName(parameter, context.sourceCode);
+
+      if (name === 'cause' || services.esTreeNodeToTSNodeMap.get(annotation.typeAnnotation).parent === predicateParameter) {
+        return;
+      }
+
+      context.report({
+        data: { parameter: name },
+        messageId: 'unknownParameter',
+        node: annotation.typeAnnotation,
+      });
+    }
+
+    function checkParameters(node: ParameterOwner): void {
+      const predicateParameter = explicitPredicateParameter(node, services);
+
       for (const parameter of node.params) {
-        const annotation = functionParameterTypeAnnotation(parameter);
-
-        if (annotation === null || annotation === undefined || !hasUnknownType(annotation.typeAnnotation)) {continue;}
-
-        const name = functionParameterBindingName(parameter, context.sourceCode);
-
-        if (name === "cause" || isTypePredicateSubject(node, name)) {continue;}
-
-        context.report({
-                data: { parameter: name },
-                messageId: "unknownParameter",
-                node: annotation.typeAnnotation,
-              });
+        checkParameter(parameter, predicateParameter);
       }
     }
 
@@ -64,16 +94,18 @@ export const noUnknownParametersRule: CreateRule = {
     };
   },
   meta: {
-      docs: {
-        description:
-          "Disallow explicitly unknown function parameters except `cause` and type-predicate subjects; decode unknown input at its I/O boundary instead.",
-      },
-      messages: {
-        unknownParameter:
-          "Parameter `{{parameter}}` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-      },
-      schema: [],
-      type: "problem",
+    defaultOptions: [],
+    docs: {
+      description: 'Disallow resolved unknown function parameters except `cause` and explicit type-predicate subjects; decode unknown input at its I/O boundary instead.',
+      requiresTypeChecking: true,
     },
-};
+    messages: {
+      unknownParameter:
+        'Parameter `{{parameter}}` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.',
+    },
+    schema: [],
+    type: 'problem',
+  },
+  name: 'no-unknown-parameters',
+});
 

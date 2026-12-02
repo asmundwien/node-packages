@@ -1,10 +1,8 @@
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
+import { isIntrinsicUndefinedType, isStringLiteralType, unionConstituents } from "ts-api-utils";
+import ts from "typescript";
 
 import { resolveVariable } from "./resolve-variable.ts";
-import {
-	type TypeAliasEnvironment,
-	doesResolvedTypeMatch,
-} from "./type-alias-resolution.ts";
 
 import type { ESTree, SourceCode, Variable } from "../types.ts";
 
@@ -26,53 +24,31 @@ export function isStringLiteral(node: ESTree.Node | null | undefined): node is E
 	return node?.type === AST_NODE_TYPES.Literal && (node.raw.startsWith('"') || node.raw.startsWith("'"));
 }
 
-function isLiteralStringUnion(node: ESTree.TypeNode): boolean {
-	const pending = [node];
-
-	while (pending.length > 0) {
-		const current = pending.pop();
-
-		if (current?.type === AST_NODE_TYPES.TSUnionType) {
-			pending.push(...current.types);
-		} else if (current?.type !== AST_NODE_TYPES.TSLiteralType || !isStringLiteral(current.literal)) {
-			return false;
-		}
-	}
-
-	return true;
-}
-
-export function isStringDomainUnion(node: ESTree.TSUnionType): boolean {
-	const pending: ESTree.TypeNode[] = [node];
+function stringLiteralCount(type: ts.Type): number {
 	let stringCount = 0;
+	const parts = unionConstituents(type);
 
-	while (pending.length > 0) {
-		const current = pending.pop();
-
-		if (current?.type === AST_NODE_TYPES.TSUnionType) {
-			pending.push(...current.types);
-		} else if (current?.type === AST_NODE_TYPES.TSLiteralType && isStringLiteral(current.literal)) {
+	for (const part of parts) {
+		if (isStringLiteralType(part)) {
 			stringCount += 1;
-		} else if (current?.type !== AST_NODE_TYPES.TSUndefinedKeyword) {
-			return false;
+		} else if (!isIntrinsicUndefinedType(part)) {
+			return 0;
 		}
 	}
 
-	return stringCount > 1;
+	return stringCount;
 }
 
-export function isStringTupleType(node: ESTree.TypeNode, environment: TypeAliasEnvironment): boolean {
-	return doesResolvedTypeMatch(node, environment, (resolved, matches, matchChildWith) => {
-		return resolved.type === AST_NODE_TYPES.TSTypeOperator && resolved.operator === "readonly"
-			? resolved.typeAnnotation !== undefined && matches(resolved.typeAnnotation)
-			: resolved.type === AST_NODE_TYPES.TSTupleType && resolved.elementTypes.length > 0 &&
-				resolved.elementTypes.every((element) => {
-					return matchChildWith(
-						element.type === AST_NODE_TYPES.TSNamedTupleMember ? element.elementType : element,
-						(type) => isLiteralStringUnion(type),
-					);
-				});
-	});
+export function isStringDomainUnion(type: ts.Type): boolean {
+	return stringLiteralCount(type) > 1;
+}
+
+export function isStringTupleType(type: ts.Type, checker: ts.TypeChecker): boolean {
+	if (!checker.isTupleType(type)) { return false; }
+
+	const elementType = checker.getIndexTypeOfType(type, ts.IndexKind.Number);
+
+	return elementType !== undefined && stringLiteralCount(elementType) > 0;
 }
 
 export function objectNameForType(name: string): string {
@@ -258,17 +234,3 @@ export function stringDomainObject(declaration: ESTree.VariableDeclarator, sourc
 	return value?.type === AST_NODE_TYPES.ObjectExpression ? value : undefined;
 }
 
-export function isStringTupleValue(identifier: ESTree.Identifier, sourceCode: SourceCode, environment: TypeAliasEnvironment): boolean {
-	const declaration = resolvedDeclarator(sourceCode, identifier);
-
-	if (declaration === undefined) { return false; }
-
-	if (declaration.id.type === AST_NODE_TYPES.Identifier && declaration.id.typeAnnotation !== undefined) {
-		return isStringTupleType(declaration.id.typeAnnotation.typeAnnotation, environment);
-	}
-
-	const value = declaration.init === null ? undefined : initializer(declaration.init);
-
-	return value?.hasConstAssertion === true && value.expression.type === AST_NODE_TYPES.ArrayExpression &&
-		value.expression.elements.length > 0 && value.expression.elements.every((element) => isStringLiteral(element));
-}

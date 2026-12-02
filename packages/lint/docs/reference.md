@@ -4,9 +4,9 @@ Consumer contracts for `setup` and local diagnostics. [Install and configure](..
 
 ## File applicability and project selection
 
-The shared ESM policy and general local rules apply to `js`, `jsx`, `mjs`, `cjs`, `ts`, `tsx`, `mts`, and `cts` files. All use ESM parsing, including CommonJS extensions. Node mode adds Node globals and rules to all those files. React mode adds browser globals and React rules only to TypeScript files. Generic mode adds no runtime-specific globals or rules. Effect rules apply to the same source extensions when `effect: true`.
+The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `cjs`, `ts`, `tsx`, `mts`, and `cts` files. All use ESM parsing, including CommonJS extensions. Node mode adds Node globals and rules to all those files. React mode adds browser globals and React rules only to TypeScript files. Generic mode adds no runtime-specific globals or rules. Effect rules apply to the same source extensions when `effect: true`.
 
-Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery.
+Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. This includes the local array-pipeline, reducer-copy, widening, object-parameter, unknown-contract, dictionary and canonical string-domain rules. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery. Type-aware rules require parser services and do not fall back to syntax-only analysis.
 
 TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. JavaScript uses the Node resolver. [Resolver configuration](../src/eslint/import-resolution.ts) defines runtime-specific package conditions, including `browser` for React TypeScript imports.
 
@@ -143,7 +143,7 @@ All general local rules are errors. Unless noted, local rules have no options or
 
 ### local/no-array-filter-map
 
-Rejects adjacent eager array `.filter(...).map(...)` and `.map(...).filter(...)`. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
+Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls on compiler-resolved arrays and tuples. Aliases, imported types and typed function results participate. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
 
 ### local/no-chained-type-assertions
 
@@ -155,7 +155,7 @@ Rejects conditional spreads with an empty-object branch. Add optional properties
 
 ### local/no-known-value-widening
 
-Rejects known values widened to `unknown`, `object`, anonymous objects, or open dictionaries, including through local predicates accepting `unknown`. Keep inference, use `satisfies`, or use named owner or finite-key `Record` contracts. Empty objects may initialize dictionary accumulators, but may not be widened to `unknown` or `object`.
+Rejects explicit `any`, `unknown`, `object`, or open-dictionary targets when the compiler knows a concrete source contract and the target discards information. Checks annotations, assignments, explicit returns and assertions. Equivalent structural annotations and finite-key records are accepted. Empty objects may initialize dictionary accumulators. Calls to type predicates do not erase the caller's type and are outside this rule.
 
 ### local/no-module-mocking
 
@@ -163,11 +163,11 @@ Rejects Vitest and Jest module replacement through `mock`, `doMock`, or `unstabl
 
 ### local/no-object-parameters
 
-Rejects explicit `object` inputs, including unions and local aliases. Use named owner contracts. Generic parameters constrained by `object` are accepted.
+Rejects explicit inputs whose resolved type is the broad intrinsic `object` type or a union containing it. Structured contracts and generic parameters constrained by `object` are accepted.
 
 ### local/no-reduce-accumulator-copy
 
-Rejects copying growing `reduce` or `reduceRight` accumulators with spreads, `Object.assign` into a new object, `Array.from`, or array-copy methods. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
+Rejects copying growing accumulators in compiler-resolved array or tuple `reduce` and `reduceRight` callbacks with spreads, built-in `Object.assign`, built-in `Array.from`, or array-copy methods. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
 
 ### local/no-reflect-apply
 
@@ -189,23 +189,27 @@ Rejects the case-insensitive substring `shape` in symbol names. Noncomputed memb
 
 ### local/no-unknown-parameters
 
-Rejects explicit `unknown` parameters and unions containing it, except parameters named `cause` and the subject of an explicit type predicate. Inferred types are not checked.
+Rejects explicit inputs whose resolved type is `unknown`, except parameters named `cause` and the subject of an explicit type predicate. Inferred types are not checked.
 
 ### local/no-unknown-returns
 
-Rejects explicit `unknown` returns, including unions, local aliases, and `Promise` or `PromiseLike` wrappers. Inferred returns and structured contracts with unknown fields are accepted.
+Rejects explicit return annotations whose resolved or recursively awaited result is `unknown`, including imported aliases and compiler-recognized Promise-like types. Inferred returns and structured contracts with unknown fields are accepted.
 
 ### local/no-unknown-type-aliases
 
-Rejects aliases resolving to `unknown` or a union containing it. Structured contracts with unknown fields are accepted.
+Rejects aliases whose compiler-resolved body is `unknown`. Structured contracts with unknown fields are accepted.
 
 ### local/no-unsafe-dictionary-type
 
-Rejects object dictionaries with direct values of `unknown`, `any`, `object`, or effectively empty contracts. Use concrete owner or schema-derived values. Generic constraints and unresolved generic values are exempt, but unsafe concrete uses are checked. Structured values with unknown fields are accepted; `Map`, `ReadonlyMap`, and `WeakMap` are outside this rule.
+Rejects open object dictionaries whose resolved index-signature values are `unknown`, `any`, `object`, or effectively empty contracts. Use concrete owner or schema-derived values. Generic constraints and unresolved generic values are exempt, but unsafe concrete instantiations are checked. Finite-key records and structured values with unknown fields are accepted. A local unsafe alias is reported at its declaration rather than at each plain reference; imported unsafe contracts are checked at their uses.
 
 ### local/no-widen-then-assert
 
-Rejects recognized immutable local flows that erase a known type and later assert a narrower contract. Preserve precise types through use; parse boundary input once. A safety comment does not waive this rule or the assertion-chain rule.
+Rejects const bindings that erase a compiler-known value contract into a broad type and later supply a narrower contract with an assertion. Aliases and imported types participate. Preserve precise types through use; parse boundary input once. A safety comment does not waive this rule or the assertion-chain rule.
+
+### local/require-canonical-string-domain
+
+Requires finite string domains to use a module-level UPPER_CASE const object asserted `as const` and a matching PascalCase type derived as `(typeof OBJECT)[keyof typeof OBJECT]`. Members have unique nonempty string literal values, and the object and type have matching export visibility. The compiler identifies string-literal unions, tuple-derived domains and binding identity, including imported and instantiated types. Optional references to an existing domain remain allowed.
 
 ### local/require-colocated-unit-tests
 
@@ -247,4 +251,4 @@ Rejects chained ternaries comparing the same written value with literals. Use Ef
 
 ## Local analysis limits
 
-Rules inspect file-local syntax and bindings, not runtime behavior or imported definitions. Parse boundary inputs into named domain values. Inference, safety comments, and passing lint do not prove validation or ownership.
+Type-aware local rules use the TypeScript program supplied by Project Service. TypeScript resolves lexical bindings, imported definitions, generic applications and normalized types. Rule policy selects which written constructs to check and where to report. Unresolved compiler error types are not evidence of intentional `any` or `unknown` contracts; run the compiler checks as well. Syntax-only rules inspect local syntax and bindings. Inference, safety comments, and passing lint do not prove validation or ownership.

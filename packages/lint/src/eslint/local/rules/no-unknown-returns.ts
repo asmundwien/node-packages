@@ -1,97 +1,76 @@
-/** Ban explicit unknown return types, including local aliases and Promise or PromiseLike wrappers.
+/** Ban explicit return annotations whose awaited result is unknown.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-returns.ts
 */
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { isTypeUnknownType } from '@typescript-eslint/type-utils';
+import { ESLintUtils } from '@typescript-eslint/utils';
+import { isIntrinsicErrorType } from 'ts-api-utils';
 
-import {
-  type TypeAliasEnvironment,
-  createTypeAliasEnvironment,
-  doesResolvedTypeMatch,
-  hasVisibleTypeBinding,
-} from "../shared/type-alias-resolution.ts";
+import { createRule } from '../shared/create-rule.ts';
 
-import type { CreateRule, ESTree } from "../types.ts";
+import type { TSESTree } from '@typescript-eslint/utils';
 
-
-
-
-export const noUnknownReturnsRule: CreateRule = {
+export const noUnknownReturnsRule = createRule({
   create(context) {
     type FunctionWithReturnType =
-      | ESTree.ArrowFunctionExpression
-      | ESTree.FunctionLike
-      | ESTree.TSCallSignatureDeclaration
-      | ESTree.TSConstructSignatureDeclaration
-      | ESTree.TSConstructorType
-      | ESTree.TSFunctionType
-      | ESTree.TSMethodSignature;
+      | TSESTree.ArrowFunctionExpression
+      | TSESTree.FunctionLike
+      | TSESTree.TSCallSignatureDeclaration
+      | TSESTree.TSConstructSignatureDeclaration
+      | TSESTree.TSConstructorType
+      | TSESTree.TSFunctionType
+      | TSESTree.TSMethodSignature;
 
-    let environment: TypeAliasEnvironment | null = null;
+    const services = ESLintUtils.getParserServices(context);
+    const checker = services.program.getTypeChecker();
 
-    function isResolvedUnknownType(type: ESTree.TypeNode): boolean {
-      return environment !== null &&
-      doesResolvedTypeMatch(type, environment, (resolved, isMatchingType) => {
-        if (resolved.type === AST_NODE_TYPES.TSUnknownKeyword) {return true;}
-
-        if (resolved.type === AST_NODE_TYPES.TSUnionType) {return resolved.types.some((member) => isMatchingType(member));}
-
-        if (
-          resolved.type !== AST_NODE_TYPES.TSTypeReference ||
-          resolved.typeName.type !== AST_NODE_TYPES.Identifier ||
-          (resolved.typeName.name !== "Promise" &&
-            resolved.typeName.name !== "PromiseLike")
-        ) {
-          return false;
-        }
-
-        if (environment === null || hasVisibleTypeBinding(resolved.typeName.name, resolved, environment)) {
-          return false;
-        }
-
-        const value = resolved.typeArguments?.params[0];
-
-        return value !== undefined && isMatchingType(value);
-      });
-    }
-
-    function checkReturnType(node: FunctionWithReturnType) {
+    function checkReturnType(node: FunctionWithReturnType): void {
       const annotation = node.returnType;
 
-      if (annotation === undefined || !isResolvedUnknownType(annotation.typeAnnotation)) {return;}
+      if (annotation === undefined) {
+        return;
+      }
 
-      context.report({ messageId: "unknownReturn", node: annotation.typeAnnotation });
+      const type = services.getTypeAtLocation(annotation.typeAnnotation);
+
+      if (isIntrinsicErrorType(type) || type.isTypeParameter()) {
+        return;
+      }
+
+      const awaitedType = checker.getAwaitedType(type);
+
+      if (awaitedType === undefined || isIntrinsicErrorType(awaitedType) || !isTypeUnknownType(awaitedType)) {
+        return;
+      }
+
+      context.report({ messageId: 'unknownReturn', node: annotation.typeAnnotation });
     }
 
     return {
-          ArrowFunctionExpression: checkReturnType,
-          FunctionDeclaration: checkReturnType,
-          FunctionExpression: checkReturnType,
-          Program(node) {
-            environment = createTypeAliasEnvironment(
-              node,
-              context.sourceCode.visitorKeys,
-            );
-          },
-          TSCallSignatureDeclaration: checkReturnType,
-          TSConstructSignatureDeclaration: checkReturnType,
-          TSConstructorType: checkReturnType,
-          TSDeclareFunction: checkReturnType,
-          TSEmptyBodyFunctionExpression: checkReturnType,
-          TSFunctionType: checkReturnType,
-          TSMethodSignature: checkReturnType,
-        };
+      ArrowFunctionExpression: checkReturnType,
+      FunctionDeclaration: checkReturnType,
+      FunctionExpression: checkReturnType,
+      TSCallSignatureDeclaration: checkReturnType,
+      TSConstructSignatureDeclaration: checkReturnType,
+      TSConstructorType: checkReturnType,
+      TSDeclareFunction: checkReturnType,
+      TSEmptyBodyFunctionExpression: checkReturnType,
+      TSFunctionType: checkReturnType,
+      TSMethodSignature: checkReturnType,
+    };
   },
   meta: {
-      docs: {
-        description:
-          "Disallow explicit unknown return types, including unions, local aliases, and Promise or PromiseLike wrappers.",
-      },
-      messages: {
-        unknownReturn:
-          "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
-      },
-      schema: [],
-      type: "problem",
+    defaultOptions: [],
+    docs: {
+      description: 'Disallow explicit return annotations whose resolved or awaited result is unknown.',
+      requiresTypeChecking: true,
     },
-};
+    messages: {
+      unknownReturn:
+        'This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.',
+    },
+    schema: [],
+    type: 'problem',
+  },
+  name: 'no-unknown-returns',
+});
 

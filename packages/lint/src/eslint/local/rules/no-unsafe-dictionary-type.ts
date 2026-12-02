@@ -1,176 +1,94 @@
-/** Disallow object-dictionary contracts whose direct value type is an unsafe escape hatch.
+/** Reject open dictionaries whose direct values have no concrete contract.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unsafe-dictionary-type.ts
 */
+import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
+import ts from 'typescript';
 
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { classifyUnsafeDictionary } from '../shared/classify-unsafe-dictionary.ts';
+import { createRule } from '../shared/create-rule.ts';
 
-import {
-	type TypeEnvironment,
-	classifyUnsafeDictionary,
-	classifyUnsafeDictionaryValue,
-	createTypeEnvironment,
-} from "../shared/dictionary-types.ts";
-import { visibleTypeAlias } from "../shared/type-alias-resolution.ts";
+import type { TSESTree } from '@typescript-eslint/utils';
 
-import type { CreateRule, ESTree } from "../types.ts";
+type DictionaryNode = TSESTree.TSInterfaceDeclaration | TSESTree.TSIntersectionType |
+  TSESTree.TSMappedType | TSESTree.TSTypeLiteral | TSESTree.TSTypeReference;
 
-
-const typeNodeKinds: ReadonlySet<string> = new Set([
-	"JSDocNonNullableType",
-	"JSDocNullableType",
-	"JSDocUnknownType",
-	"TSAnyKeyword",
-	"TSArrayType",
-	"TSBigIntKeyword",
-	"TSBooleanKeyword",
-	"TSConditionalType",
-	"TSConstructorType",
-	"TSFunctionType",
-	"TSImportType",
-	"TSIndexedAccessType",
-	"TSInferType",
-	"TSIntersectionType",
-	"TSIntrinsicKeyword",
-	"TSLiteralType",
-	"TSMappedType",
-	"TSNamedTupleMember",
-	"TSNeverKeyword",
-	"TSNullKeyword",
-	"TSNumberKeyword",
-	"TSObjectKeyword",
-	"TSStringKeyword",
-	"TSSymbolKeyword",
-	"TSTemplateLiteralType",
-	"TSThisType",
-	"TSTupleType",
-	"TSTypeLiteral",
-	"TSTypeOperator",
-	"TSTypePredicate",
-	"TSTypeQuery",
-	"TSTypeReference",
-	"TSUndefinedKeyword",
-	"TSUnionType",
-	"TSUnknownKeyword",
-	"TSVoidKeyword",
-]);
-
-function isTypeNode(node: ESTree.Node): node is ESTree.TypeNode {
-	return typeNodeKinds.has(node.type);
+function isDictionaryNode(node: TSESTree.Node): node is DictionaryNode {
+  return node.type === AST_NODE_TYPES.TSInterfaceDeclaration || node.type === AST_NODE_TYPES.TSIntersectionType ||
+    node.type === AST_NODE_TYPES.TSMappedType || node.type === AST_NODE_TYPES.TSTypeLiteral ||
+    node.type === AST_NODE_TYPES.TSTypeReference;
 }
 
-function typeReferenceName(type: ESTree.TSTypeReference): string | null {
-	return type.typeName.type === AST_NODE_TYPES.Identifier ? type.typeName.name : null;
+function isConstraint(node: TSESTree.Node): boolean {
+  let child = node;
+  let { parent } = child;
+
+  while (parent !== undefined && parent.type !== AST_NODE_TYPES.Program) {
+    if (parent.type === AST_NODE_TYPES.TSTypeParameter && parent.constraint === child) { return true; }
+
+    child = parent;
+    ({ parent } = child);
+  }
+
+  return false;
 }
 
-function isInsideTypeAliasDeclaration(node: ESTree.TypeNode): boolean {
-	let current = node.parent;
-
-	while (current.type !== AST_NODE_TYPES.Program) {
-		if (current.type === AST_NODE_TYPES.TSTypeAliasDeclaration) {return true;}
-
-		current = current.parent;
-	}
-
-	return false;
-}
-
-function isPlainAliasConsumerUse(node: ESTree.TypeNode, environment: TypeEnvironment): boolean {
-	if (node.type !== AST_NODE_TYPES.TSTypeReference || (node.typeArguments?.params.length ?? 0) > 0) {return false;}
-
-	const name = typeReferenceName(node);
-
-	const alias = name === null ? null : visibleTypeAlias(name, node, environment.typeAliases);
-
-	return alias !== null &&
-		!isInsideTypeAliasDeclaration(node) &&
-		((alias.typeParameters?.params.length ?? 0) === 0 ||
-			classifyUnsafeDictionary(alias.typeAnnotation, environment) !== null);
-}
-
-function isInsideTypeParameterConstraint(node: ESTree.TypeNode): boolean {
-	let child: ESTree.Node = node;
-	let {parent} = node;
-
-	while (parent.type !== AST_NODE_TYPES.Program) {
-		if (parent.type === AST_NODE_TYPES.TSTypeParameter && parent.constraint === child) {return true;}
-
-		child = parent;
-		({ parent } = child);
-	}
-
-	return false;
-}
-
-function shouldReportType(node: ESTree.TypeNode, environment: TypeEnvironment): boolean {
-	if (isInsideTypeParameterConstraint(node) || isPlainAliasConsumerUse(node, environment)) {return false;}
-
-	let current = node.parent;
-
-	while (current.type !== AST_NODE_TYPES.Program) {
-		if (isTypeNode(current) && classifyUnsafeDictionary(current, environment) !== null)
-			{return false;}
-
-		current = current.parent;
-	}
-
-	return true;
-}
-
-export const noUnsafeDictionaryTypeRule: CreateRule = {
+export const noUnsafeDictionaryTypeRule = createRule({
   create(context) {
-    let environment: TypeEnvironment | null = null;
-    
-    		function reportIfUnsafe(node: ESTree.TypeNode) {
-    			if (environment === null) {return;}
-    
-    			const unsafe = classifyUnsafeDictionary(node, environment);
-    
-    			if (unsafe === null || !shouldReportType(node, environment)) {return;}
-    
-    			context.report({ data: { value: unsafe.unsafeValue }, messageId: "unsafeDictionary", node });
-    		}
-    
-    		return {
-        			Program(node) {
-        				environment = createTypeEnvironment(
-        					node,
-        					context.sourceCode.visitorKeys,
-        				);
-        			},
-        			TSIndexSignature(node) {
-        				if (
-        					environment === null ||
-        					node.typeAnnotation === undefined ||
-        					node.parent.type === AST_NODE_TYPES.TSTypeLiteral
-        				)
-        					{return;}
-        
-        				const unsafe = classifyUnsafeDictionaryValue(
-        					node.typeAnnotation.typeAnnotation,
-        					environment,
-        				);
-        
-        				if (unsafe !== null) {
-        					context.report({ data: { value: unsafe.unsafeValue }, messageId: "unsafeDictionary", node });
-        				}
-        			},
-        			TSIntersectionType: reportIfUnsafe,
-        			TSMappedType: reportIfUnsafe,
-        			TSTypeLiteral: reportIfUnsafe,
-        			TSTypeReference: reportIfUnsafe,
-        		};
+    const services = ESLintUtils.getParserServices(context);
+    const checker = services.program.getTypeChecker();
+
+    function isReportedDeclaration(node: TSESTree.TSTypeReference): boolean {
+      const symbol = services.getSymbolAtLocation(node.typeName);
+
+      return symbol?.getDeclarations()?.some(declaration => {
+        return ts.isTypeAliasDeclaration(declaration) &&
+          declaration.getSourceFile() === services.esTreeNodeToTSNodeMap.get(node).getSourceFile() &&
+          classifyUnsafeDictionary(checker.getTypeFromTypeNode(declaration.type), checker) !== null;
+      }) ?? false;
+    }
+
+    function hasUnsafeAncestor(node: DictionaryNode): boolean {
+      let { parent } = node;
+
+      while (parent.type !== AST_NODE_TYPES.Program) {
+        if (isDictionaryNode(parent) && classifyUnsafeDictionary(services.getTypeAtLocation(
+          parent.type === AST_NODE_TYPES.TSInterfaceDeclaration ? parent.id : parent,
+        ), checker) !== null) { return true; }
+
+        ({ parent } = parent);
+      }
+
+      return false;
+    }
+
+    function checkContract(node: DictionaryNode) {
+      if (isConstraint(node) || (node.type === AST_NODE_TYPES.TSTypeReference && isReportedDeclaration(node))) { return; }
+
+      const type = services.getTypeAtLocation(node.type === AST_NODE_TYPES.TSInterfaceDeclaration ? node.id : node);
+      const unsafe = classifyUnsafeDictionary(type, checker);
+
+      if (unsafe !== null && !hasUnsafeAncestor(node)) {
+        context.report({ data: { value: unsafe }, messageId: 'unsafeDictionary', node });
+      }
+    }
+
+    return {
+      TSInterfaceDeclaration: checkContract,
+      TSIntersectionType: checkContract,
+      TSMappedType: checkContract,
+      TSTypeLiteral: checkContract,
+      TSTypeReference: checkContract,
+    };
   },
   meta: {
-      docs: {
-      			description:
-      				"Disallow object-dictionary contracts whose direct value type is unknown, any, object, {}, or a union/alias containing one of those escape hatches.",
-      		},
-      messages: {
-      			unsafeDictionary:
-      				"This dictionary's {{value}} value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-      		},
-      schema: [],
-      type: "problem",
+    defaultOptions: [],
+    docs: { description: 'Disallow open dictionary values with unknown, any, object, or effectively empty contracts.', requiresTypeChecking: true },
+    messages: {
+      unsafeDictionary: "This dictionary's {{value}} value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
     },
-};
+    schema: [],
+    type: 'problem',
+  },
+  name: 'no-unsafe-dictionary-type',
+});
 
