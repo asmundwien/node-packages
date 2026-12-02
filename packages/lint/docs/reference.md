@@ -14,7 +14,7 @@ TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each
 
 Run TypeScript in CI alongside ESLint, with `noCheck: false`, `allowUnreachableCode: false`, `strictNullChecks: true`, and `strictFunctionTypes: true`. The [shared compiler presets](../../tsconfig/README.md) supply these settings.
 
-Project Service gives ESLint rules access to TypeScript's type information. It does not make an ESLint run perform a full TypeScript compiler check. For example, this package delegates errors for assignments to `const` bindings to `tsc` instead of an ESLint rule. The [compiler delegations](../src/eslint/typescript/compiler-delegation-rules.ts) identify checks that depend on the separate compiler run.
+Project Service supplies type information, not a full compiler check. The [compiler delegations](../src/eslint/typescript/compiler-delegation-rules.ts) identify checks that require a separate `tsc` run.
 
 Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inline configuration fail CI.
 
@@ -24,59 +24,33 @@ Object-literal properties accept `camelCase` and `UPPER_CASE`, whether or not th
 
 ## Separation layers and file-specific overrides
 
-Keep `setup(options)` as the baseline. Fix code that violates the intended contract before relaxing a rule. Define project-specific adjustments in the consuming project's `eslint.config.mjs`, with a concrete reason, accepted pattern and scope for each adjustment.
+Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](../../../docs/configuration-policy.md) for approval and rationale.
 
 ### Choose the scope by responsibility
 
-A separation layer groups files with a shared purpose and contract, selected by a stable directory or filename convention. Define that responsibility and convention, then structure files to match. New files intentionally inherit the layer's policy because of their purpose. An explicit file exception instead permits a reviewed pattern in one implementation; new files do not inherit it.
+A separation layer groups files with a shared responsibility and contract, selected by a stable directory or filename convention. Settings dictionaries, RuleTester suites and external-parser adapters can each justify a layer. New files intentionally inherit that responsibility's policy, even if only one member exists today.
 
-Use the questions below when deciding whether to keep an exception local or standardize a separation layer. The number of violations does not decide the scope. When shared adjustments are difficult to scope, treat that as an architectural problem. Separate the responsibilities and define their layers rather than hiding the problem by loosening the linter.
-
-| Thought or question | Decision | Reason and action |
-| --- | --- | --- |
-| "Would every future file with this responsibility need the same allowance?" | Separation layer | Define the responsibility and a stable file pattern. Give new members the same policy intentionally. |
-| "These declarative settings use lower-kebab-case or plugin/rule-id keys required by a tool." | Separation layer | Standardize a settings-file convention such as `src/lint/settings/*-rules.ts`. Allow the external dictionary-key convention while retaining other naming checks. |
-| "These RuleTester suites must register cases during collection." | Separation layer | Select rule tests with a pattern such as `src/lint/rules/*.test.ts`. Allow the registration call while retaining hooks for unrelated setup. |
-| "These adapters must accept mutable types owned by an external parser." | Separation layer | Keep adapters identifiable and use provenance-qualified type allowances. Retain checks on project-owned inputs and caller-owned mutation. |
-| "Does this allowance depend on the exact algorithm we reviewed?" | Explicit file exception | Name the implementation file and explain its accepted pattern. Another algorithm needs its own review. |
-| "Only this synchronous ESLint rule must inspect sibling source paths." | Explicit file exception | Scope synchronous filesystem access to that file rather than all rule implementations or tests. |
-| "This classifier needs a larger complexity budget after design review." | Explicit file exception | Keep a finite reviewed ceiling on that implementation. A shared folder does not justify a shared complexity increase. |
-| "We have copied the same override into several files." | Investigate the architecture | Determine whether the repetition reflects a stable role or repeated implementation problems. A shared role can justify a layer; unrelated reasons remain separate. |
-| "There is only one file with this responsibility today." | Decide by the contract | A known recurring responsibility can justify a layer before a second file exists. A unique implementation detail remains a file exception. |
-| "These files happen to share a directory or fail the same rule." | Investigate the architecture | Neither proves a shared responsibility. Consider rewriting code, moving misplaced files or keeping justified individual exceptions. Define a layer only when the files genuinely share a role. |
-| "Could we rename or move this file so the error disappears?" | Check the structure first | Move code only when its responsibility belongs in the destination layer. A permissive filename is not a reason to relocate unrelated code. |
-| "Could we extract a reusable options object instead?" | Not allowed in `eslint.config.*` | Reuse public baseline option exports, not locally defined shared exception objects. Resolve repeated project-specific adjustments through separation layers. |
-
-### Select layers by file purpose
-
-Choose a file pattern that identifies a responsibility. For example, `**/*.test.ts` selects tests wherever they are located, while `src/lint/rules/*.test.ts` selects only the consuming project's ESLint rule tests. A convention such as `src/lint/settings/*-rules.ts` identifies files containing rule-setting dictionaries.
+An implementation exception permits a reviewed pattern in one file, such as synchronous sibling-file inspection or a higher complexity ceiling. A shared directory, rule failure or violation count does not establish a layer. Repeated exceptions need a shared responsibility, not just a reusable options object. If a shared allowance is hard to scope, separate responsibilities rather than weaken policy. Move code only when its responsibility belongs in the destination layer.
 
 ### Compose layers and file exceptions explicitly
 
-- Place named separation-layer configurations after the baseline and before individual implementation exceptions.
-- Append at most one implementation exception per adjusted file, sorted by path. Use one literal project-relative path in `files` for each exception.
-- Include only adjustments, with explicit rule keys. Reuse authoritative exported baseline options rather than maintaining a second baseline. Follow the [public rule-option format](./contributing.md#public-rule-options) for option tuples. Do not define reusable options objects or rule bundles in `eslint.config.*`; keep each project-specific adjustment inline in its owning rule entry. Destructuring imported baseline options is permitted.
-- Prefer supported rule options over disabling a rule. Preserve baseline options when adding an allowance; ESLint replaces supplied rule options rather than merging their nested objects or selector lists. Retain the other intended naming selectors. Replace an existing selector when changing its formats; appending a selector with equal priority does not override it.
-- A project-wide compatibility adjustment belongs in the project's `eslint.config.mjs`, not in the published baseline. Keep its allowance in later entries that replace the same rule's options. For quote-required object-literal keys, append `{ format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }` to the baseline naming options; ordinary quoted identifiers remain checked.
-- Record the required pattern, affected scope and remaining checks immediately beside each adjustment. Keep finite ceilings for implementation size, complexity and arity.
-
-All matching configurations compose. A later exact-file entry adds to earlier layers; it does not isolate the file from them. Use `ignores` on a layer entry when its glob would otherwise include files with a different responsibility.
+- Order entries as `setup(options)`, named layers, then one implementation exception per adjusted file, sorted by path. Each exception uses one literal project-relative path in `files`.
+- Select files by purpose. For example, `**/*.test.ts` selects all tests, while `src/lint/rules/*.test.ts` selects rule tests. All matching entries compose; later exact-file entries do not isolate files from layers. Use `ignores` to exclude nonmembers.
+- Write only adjustments, with explicit rule keys. Reuse [public baseline options](./contributing.md#public-rule-options), which may be destructured. Keep project-specific changes inline in their owning rule entries; do not define reusable options objects or rule bundles in `eslint.config.*`.
+- Prefer supported options over disabling rules. ESLint replaces supplied options rather than merging nested objects or selector lists. Preserve unaffected baseline settings and replace an existing naming selector when changing its formats; equal-priority selectors do not override each other.
+- Keep project-wide compatibility allowances in the consuming configuration and preserve them in later entries replacing the same rule's options. To exempt quote-required object keys, append `{ format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }` to the baseline naming options. Ordinary quoted identifiers remain checked.
 
 ### Explain each separation layer
 
-Put one single-line comment immediately before each separation-layer configuration object. Use this format:
+Put one single-line comment immediately before each layer object:
 
 ```text
 // [layer] <intent>; covers <responsibility>; excludes <nonmembers>.
 ```
 
-The intent states what this file group contributes to the project. The responsibility and exclusions identify what belongs in the group and what belongs elsewhere. Keep these boundaries consistent with `files` and `ignores`.
+Keep these boundaries consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](../../../docs/configuration-policy.md#decision-rationale), including the accepted pattern and remaining checks for an exception.
 
-Each adjusted rule keeps a separate rationale comment. State the outcome or convention it protects and the concrete risk or constraint behind the decision. For an exception, explain the conflicting contract, accepted pattern and checks that remain. The layer comment describes the group's role; the rule comments explain its individual policy decisions.
-
-Readers should be able to understand these decisions without first encountering a lint failure. If the layer's role or a rule's justification is hard to explain, revisit the responsibilities or rule choice. Treat that as architectural feedback in the consuming project and in this library's own configuration.
-
-This example extends the public naming options for native visitor methods, permits RuleTester registration in rule tests and keeps synchronous filesystem access specific to one implementation.
+This example extends baseline naming for native visitor methods and limits synchronous filesystem access to one implementation:
 
 ```js
 import { defineConfig } from "eslint/config";
@@ -84,10 +58,7 @@ import { defineConfig } from "eslint/config";
 import { ruleOptions, setup } from "@asmundwien/lint/eslint";
 
 export default defineConfig(
-  setup({
-    runtime: "node",
-    tsconfigRootDir: import.meta.dirname,
-  }),
+  setup({ runtime: "node", tsconfigRootDir: import.meta.dirname }),
   // [layer] Implement syntax-based diagnostics; covers native visitor implementations; excludes tests and policy settings.
   {
     files: ["src/lint/rules/*.ts"],
@@ -103,33 +74,26 @@ export default defineConfig(
       ],
     },
   },
-  // [layer] Exercise diagnostics and fixes through ESLint; covers RuleTester suites; excludes production code and other test suites.
-  {
-    files: ["src/lint/rules/*.test.ts"],
-    name: "project/rule-tests",
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester registers cases before hooks run; allow tester.run without permitting unrelated setup during collection.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["tester.run"] }],
-    },
-  },
   {
     files: ["src/lint/rules/require-config-file.ts"],
     name: "project/require-config-file",
     rules: {
-      // [correctness] Off (compatibility): ESLint creates this rule synchronously; sibling-file metadata must be available before it returns its listener.
+      // [correctness] Off (compatibility): ESLint requires synchronous sibling-file metadata during listener creation; other I/O checks remain enabled.
       "n/no-sync": "off",
     },
   },
 );
 ```
 
-When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` for representative layer members and excluded files. Check both the intended allowance and the restrictions that must remain. Run the linter and compiler checks after changing its configuration.
+When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` for representative members and excluded files. Check the intended allowance and remaining restrictions, then run the linter and compiler checks.
 
 ## Automatic blank-line grouping
 
-The base policy explicitly enables `@stylistic/padding-line-between-statements`, `@stylistic/lines-around-comment` and `@stylistic/no-multiple-empty-lines`. Blank lines separate module-level statements, declarations, multiline bindings and control-flow groups. Adjacent imports, single-line bindings of mixed declaration kinds and export visibility, and overloads with their implementation may stay grouped. Standalone line and block comments require separation from preceding code, including inside containers. Comments at the start of blocks, classes, objects, arrays, interfaces, type literals, enums and modules need no preceding blank line. Trailing comments do not start a group. At most one blank line is allowed between groups, with none at file boundaries. `--fix` changes whitespace only. The configured options are available through `ruleOptions.base` under each rule's identifier.
+The [Stylistic spacing rules](../src/eslint/base/spacing-option-rules.ts) separate module-level statements, declarations, multiline bindings and control-flow groups. Adjacent imports, single-line bindings across declaration kinds and export visibility, and overloads with their implementation may stay grouped.
 
-The upstream comment rule treats contiguous comments as a group. A standalone comment immediately following a trailing comment may remain attached to that group without an intervening blank line. The statement-grouping rules still apply to the surrounding statements.
+Standalone comments need separation from preceding code, except at the start of blocks, classes, objects, arrays, interfaces, type literals, enums and modules. Trailing comments do not start a group. Contiguous comments form one group, so a standalone comment following a trailing comment may remain attached without a blank line. Statement-grouping rules still apply.
+
+At most one blank line is allowed between groups, with none at file boundaries. These rules fix whitespace only; their options are exported under `ruleOptions.base`.
 
 ## Native syntax restrictions
 
@@ -161,7 +125,7 @@ All general local rules are errors. Unless noted, local rules have no options or
 
 ### local/no-array-filter-map
 
-Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls on compiler-resolved arrays and tuples. Method-name checks accept statically constant computed keys. Aliases, imported types and typed function results participate. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
+Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls on arrays and tuples, including statically constant computed method names. Unresolved generic receivers and mixed array/iterator unions are not checked. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
 
 ### local/no-chained-type-assertions
 
@@ -181,7 +145,7 @@ Rejects explicit inputs whose resolved type is the broad intrinsic `object` type
 
 ### local/no-reduce-accumulator-copy
 
-Rejects copying growing accumulators in compiler-resolved array or tuple `reduce` and `reduceRight` callbacks with spreads, built-in `Object.assign`, built-in `Array.from`, or array-copy methods. Reducer and array-copy method-name checks accept statically constant computed keys. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
+Rejects copying growing accumulators in inline array or tuple `reduce` and `reduceRight` callbacks with spreads, built-in `Object.assign` into an object literal, built-in `Array.from`, or `concat`, `slice`, `toSpliced`, `toSorted`, `toReversed` and `with`. Statically constant computed method names are checked. The rule does not follow accumulator use into nested functions. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
 
 ### local/no-reflect-apply
 
@@ -203,7 +167,7 @@ Rejects explicit inputs whose resolved type is `unknown`, except parameters name
 
 ### local/no-unknown-returns
 
-Rejects explicit return annotations whose resolved or recursively awaited result is `unknown`, including imported aliases and compiler-recognized Promise-like types. Inferred returns and structured contracts with unknown fields are accepted.
+Rejects explicit return annotations whose recursively awaited result is `unknown`, including Promise-like types. Inferred returns and structured contracts with unknown fields are accepted.
 
 ### local/no-unknown-type-aliases
 
@@ -211,15 +175,15 @@ Rejects aliases whose compiler-resolved body is `unknown`. Structured contracts 
 
 ### local/no-unsafe-dictionary-type
 
-Rejects open object dictionaries whose resolved index-signature values are `unknown`, `any`, `object`, or effectively empty contracts. Use concrete owner or schema-derived values. Generic constraints and unresolved generic values are exempt, but unsafe concrete instantiations are checked. Finite-key records and structured values with unknown fields are accepted. A local unsafe alias is reported at its declaration rather than at each plain reference; imported unsafe contracts are checked at their uses.
+Rejects open object dictionaries whose index-signature values are `unknown`, `any`, `object`, or effectively empty contracts. Use concrete owner or schema-derived values. Generic constraints and unresolved generic values are exempt, but unsafe concrete instantiations are checked. Finite-key records, structured values with unknown fields, array/tuple numeric indexes and `Map`/`ReadonlyMap` are accepted.
 
 ### local/no-widen-then-assert
 
-Rejects const bindings that erase a compiler-known value contract into a broad type and later supply a narrower contract with an assertion. Aliases and imported types participate. Preserve precise types through use; parse boundary input once. A safety comment does not waive this rule or the assertion-chain rule.
+Rejects const bindings that erase a known value contract into a broad type and later assert a narrower contract. Preserve precise types through use; parse boundary input once. A safety comment does not waive this rule or the assertion-chain rule.
 
 ### local/require-canonical-string-domain
 
-Requires finite string domains to use a module-level UPPER_CASE const object asserted `as const` and a matching PascalCase type derived as `(typeof OBJECT)[keyof typeof OBJECT]`. Members have unique nonempty string literal values, and the object and type have matching export visibility. The compiler identifies string-literal unions, tuple-derived domains and binding identity, including imported and instantiated types. Optional references to an existing domain remain allowed.
+Requires finite string unions and tuple-derived domains to use a module-level UPPER_CASE const object asserted `as const` and a matching PascalCase type derived as `(typeof OBJECT)[keyof typeof OBJECT]`. Members must be explicit, unquoted UPPER_CASE identifier properties with unique, nonempty string literal values. The object and type must have matching export visibility. Optional references to an existing domain, literal key unions in built-in `Pick`, `Omit`, `Record` and indexed access, and ordinary string-valued objects without a domain companion remain accepted. Declaration files are exempt.
 
 ### local/require-colocated-unit-tests
 
@@ -253,4 +217,4 @@ Rejects chained ternaries comparing the same written value with literals. Use Ef
 
 ## Local analysis limits
 
-Type-aware local rules use the TypeScript program supplied by Project Service. TypeScript resolves lexical bindings, imported definitions, generic applications and normalized types. Rule policy selects which written constructs to check and where to report. Unresolved compiler error types are not evidence of intentional `any` or `unknown` contracts; run the compiler checks as well. Syntax-only rules inspect local syntax and bindings. Inference, safety comments, and passing lint do not prove validation or ownership.
+Type-aware local rules use Project Service to resolve bindings, imported definitions and generic types. Unresolved compiler errors are not evidence of intentional `any` or `unknown` contracts; run the compiler checks as well. Syntax-only rules inspect local syntax and bindings. Inference, safety comments, and passing lint do not prove validation or ownership.
