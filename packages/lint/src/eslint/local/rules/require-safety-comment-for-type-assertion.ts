@@ -3,7 +3,8 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { CreateRule, ESTree, SourceCode } from "../types.ts";
+import type { ESTree, SourceCode } from "../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
 type TypeAssertion = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -107,7 +108,7 @@ function hasSafetyComment(
   return false;
 }
 
-export const requireSafetyCommentForTypeAssertionRule: CreateRule<[SafetyCommentOptions]> = {
+export const requireSafetyCommentForTypeAssertionRule: TSESLint.RuleModule<string, [SafetyCommentOptions]> = {
   create(context) {
     const markers = configuredSafetyMarkers(context.options[0]);
     const pattern = markerPattern(markers);

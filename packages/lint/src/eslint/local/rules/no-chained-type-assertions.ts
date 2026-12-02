@@ -3,7 +3,8 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { CreateRule, ESTree } from "../types.ts";
+import type { ESTree } from "../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
 type TypeAssertionExpression = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -56,7 +57,7 @@ function isForbiddenAssertionChain(node: TypeAssertionExpression): boolean {
   return assertionCount > 1 && hasNonConstAssertion;
 }
 
-export const noChainedTypeAssertionsRule: CreateRule = {
+export const noChainedTypeAssertionsRule: TSESLint.RuleModule<string> = {
   create(context) {
     function checkTypeAssertion(node: TypeAssertionExpression) {
       if (!isOutermostAssertionInChain(node) || !isForbiddenAssertionChain(node)) {return;}

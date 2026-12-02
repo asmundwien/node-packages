@@ -5,7 +5,7 @@ import { noReflectApplyRule } from "./no-reflect-apply.ts";
 const tester = new RuleTester();
 const error = { messageId: "reflectApply" };
 
-tester.run("local/no-reflect-apply", noReflectApplyRule, {
+tester.run("no-reflect-apply", noReflectApplyRule, {
   invalid: [
     { code: "const value = Reflect.apply(operation, owner, args);", errors: [error] },
     { code: "const value = Reflect['apply'](operation, owner, args);", errors: [error] },

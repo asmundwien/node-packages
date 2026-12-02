@@ -5,7 +5,7 @@ import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
 import { resolveVariable } from "../shared/resolve-variable.ts";
 
-import type { CreateRule, ESTree, SourceCode } from "../types.ts";
+import type { ESTree, SourceCode } from "../types.ts";
 
 const moduleMockMethods = new Set(["doMock", "mock", "unstable_mockModule"]);
 
@@ -69,7 +69,7 @@ function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): bo
   return method !== null && moduleMockMethods.has(method);
 }
 
-export const noModuleMockingRule: CreateRule = {
+export const noModuleMockingRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
       CallExpression(node) {

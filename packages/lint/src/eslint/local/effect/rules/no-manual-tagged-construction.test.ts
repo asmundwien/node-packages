@@ -5,7 +5,7 @@ import { noManualTaggedConstructionRule } from "./no-manual-tagged-construction.
 const tester = new RuleTester();
 
 tester.run(
-	"local-effect/no-manual-tagged-construction",
+	"no-manual-tagged-construction",
 	noManualTaggedConstructionRule,
 	{
 		invalid: [

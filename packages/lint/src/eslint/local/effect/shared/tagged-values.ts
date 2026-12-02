@@ -4,82 +4,10 @@ import { resolveVariable } from "../../shared/resolve-variable.ts";
 
 import type { ESTree, SourceCode } from "../../types.ts";
 
-const broadEffectCatchMethods = new Set(["catch", "catchAll", "catchIf"]);
-
-const equalityOperators = new Set(["!=", "!==", "==", "==="]);
-
 export function isStringLiteral(
 	node: ESTree.Node | null | undefined,
 ): node is ESTree.StringLiteral {
 	return node?.type === AST_NODE_TYPES.Literal && typeof node.value === "string";
-}
-
-export function isTagMember(
-	node: ESTree.Node | null | undefined,
-): node is ESTree.MemberExpression {
-	return node?.type === AST_NODE_TYPES.MemberExpression &&
-		((!node.computed &&
-			node.property.type === AST_NODE_TYPES.Identifier &&
-			node.property.name === "_tag") ||
-			(node.computed &&
-				isStringLiteral(node.property) &&
-				node.property.value === "_tag"));
-}
-
-export function tagMemberFromComparison(
-	node: ESTree.BinaryExpression,
-): ESTree.MemberExpression | undefined {
-	if (!equalityOperators.has(node.operator)) {return undefined;}
-
-	if (isTagMember(node.left) && isStringLiteral(node.right)) {return node.left;}
-
-	if (isTagMember(node.right) && isStringLiteral(node.left)) {return node.right;}
-
-	return undefined;
-}
-
-function isBroadEffectCatchCall(
-	node: ESTree.Node | null | undefined,
-): node is ESTree.CallExpression {
-	return node?.type === AST_NODE_TYPES.CallExpression &&
-		node.callee.type === AST_NODE_TYPES.MemberExpression &&
-		node.callee.object.type === AST_NODE_TYPES.Identifier &&
-		node.callee.object.name === "Effect" &&
-		!node.callee.computed &&
-		node.callee.property.type === AST_NODE_TYPES.Identifier &&
-		broadEffectCatchMethods.has(node.callee.property.name);
-}
-
-export function isInsideBroadEffectHandler(node: ESTree.Node): boolean {
-	if (node.type === AST_NODE_TYPES.Program) {return false;}
-
-	let { parent: current } = node;
-
-	while (current.type !== AST_NODE_TYPES.Program) {
-		if (
-			current.type === AST_NODE_TYPES.ArrowFunctionExpression ||
-			current.type === AST_NODE_TYPES.FunctionExpression
-		) {
-			return (
-				isBroadEffectCatchCall(current.parent) &&
-				current.parent.arguments.includes(current)
-			);
-		}
-
-		current = current.parent;
-	}
-
-	return false;
-}
-
-export function isReasonTagMember(node: ESTree.MemberExpression): boolean {
-	return node.object.type === AST_NODE_TYPES.MemberExpression &&
-		((!node.object.computed &&
-			node.object.property.type === AST_NODE_TYPES.Identifier &&
-			node.object.property.name === "reason") ||
-			(node.object.computed &&
-				isStringLiteral(node.object.property) &&
-				node.object.property.value === "reason"));
 }
 
 export function propertyName(property: ESTree.Property): string | undefined {

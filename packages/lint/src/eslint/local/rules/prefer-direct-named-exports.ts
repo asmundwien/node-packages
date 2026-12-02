@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
-import type { Context, CreateRule, ESTree } from '../types.ts';
+import type { Context, ESTree } from '../types.ts';
+import type { TSESLint } from '@typescript-eslint/utils';
 
 type LocalNames = ReadonlyMap<string, boolean>;
 
@@ -65,7 +66,7 @@ function reportExportList(
   }
 }
 
-export const preferDirectNamedExportsRule: CreateRule = {
+export const preferDirectNamedExportsRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
       'Program:exit'(program: ESTree.Program) {

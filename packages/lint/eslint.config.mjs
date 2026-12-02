@@ -31,18 +31,9 @@ const config = defineConfig(
     },
   },
 
-  // [layer] Connect native ESLint tests to Vitest; covers test-runner adapters; excludes test cases and production syntax analysis.
   {
-    files: ["src/eslint/local/test/*-tester.ts"],
-    name: "lint/layers/test-runner-adapters",
-    rules: {
-      // [architectural-prevention] Off (compatibility): RuleTester.run accepts an anonymous mutable case-collection object that provenance-qualified named-type selectors cannot identify; caller-owned property mutation remains prohibited.
-      "@typescript-eslint/prefer-readonly-parameter-types": "off",
-    },
-  },
-  {
-    files: ["src/eslint/local/test/typed-rule-tester.ts"],
-    name: "lint/local/typed-rule-tester",
+    files: ["src/eslint/local/test/rule-tester.ts"],
+    name: "lint/local/rule-tester",
     rules: {
       // [architectural-prevention] Off (compatibility): registerTests registers RuleTester cases during describe collection; other setup still requires hooks.
       "vitest/require-hook": ["error", { allowedFunctionCalls: ["registerTests"] }],
@@ -139,14 +130,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (scope): Four parameters keep assertion syntax and comment boundaries explicit while retaining a reviewed arity ceiling.
       "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-    },
-  },
-  {
-    files: ["src/eslint/local/shared/function-parameters.ts"],
-    name: "lint/local/shared/function-parameters",
-    rules: {
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed parameter-wrapper traversal.
-      "max-statements": ["error", traversalStatementLimit],
     },
   },
   {

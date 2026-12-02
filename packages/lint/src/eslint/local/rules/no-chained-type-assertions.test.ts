@@ -5,7 +5,7 @@ import { noChainedTypeAssertionsRule } from "./no-chained-type-assertions.ts";
 const tester = new RuleTester();
 const error = { messageId: "chained" };
 
-tester.run("local/no-chained-type-assertions", noChainedTypeAssertionsRule, {
+tester.run("no-chained-type-assertions", noChainedTypeAssertionsRule, {
   invalid: [
     { code: "const value = input as unknown as User;", errors: [error], name: "as chain" },
     { code: "const value = (input as unknown) as User;", errors: [error], name: "parenthesized chain" },

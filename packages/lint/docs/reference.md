@@ -235,19 +235,15 @@ Non-const assertions need a nearby preceding `SAFETY: justification` comment on 
 
 Enabled as errors with `effect: true`.
 
-### local-effect/no-manual-effect-error-tag
+### Native tag-branching restrictions
 
-Rejects manual tag branching in broad `Effect.catch`, `Effect.catchAll`, and `Effect.catchIf` callbacks. Use `Effect.catchTag` or `Effect.catchTags` for tagged errors, and `Effect.catchReason` or `Effect.catchReasons` for tagged reasons.
-
-### local-effect/no-manual-tag-comparison
-
-Rejects string comparisons and switches on `_tag`. Use `Match.tag`, `Match.tags`, `Match.tagsExhaustive`, or a tagged enum's `$match`; use `Predicate.isTagged` for reusable predicates.
+The Effect policy configures `no-restricted-syntax` to reject string comparisons and switches on `_tag`. Use `Match.tag`, `Match.tags`, `Match.tagsExhaustive`, or a tagged enum's `$match`; use `Predicate.isTagged` for reusable predicates. In broad Effect catch callbacks, use `Effect.catchTag` or `Effect.catchTags` for tagged errors, and `Effect.catchReason` or `Effect.catchReasons` for tagged reasons.
 
 ### local-effect/no-manual-tagged-construction
 
 Rejects object literals with a string-literal `_tag`. Use the owning Schema `.make`, tagged class or error constructor, or `Data.taggedEnum` variant constructor. Pattern objects passed directly to imported Effect `Match.when` or `Match.not` are exempt.
 
-### local-effect/no-service-constructor-imports
+### Native service-constructor import restrictions
 
 Rejects relative named imports matching `make` followed by an uppercase letter, even when renamed. Only `*.test.*` and `*.spec.*` filenames are exempt, not entire test directories. Runtime consumers import the owning Layer and yield the contextual service; focused tests may import constructors.
 

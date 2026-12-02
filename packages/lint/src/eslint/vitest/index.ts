@@ -7,7 +7,7 @@ import { vitestRules } from './vitest-rules.ts';
 
 import type { Linter } from 'eslint';
 
-const testFiles = [
+export const testFiles = [
   '**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
   '**/{test,tests,__tests__}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
 ];
@@ -18,7 +18,7 @@ const typedTestFiles = [
 ];
 
 // Runner configuration remains configuration even when it lives beside test files.
-const runnerConfigFiles = [
+export const runnerConfigFiles = [
   '**/{vitest,vite,jest,playwright,cypress,karma,ava}.config.*',
   '**/vitest.workspace.*',
   '**/.mocharc.*',

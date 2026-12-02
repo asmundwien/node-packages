@@ -4,7 +4,7 @@ import { preferEffectMatchRule } from "./prefer-effect-match.ts";
 
 const tester = new RuleTester();
 
-tester.run("local-effect/prefer-effect-match", preferEffectMatchRule, {
+tester.run("prefer-effect-match", preferEffectMatchRule, {
 	invalid: [
 		{
 			code: 'kind === "a" ? first : kind === "b" ? second : fallback;',

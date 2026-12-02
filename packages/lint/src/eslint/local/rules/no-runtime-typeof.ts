@@ -3,7 +3,8 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { CreateRule, ESTree } from "../types.ts";
+import type { ESTree } from "../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
 /**
 Return whether a typeof result is compared with the literal string "undefined".
@@ -44,7 +45,7 @@ function isInsideTypeGuard(node: ESTree.Node): boolean {
 	return false;
 }
 
-export const noRuntimeTypeofRule: CreateRule<[{ allowInTypeGuards?: boolean }]> = {
+export const noRuntimeTypeofRule: TSESLint.RuleModule<string, [{ readonly allowInTypeGuards?: boolean }]> = {
 	create(context) {
 		const isTypeGuardAllowed = context.options[0].allowInTypeGuards === true;
 

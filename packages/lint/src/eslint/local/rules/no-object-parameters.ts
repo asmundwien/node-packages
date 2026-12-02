@@ -3,12 +3,9 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { ESLintUtils } from '@typescript-eslint/utils';
 import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType } from 'ts-api-utils';
+import { isIdentifier } from 'typescript';
 
 import { createRule } from '../shared/create-rule.ts';
-import {
-  functionParameterBindingName,
-  functionParameterTypeAnnotation,
-} from '../shared/function-parameters.ts';
 
 import type { TSESTree } from '@typescript-eslint/utils';
 
@@ -24,16 +21,19 @@ export const noObjectParametersRule = createRule({
       | TSESTree.TSMethodSignature;
 
     const services = ESLintUtils.getParserServices(context);
+    const checker = services.program.getTypeChecker();
 
     function checkParameters(node: ParameterOwner): void {
-      for (const parameter of node.params) {
-        const annotation = functionParameterTypeAnnotation(parameter);
+      const owner = services.esTreeNodeToTSNodeMap.get(node);
 
-        if (annotation === null || annotation === undefined) {
+      for (const parameter of owner.parameters) {
+        const annotation = parameter.type;
+
+        if (annotation === undefined) {
           continue;
         }
 
-        const type = services.getTypeAtLocation(annotation.typeAnnotation);
+        const type = checker.getTypeFromTypeNode(annotation);
 
         if (isIntrinsicErrorType(type) || !(type.isUnion()
           ? type.types.some((member) => isIntrinsicNonPrimitiveType(member))
@@ -42,24 +42,15 @@ export const noObjectParametersRule = createRule({
         }
 
         context.report({
-          data: { parameter: functionParameterBindingName(parameter, context.sourceCode) },
+          data: { parameter: isIdentifier(parameter.name) ? parameter.name.text : parameter.name.getText() },
           messageId: 'objectParameter',
-          node: annotation.typeAnnotation,
+          node: services.tsNodeToESTreeNodeMap.get(annotation),
         });
       }
     }
 
     return {
-      ArrowFunctionExpression: checkParameters,
-      FunctionDeclaration: checkParameters,
-      FunctionExpression: checkParameters,
-      TSCallSignatureDeclaration: checkParameters,
-      TSConstructSignatureDeclaration: checkParameters,
-      TSConstructorType: checkParameters,
-      TSDeclareFunction: checkParameters,
-      TSEmptyBodyFunctionExpression: checkParameters,
-      TSFunctionType: checkParameters,
-      TSMethodSignature: checkParameters,
+      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature': checkParameters,
     };
   },
   meta: {

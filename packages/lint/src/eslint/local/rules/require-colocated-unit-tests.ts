@@ -4,7 +4,7 @@ Require unit tests to have a sibling source file; integration and E2E roots rema
 import { statSync } from 'node:fs';
 import path from 'node:path';
 
-import type { CreateRule } from '../types.ts';
+import type { TSESLint } from '@typescript-eslint/utils';
 
 const sourceExtensions = ['ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs'];
 
@@ -12,7 +12,7 @@ function isFile(filename: string): boolean {
   return statSync(filename, { throwIfNoEntry: false })?.isFile() === true;
 }
 
-export const requireColocatedUnitTestsRule: CreateRule = {
+export const requireColocatedUnitTestsRule: TSESLint.RuleModule<string> = {
   create(context) {
     const filename = context.filename.replaceAll('\\', '/');
     const match = /^(?<stem>.*)\.(?:test|spec)\.(?:[cm]?[jt]s|[jt]sx)$/u.exec(filename);

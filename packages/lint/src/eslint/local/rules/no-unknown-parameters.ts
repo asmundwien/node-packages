@@ -2,39 +2,26 @@
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-parameters.ts
 */
 import { isTypeUnknownType } from '@typescript-eslint/type-utils';
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
+import { ESLintUtils } from '@typescript-eslint/utils';
 import { isIntrinsicErrorType } from 'ts-api-utils';
+import { isIdentifier, isTypePredicateNode } from 'typescript';
 
 import { createRule } from '../shared/create-rule.ts';
-import {
-  functionParameterBindingName,
-  functionParameterTypeAnnotation,
-} from '../shared/function-parameters.ts';
 
-import type { ParserServicesWithTypeInformation, TSESTree } from '@typescript-eslint/utils';
-import type { Declaration } from 'typescript';
-
-type ParameterOwner =
-  | TSESTree.ArrowFunctionExpression
-  | TSESTree.FunctionLike
-  | TSESTree.TSCallSignatureDeclaration
-  | TSESTree.TSConstructSignatureDeclaration
-  | TSESTree.TSConstructorType
-  | TSESTree.TSFunctionType
-  | TSESTree.TSMethodSignature;
+import type { TSESTree } from '@typescript-eslint/utils';
+import type { Declaration, ParameterDeclaration, SignatureDeclaration, TypeChecker } from 'typescript';
 
 function explicitPredicateParameter(
-  node: ParameterOwner,
-  services: ParserServicesWithTypeInformation,
+  node: SignatureDeclaration,
+  checker: TypeChecker,
 ): Declaration | undefined {
-  const annotation = node.returnType?.typeAnnotation;
+  const annotation = node.type;
 
-  if (annotation?.type !== AST_NODE_TYPES.TSTypePredicate || annotation.parameterName.type !== AST_NODE_TYPES.Identifier) {
+  if (annotation === undefined || !isTypePredicateNode(annotation) || !isIdentifier(annotation.parameterName)) {
     return undefined;
   }
 
-  const checker = services.program.getTypeChecker();
-  const signature = checker.getSignatureFromDeclaration(services.esTreeNodeToTSNodeMap.get(node));
+  const signature = checker.getSignatureFromDeclaration(node);
   const predicate = signature === undefined ? undefined : checker.getTypePredicateOfSignature(signature);
 
   return predicate !== undefined && 'parameterIndex' in predicate && predicate.parameterIndex !== undefined
@@ -44,53 +31,48 @@ function explicitPredicateParameter(
 
 export const noUnknownParametersRule = createRule({
   create(context) {
+    type ParameterOwner = Extract<TSESTree.Node, { params: TSESTree.Parameter[] }>;
+
     const services = ESLintUtils.getParserServices(context);
+    const checker = services.program.getTypeChecker();
 
-    function checkParameter(parameter: ParameterOwner['params'][number], predicateParameter: Declaration | undefined): void {
-      const annotation = functionParameterTypeAnnotation(parameter);
+    function checkParameter(parameter: ParameterDeclaration, predicateParameter: Declaration | undefined): void {
+      const annotation = parameter.type;
 
-      if (annotation === null || annotation === undefined) {
+      if (annotation === undefined) {
         return;
       }
 
-      const type = services.getTypeAtLocation(annotation.typeAnnotation);
+      const type = checker.getTypeFromTypeNode(annotation);
 
       if (isIntrinsicErrorType(type) || !isTypeUnknownType(type)) {
         return;
       }
 
-      const name = functionParameterBindingName(parameter, context.sourceCode);
+      const name = isIdentifier(parameter.name) ? parameter.name.text : parameter.name.getText();
 
-      if (name === 'cause' || services.esTreeNodeToTSNodeMap.get(annotation.typeAnnotation).parent === predicateParameter) {
+      if (name === 'cause' || parameter === predicateParameter) {
         return;
       }
 
       context.report({
         data: { parameter: name },
         messageId: 'unknownParameter',
-        node: annotation.typeAnnotation,
+        node: services.tsNodeToESTreeNodeMap.get(annotation),
       });
     }
 
     function checkParameters(node: ParameterOwner): void {
-      const predicateParameter = explicitPredicateParameter(node, services);
+      const owner = services.esTreeNodeToTSNodeMap.get(node);
+      const predicateParameter = explicitPredicateParameter(owner, checker);
 
-      for (const parameter of node.params) {
+      for (const parameter of owner.parameters) {
         checkParameter(parameter, predicateParameter);
       }
     }
 
     return {
-      ArrowFunctionExpression: checkParameters,
-      FunctionDeclaration: checkParameters,
-      FunctionExpression: checkParameters,
-      TSCallSignatureDeclaration: checkParameters,
-      TSConstructSignatureDeclaration: checkParameters,
-      TSConstructorType: checkParameters,
-      TSDeclareFunction: checkParameters,
-      TSEmptyBodyFunctionExpression: checkParameters,
-      TSFunctionType: checkParameters,
-      TSMethodSignature: checkParameters,
+      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature': checkParameters,
     };
   },
   meta: {

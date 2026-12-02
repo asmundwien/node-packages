@@ -9,9 +9,9 @@ import {
 	propertyName,
 } from "../shared/tagged-values.ts";
 
-import type { CreateRule } from "../../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
-export const noManualTaggedConstructionRule: CreateRule = {
+export const noManualTaggedConstructionRule: TSESLint.RuleModule<string> = {
 	create(context) {
 		return {
 			ObjectExpression(node) {

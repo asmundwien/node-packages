@@ -143,5 +143,5 @@ const cases = {
 };
 
 describe("domain-aware naming", () => {
-  tester.run('@typescript-eslint/naming-convention', domainAwareNamingConventionRule, cases);
+  tester.run('naming-convention', domainAwareNamingConventionRule, cases);
 });
