@@ -6,15 +6,13 @@ Follow the [repository contributing guide](../../../docs/contributing.md) and [c
 - Keep unit tests beside their implementations. Use the [RuleTester adapter](../src/eslint/local/test/rule-tester.ts) and, for compiler-backed cases, its [Project Service configuration](../src/eslint/local/test/typed-rule-tester.ts). Cover accepted cases, diagnostics, and fixes.
 - Register rules in the [local registry](../src/eslint/local/local-registry.ts) or [Effect registry](../src/eslint/local/effect/effect-registry.ts). Update the [reference](./reference.md) when consumer contracts change. Keep rationale, algorithms, attribution, and source links in source.
 - Preserve the [local-rule license](../src/eslint/local/LICENSE) for derived rules and helpers.
-- Use upstream `TSESLint.RuleModule` types or the [shared rule creator](../src/eslint/local/shared/create-rule.ts). Compiler-backed rules require parser services and the existing TypeScript checker. Use `@typescript-eslint/type-utils` and `ts-api-utils`; keep policy in rule classifiers rather than rebuilding alias expansion, generic substitution or lexical type environments.
+- Use upstream `TSESLint.RuleModule` types or the [shared rule creator](../src/eslint/local/shared/create-rule.ts). Reuse parser services, the TypeScript checker and upstream AST/type utilities for compiler-backed rules.
 
 ## Public rule options
 
-Export every configured rule's options as a precisely inferred, readonly tuple at `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. Omit severity; use an empty tuple for optionless rules.
+Share option definitions between `setup` and the [public `ruleOptions` export](./reference.md#separation-layers-and-file-specific-overrides). Preserve inferred readonly tuples so consumers can destructure, append selectors and replace fields without assertions. Keep separate entries when policies configure the same rule differently.
 
-Use the [public policy keys](../src/eslint/policy-rules.ts) and exact ESLint rule IDs, such as `ruleOptions.typescript["@typescript-eslint/naming-convention"]`. Keys match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`. Keep separate entries when policies configure the same rule differently.
-
-Share authoritative option definitions with `setup`, reconstructing entries from severity and options. Preserve types that let consumers destructure, append selectors and replace fields without assertions. Repository configurations must also use the public export, not source imports or `setup` array positions. Keep [consumer adjustments](./reference.md#separation-layers-and-file-specific-overrides) inline.
+Repository configurations must use the public export, not source imports or `setup` array positions.
 
 ## Verification
 
