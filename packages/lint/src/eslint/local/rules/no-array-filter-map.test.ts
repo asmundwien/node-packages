@@ -53,6 +53,10 @@ tester.run("no-array-filter-map", noArrayFilterMapRule, {
     { code: withTypes("declare const users: User[] | readonly [User]; users.filter(active).map(email);"), errors: [error] },
     { code: withTypes("function collect<T>(users: T[]) { return users.filter(Boolean).map(user => user); }"), errors: [error] },
     { code: withTypes("import type { StringTuple } from './fixtures/contracts.ts'; declare const values: StringTuple; values.filter(Boolean).map(value => value.toUpperCase());"), errors: [error] },
+    { code: withTypes('function collect(values: number[]) { if ("tag" in values) { return values.filter(Boolean).map(String); } }'), errors: [error] },
+    { code: withTypes('function collect(values: readonly [number]) { if ("tag" in values) { return values.map(String).filter(Boolean); } }'), errors: [error] },
+    { code: withTypes('declare const values: number[] & { tag: string }; values.filter(Boolean).map(String);'), errors: [error] },
+    { code: withTypes('function collect(values: number[] | readonly [number]) { if ("tag" in values) { return values.filter(Boolean).map(String); } }'), errors: [error] },
   ],
   valid: [
     withTypes("const users: User[] = []; users.values().filter(active).map(email).toArray();"),
@@ -68,6 +72,7 @@ tester.run("no-array-filter-map", noArrayFilterMapRule, {
     withTypes("function collect(unknownReceiver: unknown) { return unknownReceiver.filter(active).map(email); }"),
     withTypes("const users: User[] = []; function collect(users: unknown) { return users.filter(active).map(email); }"),
     withTypes("declare const users: User[] | IteratorObject<User>; users.filter(active).map(email);"),
+    withTypes('function collect(values: number[] | IteratorObject<number>) { if ("tag" in values) { return values.filter(Boolean).map(String); } }'),
     withTypes("const users: User[] = []; declare const method: 'filter' | 'slice'; users[method](active).map(email);"),
     withTypes("type Array<T> = IteratorObject<T>; function collect(users: Array<User>) { return users.filter(active).map(email).toArray(); }"),
     withTypes("type ReadonlyArray<T> = IteratorObject<T>; function collect(users: ReadonlyArray<User>) { return users.map(email).filter(present).toArray(); }"),

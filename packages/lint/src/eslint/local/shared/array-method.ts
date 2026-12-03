@@ -1,5 +1,5 @@
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
-import { unionConstituents } from "ts-api-utils";
+import { intersectionConstituents, unionConstituents } from "ts-api-utils";
 
 import type { ESTree } from "../types.ts";
 import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
@@ -47,7 +47,7 @@ export function isKnownArrayExpression(
   const type = checker.getNonNullableType(services.getTypeAtLocation(node));
 
   for (const part of unionConstituents(type)) {
-    if (!checker.isArrayType(part) && !checker.isTupleType(part)) {return false;}
+    if (!intersectionConstituents(part).some(member => checker.isArrayType(member) || checker.isTupleType(member))) {return false;}
   }
 
   return true;
