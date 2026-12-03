@@ -7,13 +7,14 @@ import ts from 'typescript';
 import { classifyUnsafeDictionary } from '../shared/classify-unsafe-dictionary.ts';
 import { createRule } from '../shared/create-rule.ts';
 
-import type { TSESTree } from '@typescript-eslint/utils';
+import type { ParserServicesWithTypeInformation, TSESTree } from '@typescript-eslint/utils';
 
-type DictionaryNode = TSESTree.TSInterfaceDeclaration | TSESTree.TSIntersectionType |
-  TSESTree.TSMappedType | TSESTree.TSTypeLiteral | TSESTree.TSTypeReference;
+type DictionaryNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression | TSESTree.TSInterfaceDeclaration |
+  TSESTree.TSIntersectionType | TSESTree.TSMappedType | TSESTree.TSTypeLiteral | TSESTree.TSTypeReference;
 
 function isDictionaryNode(node: TSESTree.Node): node is DictionaryNode {
-  return node.type === AST_NODE_TYPES.TSInterfaceDeclaration || node.type === AST_NODE_TYPES.TSIntersectionType ||
+  return node.type === AST_NODE_TYPES.ClassDeclaration || node.type === AST_NODE_TYPES.ClassExpression ||
+    node.type === AST_NODE_TYPES.TSInterfaceDeclaration || node.type === AST_NODE_TYPES.TSIntersectionType ||
     node.type === AST_NODE_TYPES.TSMappedType || node.type === AST_NODE_TYPES.TSTypeLiteral ||
     node.type === AST_NODE_TYPES.TSTypeReference;
 }
@@ -30,6 +31,18 @@ function isConstraint(node: TSESTree.Node): boolean {
   }
 
   return false;
+}
+
+function getContractType(
+  node: DictionaryNode,
+  services: ParserServicesWithTypeInformation,
+  checker: ts.TypeChecker,
+): ts.Type {
+  const type = services.getTypeAtLocation(node.type === AST_NODE_TYPES.TSInterfaceDeclaration ? node.id : node);
+
+  return node.type === AST_NODE_TYPES.ClassDeclaration || node.type === AST_NODE_TYPES.ClassExpression
+    ? checker.getDeclaredTypeOfSymbol(type.symbol)
+    : type;
 }
 
 export const noUnsafeDictionaryTypeRule = createRule({
@@ -51,9 +64,7 @@ export const noUnsafeDictionaryTypeRule = createRule({
       let { parent } = node;
 
       while (parent.type !== AST_NODE_TYPES.Program) {
-        if (isDictionaryNode(parent) && classifyUnsafeDictionary(services.getTypeAtLocation(
-          parent.type === AST_NODE_TYPES.TSInterfaceDeclaration ? parent.id : parent,
-        ), checker) !== null) { return true; }
+        if (isDictionaryNode(parent) && classifyUnsafeDictionary(getContractType(parent, services, checker), checker) !== null) { return true; }
 
         ({ parent } = parent);
       }
@@ -64,8 +75,7 @@ export const noUnsafeDictionaryTypeRule = createRule({
     function checkContract(node: DictionaryNode) {
       if (isConstraint(node) || (node.type === AST_NODE_TYPES.TSTypeReference && isReportedDeclaration(node))) { return; }
 
-      const type = services.getTypeAtLocation(node.type === AST_NODE_TYPES.TSInterfaceDeclaration ? node.id : node);
-      const unsafe = classifyUnsafeDictionary(type, checker);
+      const unsafe = classifyUnsafeDictionary(getContractType(node, services, checker), checker);
 
       if (unsafe !== null && !hasUnsafeAncestor(node)) {
         context.report({ data: { value: unsafe }, messageId: 'unsafeDictionary', node });
@@ -73,6 +83,8 @@ export const noUnsafeDictionaryTypeRule = createRule({
     }
 
     return {
+      ClassDeclaration: checkContract,
+      ClassExpression: checkContract,
       TSInterfaceDeclaration: checkContract,
       TSIntersectionType: checkContract,
       TSMappedType: checkContract,
