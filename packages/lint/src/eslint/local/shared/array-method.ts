@@ -47,7 +47,7 @@ export function isKnownArrayExpression(
   const type = checker.getNonNullableType(services.getTypeAtLocation(node));
 
   for (const part of unionConstituents(type)) {
-    if (!intersectionConstituents(part).some(member => checker.isArrayType(member) || checker.isTupleType(member))) {return false;}
+    if (intersectionConstituents(part).every(member => !checker.isArrayType(member) && !checker.isTupleType(member))) {return false;}
   }
 
   return true;
