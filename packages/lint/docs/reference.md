@@ -4,38 +4,52 @@ Consumer contracts for `setup` and local diagnostics. [Install and configure](..
 
 ## File applicability and project selection
 
-The shared ESM policy and general local rules apply to `js`, `jsx`, `mjs`, `cjs`, `ts`, `tsx`, `mts`, and `cts` files. All use ESM parsing, including CommonJS extensions. Node mode adds Node globals and rules to all those files. React mode adds browser globals and React rules only to TypeScript files. Generic mode adds no runtime-specific globals or rules. Effect rules apply to the same source extensions when `effect: true`.
+The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `cjs`, `ts`, `tsx`, `mts`, and `cts` files. All use ESM parsing, including CommonJS extensions. Node mode adds Node globals and rules to all those files. React mode adds browser globals and React rules only to TypeScript files. Generic mode adds no runtime-specific globals or rules. Effect rules apply to the same source extensions when `effect: true`.
 
 Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery.
 
-TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. JavaScript uses the Node resolver. [Resolver configuration](../src/eslint/import-resolution.ts) defines runtime-specific package conditions, including `browser` for React TypeScript imports.
+TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/eslint/import-resolution.ts) for runtime-specific package conditions.
 
 ## Compiler checks
 
-Run TypeScript in CI alongside ESLint, with `noCheck: false`, `allowUnreachableCode: false`, `strictNullChecks: true`, and `strictFunctionTypes: true`. The [shared compiler presets](../../tsconfig/README.md) supply these settings. Project Service supplies types, not [compiler diagnostics](../src/eslint/typescript/compiler-delegations.ts).
+Run TypeScript in CI alongside ESLint, with `noCheck: false`, `allowUnreachableCode: false`, `strictNullChecks: true`, and `strictFunctionTypes: true`. The [shared compiler presets](../../tsconfig/README.md) supply these settings.
+
+ESLint's type-aware checks do not replace a compiler check.
 
 Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inline configuration fail CI.
 
-## File-specific overrides
+## Separation layers and file-specific overrides
 
-Keep `setup(options)` as the baseline. Exceptions require human approval and a rationale for each adjusted rule under the [configuration policy](../../../docs/configuration-policy.md).
+Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](../../../docs/configuration-policy.md) for approval and rationale.
 
-- Append at most one override per adjusted file, sorted by path. Use one literal project-relative path in `files`, without globs or overlapping lists.
-- Include only adjustments, with explicit rule keys. Named constants may hold complex shared option values; rule bundles and object spreads must not hide adjusted checks.
+- Order entries as `setup(options)`, responsibility-based layers, then one implementation exception per adjusted file, sorted by path. Each exception uses one literal project-relative path in `files`.
+- Layers select a shared responsibility by stable directory or filename conventions. A shared violation alone does not justify a layer. Matching entries compose; use `ignores` to exclude nonmembers.
+- Write only adjustments, with explicit rule keys and project-specific options inline. Do not define reusable options objects or rule bundles in `eslint.config.*`.
+- Prefer supported options over disabling rules. ESLint replaces options rather than merging them; preserve unaffected baseline settings and replace existing naming selectors rather than adding equal-priority duplicates.
 
-When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` before and after for each affected file.
+Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/policy-rules.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`.
+
+Immediately precede each layer with `// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.` Keep the comment consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](../../../docs/configuration-policy.md#decision-rationale).
+
+When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` for representative members and excluded files, then run the linter and compiler checks.
+
+## Syntax restrictions
+
+`no-restricted-syntax` enforces these additional conventions:
+
+### Conditional empty-object spreads
+
+Rejects conditional spreads with an empty-object branch. Add optional properties explicitly or select complete objects. Preserve omission semantics; `value: undefined` is not an omitted property.
+
+### Shape in symbol names
+
+Rejects the case-insensitive substring `shape` in symbol names. Noncomputed member access such as `schema.shape` is accepted. Name symbols for their domain role.
 
 ## Vitest policy
 
 Applies to `*.test.*`, `*.spec.*`, and source files under `test`, `tests`, or `__tests__`. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
 
-The [Vitest configuration](../src/eslint/vitest/index.ts) defines the full policy. Package choices include:
-
-- Require `.test` filenames, explicit runner imports, `test`/`vi`/`.each`, one top-level `describe`, and at most three describe levels. Typed suites use the tested function or class as their title.
-- Reject conditional test registration, bodies, and assertions, including `.skipIf` and `.runIf`. Use parameterization or scoped projects. Assertions in callbacks or loops require count guards.
-- Require external snapshot hints. Limit external snapshots to 50 lines and inline snapshots to 20; size checks also cover `**/__snapshots__/*.snap`.
-- Forbid [module mocking](#localno-module-mocking) and `vi.importMock`. Typed `vi.fn` calls require an explicit signature, such as `vi.fn<typeof save>()`; use `vi.mocked` instead of casts to `Mock`.
-- Exempt numeric fixtures from magic-number rules.
+See the [Vitest configuration](../src/eslint/vitest/index.ts) for selected rules and options.
 
 ## General local rules
 
@@ -43,19 +57,15 @@ All general local rules are errors. Unless noted, local rules have no options or
 
 ### local/no-array-filter-map
 
-Rejects adjacent eager array `.filter(...).map(...)` and `.map(...).filter(...)`. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
+Rejects adjacent eager `.filter(...).map(...)` and `.map(...).filter(...)` calls on arrays and tuples. Use lazy iterator helpers, one `flatMap`, or a reducer with a fresh owned accumulator. Preserve callback ordering, indexes, and filtering semantics.
 
 ### local/no-chained-type-assertions
 
 Rejects assertion chains containing a non-const assertion. Const-only chains are accepted. Preserve the existing contract or validate input rather than asserting through an intermediate type.
 
-### local/no-conditional-empty-object-spread
-
-Rejects conditional spreads with an empty-object branch. Add optional properties explicitly or select complete objects. Preserve omission semantics; `value: undefined` is not an omitted property.
-
 ### local/no-known-value-widening
 
-Rejects known values widened to `unknown`, `object`, anonymous objects, or open dictionaries, including through local predicates accepting `unknown`. Keep inference, use `satisfies`, or use named owner or finite-key `Record` contracts. Empty objects may initialize dictionary accumulators, but may not be widened to `unknown` or `object`.
+Rejects explicit `any`, `unknown`, `object`, or open-dictionary targets that discard a known value contract in annotations, assignments, returns and assertions. Equivalent structural annotations and finite-key records are accepted. Empty objects may initialize dictionary accumulators.
 
 ### local/no-module-mocking
 
@@ -63,11 +73,11 @@ Rejects Vitest and Jest module replacement through `mock`, `doMock`, or `unstabl
 
 ### local/no-object-parameters
 
-Rejects explicit `object` inputs, including unions and local aliases. Use named owner contracts. Generic parameters constrained by `object` are accepted.
+Rejects explicit inputs whose resolved type is the broad intrinsic `object` type or a union containing it. Structured contracts and generic parameters constrained by `object` are accepted.
 
 ### local/no-reduce-accumulator-copy
 
-Rejects copying growing `reduce` or `reduceRight` accumulators with spreads, `Object.assign` into a new object, `Array.from`, or array-copy methods. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
+Rejects copying growing array or tuple `reduce` and `reduceRight` accumulators with spreads, `Object.assign` into a new object, `Array.from`, or array-copy methods. Copying individual items is allowed. Mutate and return a fresh, locally owned accumulator, or use an iterator pipeline or `flatMap`. Never mutate caller-owned inputs.
 
 ### local/no-reflect-apply
 
@@ -83,33 +93,33 @@ Rejects runtime `typeof` except equality or inequality comparisons with the stri
 
 `{ allowInTypeGuards: true }`, default `false`, permits runtime `typeof` inside explicitly annotated type predicates, including assertion predicates. Nested functions need their own predicate annotation. Changing this option requires an approved override.
 
-### local/no-shape-in-symbol-names
-
-Rejects the case-insensitive substring `shape` in symbol names. Noncomputed member access such as `schema.shape` is accepted. Name symbols for their domain role.
-
 ### local/no-unknown-parameters
 
-Rejects explicit `unknown` parameters and unions containing it, except parameters named `cause` and the subject of an explicit type predicate. Inferred types are not checked.
+Rejects explicit inputs whose resolved type is `unknown`, except parameters named `cause` and the subject of an explicit type predicate. Inferred types are not checked.
 
 ### local/no-unknown-returns
 
-Rejects explicit `unknown` returns, including unions, local aliases, and `Promise` or `PromiseLike` wrappers. Inferred returns and structured contracts with unknown fields are accepted.
+Rejects explicit return annotations whose recursively awaited result is `unknown`, including Promise-like types. Inferred returns and structured contracts with unknown fields are accepted.
 
 ### local/no-unknown-type-aliases
 
-Rejects aliases resolving to `unknown` or a union containing it. Structured contracts with unknown fields are accepted.
+Rejects aliases whose compiler-resolved body is `unknown`. Structured contracts with unknown fields are accepted.
 
 ### local/no-unsafe-dictionary-type
 
-Rejects object dictionaries with direct values of `unknown`, `any`, `object`, or effectively empty contracts. Use concrete owner or schema-derived values. Generic constraints and unresolved generic values are exempt, but unsafe concrete uses are checked. Structured values with unknown fields are accepted; `Map`, `ReadonlyMap`, and `WeakMap` are outside this rule.
+Rejects open object dictionaries whose index-signature values are `unknown`, `any`, `object`, or effectively empty contracts. Use concrete owner or schema-derived values. Generic constraints and unresolved generic values are exempt, but unsafe concrete instantiations are checked. Finite-key records, structured values with unknown fields, array/tuple numeric indexes and `Map`/`ReadonlyMap` are accepted.
 
 ### local/no-widen-then-assert
 
-Rejects recognized immutable local flows that erase a known type and later assert a narrower contract. Preserve precise types through use; parse boundary input once. A safety comment does not waive this rule or the assertion-chain rule.
+Rejects const bindings that erase a known value contract into a broad type and later assert a narrower contract. Preserve precise types through use; parse boundary input once. A safety comment does not waive this rule or the assertion-chain rule.
 
-### local/require-readable-spacing
+### local/require-canonical-string-domain
 
-Requires blank lines between logical statement groups. Adjacent imports, consecutive undocumented single-line bindings, and overloads with their implementation may stay grouped. A leading comment starts a new binding group. `--fix` adds whitespace only; there are no spacing options.
+Requires finite string unions and tuple-derived domains to use a module-level UPPER_CASE const object asserted `as const` and a matching PascalCase type derived as `(typeof OBJECT)[keyof typeof OBJECT]`. Members must be explicit, unquoted UPPER_CASE identifier properties with unique, nonempty string literal values. The object and type must have matching export visibility. Optional references to an existing domain, literal key unions in built-in `Pick`, `Omit`, `Record` and indexed access, and ordinary string-valued objects without a domain companion remain accepted. Declaration files are exempt.
+
+### local/require-colocated-unit-tests
+
+Requires a sibling source file with the same basename for `.test.*` and `.spec.*` unit-test files. Paths containing `integration` or `e2e` directories are exempt from the sibling-source requirement.
 
 ### local/require-safety-comment-for-type-assertion
 
@@ -121,26 +131,18 @@ Non-const assertions need a nearby preceding `SAFETY: justification` comment on 
 
 Enabled as errors with `effect: true`.
 
-### local-effect/no-manual-effect-error-tag
+### Tag branching
 
-Rejects manual tag branching in broad `Effect.catch`, `Effect.catchAll`, and `Effect.catchIf` callbacks. Use `Effect.catchTag` or `Effect.catchTags` for tagged errors, and `Effect.catchReason` or `Effect.catchReasons` for tagged reasons.
-
-### local-effect/no-manual-tag-comparison
-
-Rejects string comparisons and switches on `_tag`. Use `Match.tag`, `Match.tags`, `Match.tagsExhaustive`, or a tagged enum's `$match`; use `Predicate.isTagged` for reusable predicates.
+Rejects string comparisons and switches on `_tag`. Use `Match.tag`, `Match.tags`, `Match.tagsExhaustive`, or a tagged enum's `$match`; use `Predicate.isTagged` for reusable predicates. In broad Effect catch callbacks, use `Effect.catchTag` or `Effect.catchTags` for tagged errors, and `Effect.catchReason` or `Effect.catchReasons` for tagged reasons.
 
 ### local-effect/no-manual-tagged-construction
 
 Rejects object literals with a string-literal `_tag`. Use the owning Schema `.make`, tagged class or error constructor, or `Data.taggedEnum` variant constructor. Pattern objects passed directly to imported Effect `Match.when` or `Match.not` are exempt.
 
-### local-effect/no-service-constructor-imports
+### Service imports
 
 Rejects relative named imports matching `make` followed by an uppercase letter, even when renamed. Only `*.test.*` and `*.spec.*` filenames are exempt, not entire test directories. Runtime consumers import the owning Layer and yield the contextual service; focused tests may import constructors.
 
 ### local-effect/prefer-effect-match
 
 Rejects chained ternaries comparing the same written value with literals. Use Effect `Match`. Single branches and arbitrary boolean conditions are accepted.
-
-## Local analysis limits
-
-Rules inspect file-local syntax and bindings, not runtime behavior or imported definitions. Parse boundary inputs into named domain values. Inference, safety comments, and passing lint do not prove validation or ownership.

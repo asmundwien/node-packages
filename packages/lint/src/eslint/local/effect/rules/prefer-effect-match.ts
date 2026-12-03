@@ -3,7 +3,8 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { CreateRule, ESTree } from "../../types.ts";
+import type { ESTree } from "../../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
 const equalityOperators = new Set(["!=", "!==", "==", "==="]);
 
@@ -12,7 +13,7 @@ function isLiteral(node: ESTree.Node): boolean {
     (node.type === AST_NODE_TYPES.TemplateLiteral && node.expressions.length === 0);
 }
 
-export const preferEffectMatchRule: CreateRule = {
+export const preferEffectMatchRule: TSESLint.RuleModule<string> = {
 	create(context) {
 		function comparedValue(node: ESTree.Expression): string | undefined {
 			if (
@@ -53,7 +54,7 @@ export const preferEffectMatchRule: CreateRule = {
 					if (comparedValue(alternate.test) !== value) {break;}
 
 					literalChecks += 1;
-					alternate = alternate.alternate;
+					({ alternate } = alternate);
 				}
 
 				if (literalChecks > 1) {
@@ -75,5 +76,3 @@ export const preferEffectMatchRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

@@ -5,9 +5,7 @@ import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
 import { resolveVariable } from "../shared/resolve-variable.ts";
 
-import type { CreateRule, ESTree, SourceCode } from "../types.ts";
-
-
+import type { ESTree, SourceCode } from "../types.ts";
 
 const moduleMockMethods = new Set(["doMock", "mock", "unstable_mockModule"]);
 
@@ -52,10 +50,10 @@ function isTestFrameworkObject(
   });
 }
 
-function moduleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
+function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
   if (!("property" in callee) || !("object" in callee) || !("computed" in callee) || !isTestFrameworkObject(sourceCode, callee.object)) {return false;}
 
-  const property = callee.property;
+  const {property} = callee;
 
   const method = callee.computed
     ? (property.type === AST_NODE_TYPES.Literal &&
@@ -71,13 +69,13 @@ function moduleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): bool
   return method !== null && moduleMockMethods.has(method);
 }
 
-export const noModuleMockingRule: CreateRule = {
+export const noModuleMockingRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
       CallExpression(node) {
         if (node.callee.type === AST_NODE_TYPES.Super) {return;}
 
-        if (moduleMockCall(context.sourceCode, node.callee)) {
+        if (isModuleMockCall(context.sourceCode, node.callee)) {
           context.report({ messageId: "moduleMock", node });
         }
       },
@@ -96,4 +94,3 @@ export const noModuleMockingRule: CreateRule = {
       type: "problem",
     },
 };
-

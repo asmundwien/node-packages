@@ -5,10 +5,9 @@ import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import { isGlobalReflectMethodCall } from "../shared/is-global-reflect-method-call.ts";
 
-import type { CreateRule } from "../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
-
-export const noReflectGetRule: CreateRule = {
+export const noReflectGetRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
       CallExpression(node) {
@@ -33,4 +32,3 @@ export const noReflectGetRule: CreateRule = {
       type: "problem",
     },
 };
-

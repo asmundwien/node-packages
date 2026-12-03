@@ -118,5 +118,5 @@ const cases = {
 };
 
 describe('prefer direct named exports', () => {
-  tester.run('local/prefer-direct-named-exports', preferDirectNamedExportsRule, cases);
+  tester.run('prefer-direct-named-exports', preferDirectNamedExportsRule, cases);
 });

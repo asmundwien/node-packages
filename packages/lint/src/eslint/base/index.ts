@@ -1,13 +1,11 @@
+import plugin from '@stylistic/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import { importX } from 'eslint-plugin-import-x';
 import regexp from 'eslint-plugin-regexp';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 
-import { coreConventionRules } from './core-convention-rules.ts';
-import { coreSafetyRules } from './core-safety-rules.ts';
-import { importRules } from './import-rules.ts';
-import { regexpRules } from './regexp-rules.ts';
-import { unicornRules } from './unicorn-rules.ts';
+import { baseRules } from './base-rules.ts';
+import { frameworkConfigRules } from './framework-config-rules.ts';
 
 import type { Linter } from 'eslint';
 
@@ -22,24 +20,21 @@ export const base: Linter.Config[] = defineConfig(
     linterOptions: {
       // [enforcement-integrity] Keep rule configuration outside source comments so generated code cannot bypass repository lint obligations inline.
       noInlineConfig: true,
+
       // [enforcement-integrity] Report obsolete disable directives as errors so stale suppression attempts do not remain in reviewed source.
       reportUnusedDisableDirectives: 'error',
+
       // [enforcement-integrity] Report unused inline configurations as errors so ineffective local policy changes cannot masquerade as enforced obligations.
       reportUnusedInlineConfigs: 'error',
     },
     name: '@asmundwien/lint/base',
     plugins: {
+      '@stylistic': plugin,
       'import-x': importX,
       regexp,
       unicorn: eslintPluginUnicorn,
     },
-    rules: {
-      ...coreConventionRules,
-      ...coreSafetyRules,
-      ...importRules,
-      ...regexpRules,
-      ...unicornRules,
-    },
+    rules: baseRules,
     settings: {
       // [correctness] Configure module analysis separately from resolution so JSX imports receive export and cycle checks.
       'import-x/extensions': ['.js', '.jsx', '.mjs', '.cjs'],
@@ -51,11 +46,10 @@ export const base: Linter.Config[] = defineConfig(
       '**/vitest.config.{js,mjs,cjs,ts,mts,cts}',
     ],
     name: '@asmundwien/lint/base/framework-config-exports',
-    rules: {
-      // [standardization] Off (compatibility): Only eslint.config and vitest.config files with js, mjs, CJS, ts, mts, or cts extensions may use the default export their configuration loaders require.
-      'import-x/no-default-export': 'off',
-    },
+    rules: frameworkConfigRules,
   },
 );
 
+export { baseRuleOptions } from './base-option-rules.ts';
 
+export { frameworkConfigRulesOptions } from './framework-config-option-rules.ts';

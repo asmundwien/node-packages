@@ -1,9 +1,9 @@
-import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
+import { intersectionConstituents, unionConstituents } from "ts-api-utils";
 
-import { resolveVariable } from "./resolve-variable.ts";
-import { createTypeAliasEnvironment, hasVisibleTypeBinding } from "./type-alias-resolution.ts";
-
-import type { ESTree, SourceCode, Variable } from "../types.ts";
+import type { ESTree } from "../types.ts";
+import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
+import type { TypeChecker } from "typescript";
 
 /**
 Unwrap syntax-only wrappers when inspecting array methods and accumulator references.
@@ -25,16 +25,7 @@ export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
 }
 
 /**
-Resolve a local binding by scope, not by identifier spelling.
-*/
-export function resolveArrayBinding(sourceCode: SourceCode, node: ESTree.Node): Variable | null {
-  const current = unwrapArrayExpression(node);
-
-  return current.type === AST_NODE_TYPES.Identifier ? resolveVariable(sourceCode, current) : null;
-}
-
-/**
-Read static method names, including computed string literals, without evaluating expressions.
+Read method names from identifiers or statically constant computed keys.
 */
 export function arrayMethodTarget(
   node: ESTree.Node,
@@ -43,86 +34,21 @@ export function arrayMethodTarget(
 
   if (current.type !== AST_NODE_TYPES.MemberExpression) {return null;}
 
-  const property = current.property;
+  const name = ASTUtils.getPropertyName(current);
 
-  if (!current.computed && property.type === AST_NODE_TYPES.Identifier) {
-    return { name: property.name, object: current.object };
-  }
-
-  if (current.computed && property.type === AST_NODE_TYPES.Literal && typeof property.value === "string") {
-    return { name: property.value, object: current.object };
-  }
-
-  return null;
+  return name === null ? null : { name, object: current.object };
 }
 
-function isArrayAnnotation(sourceCode: SourceCode, type: ESTree.TypeNode): boolean {
-  if (type.type === AST_NODE_TYPES.TSArrayType || type.type === AST_NODE_TYPES.TSTupleType) {return true;}
-
-  if (type.type === AST_NODE_TYPES.TSTypeOperator && type.operator === "readonly") {
-    return type.typeAnnotation !== undefined && isArrayAnnotation(sourceCode, type.typeAnnotation);
-  }
-
-  return (
-    type.type === AST_NODE_TYPES.TSTypeReference && type.typeName.type === AST_NODE_TYPES.Identifier &&
-    (type.typeName.name === "Array" || type.typeName.name === "ReadonlyArray") &&
-    !hasVisibleTypeBinding(
-      type.typeName.name,
-      type,
-      createTypeAliasEnvironment(sourceCode.ast, sourceCode.visitorKeys),
-    )
-  );
-}
-
-/**
-Recognize local array evidence; unknown receivers and iterator pipelines are deliberately excluded.
-*/
 export function isKnownArrayExpression(
-  sourceCode: SourceCode,
+  services: ParserServicesWithTypeInformation,
+  checker: TypeChecker,
   node: ESTree.Node,
-  visited = new Set<Variable>(),
 ): boolean {
-  const current = unwrapArrayExpression(node);
+  const type = checker.getNonNullableType(services.getTypeAtLocation(node));
 
-  if (current.type === AST_NODE_TYPES.ArrayExpression) {return true;}
-
-  if (current.type === AST_NODE_TYPES.CallExpression) {
-    const method = arrayMethodTarget(current.callee);
-
-    return (
-      method !== null &&
-      ["map", "filter", "flatMap", "slice", "concat", "toSorted", "toReversed", "toSpliced", "with"].includes(method.name) &&
-      isKnownArrayExpression(sourceCode, method.object, visited)
-    );
+  for (const part of unionConstituents(type)) {
+    if (intersectionConstituents(part).every(member => !checker.isArrayType(member) && !checker.isTupleType(member))) {return false;}
   }
 
-  if (current.type !== AST_NODE_TYPES.Identifier) {return false;}
-
-  const variable = resolveVariable(sourceCode, current);
-
-  if (variable === null || visited.has(variable)) {return false;}
-
-  visited.add(variable);
-
-  if (variable.references.some(reference => reference.isWrite() && reference.init !== true)) {return false;}
-
-  for (const identifier of variable.identifiers) {
-    const annotation = identifier.typeAnnotation?.typeAnnotation;
-
-    if (annotation !== undefined) {return isArrayAnnotation(sourceCode, annotation);}
-  }
-
-  for (const definition of variable.defs) {
-    if (
-      definition.type === TSESLint.Scope.DefinitionType.Variable &&
-      definition.node.id.type === AST_NODE_TYPES.Identifier && definition.node.init !== null &&
-      definition.parent.kind === "const"
-    ) {
-      return isKnownArrayExpression(sourceCode, definition.node.init, visited);
-    }
-  }
-
-  return false;
+  return true;
 }
-
-

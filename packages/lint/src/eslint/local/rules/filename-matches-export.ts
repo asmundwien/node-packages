@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
-import type { Context, CreateRule, ESTree } from '../types.ts';
+import type { Context, ESTree } from '../types.ts';
+import type { TSESLint } from '@typescript-eslint/utils';
 
 const frameworkFilenames = {
   default: true,
@@ -186,7 +187,7 @@ function reportFilename(
   }
 }
 
-export const filenameMatchesExportRule: CreateRule = {
+export const filenameMatchesExportRule: TSESLint.RuleModule<string> = {
   create(context) {
     const filename = context.filename.replaceAll('\\', '/');
     const basename = filename.slice(filename.lastIndexOf('/') + 1);

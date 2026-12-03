@@ -172,5 +172,5 @@ const cases = {
 };
 
 describe('filename matches export', () => {
-  tester.run('local/filename-matches-export', filenameMatchesExportRule, cases);
+  tester.run('filename-matches-export', filenameMatchesExportRule, cases);
 });

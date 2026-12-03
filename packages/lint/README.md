@@ -19,6 +19,8 @@ export default setup({
 
 `setup` returns an ESLint flat config array; `SetupOptions` is also exported. See [project selection](./docs/reference.md#file-applicability-and-project-selection) and [required compiler checks](./docs/reference.md#compiler-checks).
 
+For project-specific rule adjustments, use [separation layers and file-specific overrides](./docs/reference.md#separation-layers-and-file-specific-overrides).
+
 Add scripts and run `lint:check` in CI:
 
 ```json

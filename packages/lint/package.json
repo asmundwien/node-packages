@@ -27,6 +27,9 @@
   },
   "files": [
     "src/",
+    "!src/**/*.test.*",
+    "!src/**/*.spec.*",
+    "!src/**/{test,tests,__tests__}/**",
     "docs/",
     "README.md",
     "LICENSE"
@@ -39,6 +42,8 @@
   },
   "dependencies": {
     "@eslint-react/eslint-plugin": "5.28.8",
+    "@stylistic/eslint-plugin": "6.0.1",
+    "@typescript-eslint/type-utils": "8.74.0",
     "@typescript-eslint/utils": "8.74.0",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint-import-resolver-typescript": "4.4.5",
@@ -48,6 +53,7 @@
     "eslint-plugin-regexp": "3.3.3",
     "eslint-plugin-unicorn": "79.0.0",
     "globals": "17.14.0",
+    "ts-api-utils": "2.5.0",
     "typescript-eslint": "8.74.0"
   },
   "peerDependencies": {
@@ -57,6 +63,7 @@
   "devDependencies": {
     "@asmundwien/tsconfig": "workspace:*",
     "@types/node": "26.6.6",
+    "@typescript-eslint/rule-tester": "8.74.0",
     "eslint": "10.15.0",
     "typescript": "6.0.3",
     "vitest": "4.1.0"

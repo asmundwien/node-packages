@@ -1,17 +1,16 @@
 /** Require existing Effect constructors instead of literal tagged objects.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/effect/rules/no-manual-tagged-construction.ts
 */
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
 import {
 	isMatchPatternObject,
 	isStringLiteral,
-	propertyName,
 } from "../shared/tagged-values.ts";
 
-import type { CreateRule } from "../../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
-export const noManualTaggedConstructionRule: CreateRule = {
+export const noManualTaggedConstructionRule: TSESLint.RuleModule<string> = {
 	create(context) {
 		return {
 			ObjectExpression(node) {
@@ -20,7 +19,7 @@ export const noManualTaggedConstructionRule: CreateRule = {
 				const tag = node.properties.find(
 					(property) => {
 						return property.type === AST_NODE_TYPES.Property &&
-						propertyName(property) === "_tag" &&
+						ASTUtils.getPropertyName(property) === "_tag" &&
 						isStringLiteral(property.value);
 					},
 				);
@@ -44,5 +43,3 @@ export const noManualTaggedConstructionRule: CreateRule = {
 		type: "problem",
 	},
 };
-
-

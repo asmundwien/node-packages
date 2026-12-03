@@ -1,0 +1,17 @@
+export const compilerDelegationsOptions = {
+  'import-x/named': [],
+  'no-class-assign': [],
+  'no-const-assign': [],
+  'no-dupe-args': [],
+  'no-dupe-keys': [],
+  'no-func-assign': [],
+  'no-import-assign': [],
+  'no-new-native-nonconstructor': [],
+  'no-obj-calls': [],
+  'no-setter-return': [],
+  'no-this-before-super': [],
+  'no-undef': [],
+  'no-unreachable': [],
+  'no-unsafe-negation': [],
+  'no-with': [],
+} as const;

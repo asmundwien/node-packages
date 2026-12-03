@@ -4,7 +4,7 @@ The lint and compiler packages constrain agent-generated code to reduce human re
 
 ## Decision rationale
 
-Put exactly one single-line rationale comment immediately before each configuration decision, including overrides. Explain the value, tradeoffs, requirements, and exceptions in that line. Use applicable purposes in this order:
+Put exactly one single-line rationale comment immediately before each configuration decision, including overrides. State the protected outcome or chosen convention and the concrete risk, cost or conflicting contract. Include tradeoffs, prerequisites and scope when they affect the decision. Use applicable purposes in this order:
 
 | Purpose                    | Intent                                                                        |
 | -------------------------- | ----------------------------------------------------------------------------- |
@@ -23,8 +23,10 @@ For `Off` and `Omit`, labels describe the relaxed requirement. Choose a reason:
 | `compatibility` | Conflicting contract, required pattern, and affected scope.            |
 | `scope`         | Accepted pattern or trusted input, excluded scope, and remaining risk. |
 
+Explain what would be lost without the decision, not just what the diagnostic says. If that is unclear, reassess the rule choice or the code's responsibilities rather than inventing a justification.
+
 ## Exceptions
 
 Exceptions require human approval, a narrow scope, a concrete reason, and an accepted code pattern. Expanding the scope or pattern requires renewed approval. Agents must not approve or broaden their own exceptions.
 
-List reviewed implementation files explicitly so new files receive the default checks. Use finite adjusted ceilings for size, complexity, and arity. Exceptions for mutable framework input types retain checks against caller-owned property mutation.
+List reviewed implementation exceptions explicitly so new files do not inherit their permissions. Use finite adjusted ceilings for size, complexity, and arity. Exceptions for mutable framework input types retain checks against caller-owned property mutation.

@@ -9,9 +9,6 @@ import { RuleTester } from '../test/rule-tester.ts';
 
 import { requireColocatedUnitTestsRule } from './require-colocated-unit-tests.ts';
 
-import type { CreateRule } from '../types.ts';
-
-
 const directory = path.join(tmpdir(), `colocated-unit-tests-${randomUUID()}`);
 const tester = new RuleTester();
 const code = 'test("works", () => {});';
@@ -20,13 +17,13 @@ function registerCheckoutAncestorTests(ancestor: string): void {
     const cwd = path.join(directory, ancestor, 'project');
     const projectTester = new RuleTester();
 
-    const projectRule: CreateRule = {
+    const projectRule: typeof requireColocatedUnitTestsRule = {
       ...requireColocatedUnitTestsRule,
       create(context) {
         return requireColocatedUnitTestsRule.create({
+          ...context,
           cwd,
           filename: context.filename,
-          options: context.options,
           report(descriptor) {
             context.report(descriptor);
           },
@@ -35,7 +32,7 @@ function registerCheckoutAncestorTests(ancestor: string): void {
       },
     };
 
-    projectTester.run('local/require-colocated-unit-tests', projectRule, {
+    projectTester.run('require-colocated-unit-tests', projectRule, {
       invalid: [
         { code, errors: [{ messageId: 'colocate' }], filename: path.join(cwd, 'src', 'missing.test.ts') },
       ],
@@ -58,7 +55,7 @@ describe('colocated unit tests', () => {
     await rm(directory, { force: true, recursive: true });
   });
 
-  tester.run('local/require-colocated-unit-tests', requireColocatedUnitTestsRule, {
+  tester.run('require-colocated-unit-tests', requireColocatedUnitTestsRule, {
     invalid: [
       { code, errors: [{ messageId: 'colocate' }], filename: path.join(directory, 'missing.test.ts') },
       { code, errors: [{ messageId: 'colocate' }], filename: path.join(directory, 'test', 'invoice.test.ts') },
@@ -77,4 +74,3 @@ describe('colocated unit tests', () => {
     registerCheckoutAncestorTests(ancestor);
   });
 });
-

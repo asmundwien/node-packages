@@ -1,15 +1,16 @@
 /** Disallow runtime typeof checks except undefined comparisons and explicitly enabled type-predicate bodies.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-runtime-typeof.ts
 */
-import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
-import type { CreateRule, ESTree } from "../types.ts";
+import type { ESTree } from "../types.ts";
+import type { TSESLint } from '@typescript-eslint/utils';
 
 /**
 Return whether a typeof result is compared with the literal string "undefined".
 */
 function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
-	const parent = node.parent;
+	const {parent} = node;
 
 	if ((parent.type !== AST_NODE_TYPES.BinaryExpression) || !["===", "!==", "==", "!="].includes(parent.operator)) {return false;}
 
@@ -18,24 +19,13 @@ function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
 	return other.type === AST_NODE_TYPES.Literal && other.value === "undefined";
 }
 
-
-type RuntimeFunction = ESTree.ArrowFunctionExpression | ESTree.FunctionLike;
-
-function isRuntimeFunction(node: ESTree.Node): node is RuntimeFunction {
-	return (
-		node.type === AST_NODE_TYPES.ArrowFunctionExpression ||
-		node.type === AST_NODE_TYPES.FunctionDeclaration ||
-		node.type === AST_NODE_TYPES.FunctionExpression
-	);
-}
-
 function isInsideTypeGuard(node: ESTree.Node): boolean {
 	if (node.type === AST_NODE_TYPES.Program) {return false;}
 
 	let current = node.parent;
 
 	while (current.type !== AST_NODE_TYPES.Program) {
-		if (isRuntimeFunction(current)) {
+		if (ASTUtils.isFunction(current)) {
 			return current.returnType?.typeAnnotation.type === AST_NODE_TYPES.TSTypePredicate;
 		}
 
@@ -45,7 +35,7 @@ function isInsideTypeGuard(node: ESTree.Node): boolean {
 	return false;
 }
 
-export const noRuntimeTypeofRule: CreateRule<[{ allowInTypeGuards?: boolean }]> = {
+export const noRuntimeTypeofRule: TSESLint.RuleModule<string, [{ readonly allowInTypeGuards?: boolean }]> = {
 	create(context) {
 		const isTypeGuardAllowed = context.options[0].allowInTypeGuards === true;
 
@@ -83,4 +73,3 @@ export const noRuntimeTypeofRule: CreateRule<[{ allowInTypeGuards?: boolean }]> 
 		type: "problem",
 	},
 };
-

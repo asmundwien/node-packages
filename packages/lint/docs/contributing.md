@@ -3,9 +3,16 @@
 Follow the [repository contributing guide](../../../docs/contributing.md) and [configuration policy](../../../docs/configuration-policy.md).
 
 - Select rules explicitly rather than adopting upstream presets. Remove duplicate enforcement, not checks for distinct requirements.
-- Keep unit tests beside their implementations. Local rules use the [native ESLint RuleTester adapter](../src/eslint/local/test/rule-tester.ts); cover accepted cases, diagnostics, and fixes.
-- Register rules in [`local/index.ts`](../src/eslint/local/index.ts) or [`local/effect/index.ts`](../src/eslint/local/effect/index.ts). Update the [reference](./reference.md) when consumer contracts change. Keep rationale, algorithms, attribution, and source links in source.
-- Preserve the [local-rule license](../src/eslint/local/LICENSE) and [spacing-engine license](../src/eslint/local/vendor/eslint-stylistic/LICENSE).
+- Keep unit tests beside their implementations. Use the [RuleTester adapter](../src/eslint/local/test/rule-tester.ts) and, for compiler-backed cases, its [Project Service configuration](../src/eslint/local/test/typed-rule-tester.ts). Cover accepted cases, diagnostics, and fixes.
+- Register rules in the [local registry](../src/eslint/local/local-registry.ts) or [Effect registry](../src/eslint/local/effect/effect-registry.ts). Update the [reference](./reference.md) when consumer contracts change. Keep rationale, algorithms, attribution, and source links in source.
+- Preserve the [local-rule license](../src/eslint/local/LICENSE) for derived rules and helpers.
+- Use upstream `TSESLint.RuleModule` types or the [shared rule creator](../src/eslint/local/shared/create-rule.ts). Reuse parser services, the TypeScript checker and upstream AST/type utilities for compiler-backed rules.
+
+## Public rule options
+
+Share option definitions between `setup` and the [public `ruleOptions` export](./reference.md#separation-layers-and-file-specific-overrides). Preserve inferred readonly tuples so consumers can destructure, append selectors and replace fields without assertions. Keep separate entries when policies configure the same rule differently.
+
+Repository configurations must use the public export, not source imports or `setup` array positions.
 
 ## Verification
 

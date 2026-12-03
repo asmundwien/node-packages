@@ -2,11 +2,10 @@ import { RuleTester } from "../test/rule-tester.ts";
 
 import { requireSafetyCommentForTypeAssertionRule } from "./require-safety-comment-for-type-assertion.ts";
 
-
 const tester = new RuleTester();
 const error = { messageId: "missingSafetyComment" };
 
-tester.run("local/require-safety-comment-for-type-assertion (custom markers)", requireSafetyCommentForTypeAssertionRule, {
+tester.run("require-safety-comment-for-type-assertion (custom markers)", requireSafetyCommentForTypeAssertionRule, {
   invalid: [
     {
           code: "// SAFETY: This marker is not configured.\nconst value = input as User;",
@@ -35,7 +34,7 @@ tester.run("local/require-safety-comment-for-type-assertion (custom markers)", r
   ],
 });
 
-tester.run("local/require-safety-comment-for-type-assertion", requireSafetyCommentForTypeAssertionRule, {
+tester.run("require-safety-comment-for-type-assertion", requireSafetyCommentForTypeAssertionRule, {
   invalid: [
     { code: "const id = value as UserId;", errors: [error] },
     { code: "const id = <UserId>value;", errors: [error] },

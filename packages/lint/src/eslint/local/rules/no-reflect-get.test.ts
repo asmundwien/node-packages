@@ -2,11 +2,10 @@ import { RuleTester } from "../test/rule-tester.ts";
 
 import { noReflectGetRule } from "./no-reflect-get.ts";
 
-
 const tester = new RuleTester();
 const error = { messageId: "reflectGet" };
 
-tester.run("local/no-reflect-get", noReflectGetRule, {
+tester.run("no-reflect-get", noReflectGetRule, {
   invalid: [
     { code: "const value = Reflect.get(owner, key);", errors: [error], name: "static access" },
     { code: "const value = Reflect['get'](owner, key);", errors: [error], name: "computed access" },

@@ -2,11 +2,10 @@ import { RuleTester } from "../test/rule-tester.ts";
 
 import { noModuleMockingRule } from "./no-module-mocking.ts";
 
-
 const tester = new RuleTester();
 const error = { messageId: "moduleMock" };
 
-tester.run("local/no-module-mocking", noModuleMockingRule, {
+tester.run("no-module-mocking", noModuleMockingRule, {
   invalid: [
     { code: "vi.mock('./user-store');", errors: [error] },
     { code: "jest.mock('./user-store');", errors: [error] },

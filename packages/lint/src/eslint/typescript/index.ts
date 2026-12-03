@@ -1,13 +1,11 @@
 import { defineConfig } from 'eslint/config';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
-import { parser } from 'typescript-eslint';
+import { parser, plugin } from 'typescript-eslint';
 
-import { domainAwareTypescriptPlugin } from '../local/rules/domain-aware-naming-convention.ts';
-
-import { compilerDelegations } from './compiler-delegations.ts';
-import { coreRuleReplacements } from './core-rule-replacements.ts';
-import { typeConventions } from './type-conventions.ts';
-import { typeSafety } from './type-safety.ts';
+import { compilerDelegations } from './compiler-delegation-rules.ts';
+import { coreRuleReplacements } from './core-replacement-rules.ts';
+import { typeConventions } from './type-convention-rules.ts';
+import { typeSafety } from './type-safety-rules.ts';
 
 import type { Linter } from 'eslint';
 
@@ -15,13 +13,14 @@ export const typescript: Linter.Config[] = defineConfig({
   files: ['**/*.{ts,tsx,mts,cts}'],
   languageOptions: {
     parser,
+
     // [correctness] Use Project Service to select each file's nearest tsconfig for type-aware rules, matching editor project discovery.
     parserOptions: { projectService: true },
     sourceType: 'module',
   },
   name: '@asmundwien/lint/typescript',
   plugins: {
-    '@typescript-eslint': domainAwareTypescriptPlugin,
+    '@typescript-eslint': plugin,
     unicorn: eslintPluginUnicorn,
   },
   rules: {
@@ -35,4 +34,4 @@ export const typescript: Linter.Config[] = defineConfig({
   },
 });
 
-
+export { typescriptRuleOptions } from './typescript-option-rules.ts';
