@@ -2,6 +2,10 @@
 
 The packages have no consumers yet. Breaking changes are acceptable; backward compatibility is not required.
 
+## Maitenance
+
+We dont want to invent what the ecosystem allready has to offer; dont invent the weel. The precedent is to accept a different policy when that removes enough custom machinery. Rather than forcing the ecosystem or adjusting best practices to meet our exact order, it is we who should continously alter our standards to fit existing tooling and best practices. This vastly reduces complexity that we dont want responsibility of maintaining.
+
 ## Documentation
 
 ### All documentation must be canonical
