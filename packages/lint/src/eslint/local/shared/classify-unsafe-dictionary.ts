@@ -20,6 +20,8 @@ type UnsafeDictionaryValue = (typeof UNSAFE_DICTIONARY_VALUE)[keyof typeof UNSAF
 function isEffectivelyEmptyType(type: ts.Type, checker: ts.TypeChecker): boolean {
   if (!isObjectType(type) && !type.isIntersection()) { return false; }
 
+  if (type.isIntersection() && type.types.some(member => isTypeParameter(member))) { return false; }
+
   if (type.getCallSignatures().length > 0 || type.getConstructSignatures().length > 0 ||
     checker.getIndexInfosOfType(type).length > 0) { return false; }
 
