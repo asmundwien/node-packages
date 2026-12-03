@@ -1,5 +1,5 @@
 import { isTypeAnyType, isTypeNeverType, isTypeUnknownType } from '@typescript-eslint/type-utils';
-import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType, isTypeParameter } from 'ts-api-utils';
+import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType, isObjectType, isTypeParameter } from 'ts-api-utils';
 
 import { classifyUnsafeDictionary } from './classify-unsafe-dictionary.ts';
 
@@ -23,8 +23,8 @@ export function classifyWideningTarget(type: ts.Type, checker: ts.TypeChecker): 
 
   if (isIntrinsicNonPrimitiveType(type)) { return WIDENING_TARGET.OBJECT; }
 
-  return !checker.isArrayType(type) && !checker.isTupleType(type) && checker.getIndexInfosOfType(type).length > 0
-    ? WIDENING_TARGET.OPEN_DICTIONARY : null;
+  return (isObjectType(type) || type.isIntersection()) && !checker.isArrayType(type) && !checker.isTupleType(type) &&
+    checker.getIndexInfosOfType(type).length > 0 ? WIDENING_TARGET.OPEN_DICTIONARY : null;
 }
 
 function isInformativeType(type: ts.Type, checker: ts.TypeChecker): boolean {
