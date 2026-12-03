@@ -185,6 +185,8 @@ export const coreSafetyRules = {
 
   // [architectural-prevention] Reject statically named splice access regardless of ownership so caller-owned arrays remain unchanged; this also restricts non-array methods with that name.
   'no-restricted-properties': ['error', ...coreSafetyRulesOptions['no-restricted-properties']],
+
+  // [architectural-prevention, standardization] Keep property omission explicit rather than hidden in empty-object conditional spreads; name symbols for domain roles because "shape" describes structure, not responsibility.
   'no-restricted-syntax': ['error', ...coreSafetyRulesOptions['no-restricted-syntax']],
 
   // [correctness] Avoid JavaScript URLs because navigation can execute embedded code instead of loading a resource.
