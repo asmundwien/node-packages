@@ -1,7 +1,7 @@
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { createTypeScriptImportResolver, defaultMainFields } from 'eslint-import-resolver-typescript';
-import { createNodeResolver } from 'eslint-plugin-import-x';
 
 import type { Linter } from 'eslint';
 
@@ -31,39 +31,47 @@ export type Runtime = keyof typeof resolverPolicies;
 export function importResolution({
   runtime,
   tsconfigRootDir,
+  architecture = false,
 }: {
   readonly runtime: Runtime;
   readonly tsconfigRootDir: string;
+  readonly architecture?: boolean;
 }): Linter.Config[] {
-  const policy = resolverPolicies[runtime];
+  const project = path.join(tsconfigRootDir, 'tsconfig.json');
 
-  return [
-    {
-      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-      name: '@asmundwien/lint/import-resolution/javascript',
-      settings: {
-        // [correctness] Resolve ESM JavaScript entries using the selected runtime's conditions and package fields.
-        'import-x/resolver-next': [
-          createNodeResolver({
-            ...policy.javascript,
-            extensions: ['.mjs', '.cjs', '.js', '.jsx', '.json', '.node'],
-          }),
-        ],
-      },
+  const javascript = {
+    ...resolverPolicies[runtime].javascript,
+    extensions: ['.mjs', '.cjs', '.js', '.jsx', '.json', '.node'],
+    project,
+  };
+
+  const typescript = { ...resolverPolicies[runtime].typescript, project };
+
+  const javascriptConfig = {
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    name: '@asmundwien/lint/import-resolution/javascript',
+    settings: {
+      // [correctness] Use the runtime entry policy and root aliases through the same resolver package used by architecture analysis.
+      'import-x/resolver-next': [createTypeScriptImportResolver(javascript)],
     },
-    {
-      files: ['**/*.{ts,tsx,mts,cts}'],
-      languageOptions: { parserOptions: { tsconfigRootDir } },
-      name: '@asmundwien/lint/import-resolution/typescript',
-      settings: {
-        // [correctness] Resolve aliases from the root tsconfig while applying the runtime's TypeScript entry policy.
-        'import-x/resolver-next': [
-          createTypeScriptImportResolver({
-            ...policy.typescript,
-            project: path.join(tsconfigRootDir, 'tsconfig.json'),
-          }),
-        ],
-      },
+  };
+
+  const typescriptConfig = {
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    languageOptions: { parserOptions: { tsconfigRootDir } },
+    name: '@asmundwien/lint/import-resolution/typescript',
+    settings: {
+      // [correctness] Resolve aliases from the root tsconfig while applying the runtime's TypeScript entry policy.
+      'import-x/resolver-next': [createTypeScriptImportResolver(typescript)],
     },
-  ];
+  };
+
+  if (architecture) {
+    const resolver = createRequire(import.meta.url).resolve('eslint-import-resolver-typescript');
+
+    Object.assign(javascriptConfig.settings, { 'import/resolver': { [resolver]: javascript } });
+    Object.assign(typescriptConfig.settings, { 'import/resolver': { [resolver]: typescript } });
+  }
+
+  return [javascriptConfig, typescriptConfig];
 }

@@ -6,9 +6,9 @@ ESLint policy for TypeScript ESM projects. See the [policy reference](./docs/ref
 
 Requires Node.js 26 or newer. Install `@asmundwien/lint` with its [ESLint and TypeScript peers](./package.json).
 
-Create `eslint.config.mjs` in the project root:
+Create `eslint.config.ts` in the project root. Install `jiti` 2.2.0 or newer as a development dependency for [ESLint's TypeScript loader](https://eslint.org/docs/latest/use/configure/configuration-files#typescript-configuration-files), and include the configuration in your compiler project:
 
-```js
+```ts
 import { setup } from '@asmundwien/lint/eslint';
 
 export default setup({
@@ -39,3 +39,7 @@ Add scripts and run `lint:check` in CI:
 | `runtime`         | Yes      | None    | `"node"` for Node.js, `"react"` for React 19 browser projects, or `"generic"` for runtime-neutral TypeScript. |
 | `tsconfigRootDir` | Yes      | None    | Absolute directory containing the import resolver's `tsconfig.json`. Also sets the parser's project root.     |
 | `effect`          | No       | `false` | Set to `true` for Effect service, tagged-value construction, and matching conventions.                        |
+| `ignores`         | No       | Empty   | Named global exclusions with rationale.                                                                       |
+| `architecture`    | No       | None    | Analysis scope, named file layers and dependency permissions.                                                 |
+| `adjustments`     | No       | Empty   | Named, scoped rule decisions for shared responsibilities or compatibility contracts.                          |
+| `exceptions`      | No       | Empty   | Rule decisions keyed by exact project-relative file path.                                                     |
