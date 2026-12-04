@@ -27,11 +27,13 @@ export const importRulesOptions = {
   'import-x/no-unresolved': [],
   'import-x/no-useless-path-segments': [],
   'import-x/no-webpack-loader-syntax': [],
-  'import-x/order': [{
-    alphabetize: { caseInsensitive: true, order: 'asc' },
-    groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'object', 'type'],
-    named: { enabled: true, types: 'types-first' },
-    'newlines-between': 'always',
-  }],
+  'import-x/order': [
+    {
+      alphabetize: { caseInsensitive: true, order: 'asc' },
+      groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'object', 'type'],
+      named: { enabled: true, types: 'types-first' },
+      'newlines-between': 'always',
+    },
+  ],
   'import-x/unambiguous': [],
 } as const;

@@ -22,7 +22,10 @@ export const coreRuleReplacements = {
   'dot-notation': ['off', ...coreRuleReplacementsOptions['dot-notation']],
 
   // [standardization] Off (covered): @typescript-eslint/consistent-type-imports requires separate type imports, so import-x/consistent-type-specifier-style must not select competing syntax.
-  'import-x/consistent-type-specifier-style': ['off', ...coreRuleReplacementsOptions['import-x/consistent-type-specifier-style']],
+  'import-x/consistent-type-specifier-style': [
+    'off',
+    ...coreRuleReplacementsOptions['import-x/consistent-type-specifier-style'],
+  ],
 
   // [architectural-prevention] Off (covered): @typescript-eslint/init-declarations requires initialized runtime bindings without treating ambient declarations as missing initialization.
   'init-declarations': ['off', ...coreRuleReplacementsOptions['init-declarations']],
@@ -82,7 +85,10 @@ export const coreRuleReplacements = {
   'require-await': ['off', ...coreRuleReplacementsOptions['require-await']],
 
   // [standardization] Off (covered): @typescript-eslint/member-ordering owns member layout with typed accessibility and overload groups instead of competing Unicorn groups.
-  'unicorn/consistent-class-member-order': ['off', ...coreRuleReplacementsOptions['unicorn/consistent-class-member-order']],
+  'unicorn/consistent-class-member-order': [
+    'off',
+    ...coreRuleReplacementsOptions['unicorn/consistent-class-member-order'],
+  ],
 
   // [correctness] Off (covered): @typescript-eslint/await-thenable rejects awaits of non-thenables using inferred types instead of syntax-only guesses.
   'unicorn/no-unnecessary-await': ['off', ...coreRuleReplacementsOptions['unicorn/no-unnecessary-await']],

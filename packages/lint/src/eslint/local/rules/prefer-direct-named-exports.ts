@@ -9,9 +9,7 @@ function collectLocalNames(context: Context, program: ESTree.Program): LocalName
   const localNames = new Map<string, boolean>();
 
   for (const statement of program.body) {
-    const declaration = statement.type === AST_NODE_TYPES.ExportNamedDeclaration
-      ? statement.declaration
-      : statement;
+    const declaration = statement.type === AST_NODE_TYPES.ExportNamedDeclaration ? statement.declaration : statement;
 
     if (
       declaration === null ||
@@ -24,7 +22,8 @@ function collectLocalNames(context: Context, program: ESTree.Program): LocalName
       continue;
     }
 
-    const isTypeOnly = declaration.type === AST_NODE_TYPES.TSInterfaceDeclaration ||
+    const isTypeOnly =
+      declaration.type === AST_NODE_TYPES.TSInterfaceDeclaration ||
       declaration.type === AST_NODE_TYPES.TSTypeAliasDeclaration;
 
     for (const variable of context.sourceCode.getDeclaredVariables(declaration)) {
@@ -35,11 +34,7 @@ function collectLocalNames(context: Context, program: ESTree.Program): LocalName
   return localNames;
 }
 
-function reportExportList(
-  context: Context,
-  statement: ESTree.ExportNamedDeclaration,
-  localNames: LocalNames,
-): void {
+function reportExportList(context: Context, statement: ESTree.ExportNamedDeclaration, localNames: LocalNames): void {
   if (statement.source !== null) {
     return;
   }
@@ -52,9 +47,8 @@ function reportExportList(
       continue;
     }
 
-    const publicName = specifier.exported.type === AST_NODE_TYPES.Identifier
-      ? specifier.exported.name
-      : specifier.exported.value;
+    const publicName =
+      specifier.exported.type === AST_NODE_TYPES.Identifier ? specifier.exported.name : specifier.exported.value;
 
     if (localName === publicName && localNames.has(localName)) {
       context.report({

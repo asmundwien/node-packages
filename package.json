@@ -12,6 +12,8 @@
     }
   },
   "scripts": {
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
     "lint": "turbo run lint",
     "lint:check": "turbo run lint:check",
     "knip": "knip",
@@ -27,12 +29,15 @@
     "rulesync:apply": "rulesync generate"
   },
   "devDependencies": {
+    "@asmundwien/formatting": "workspace:*",
     "github-actionlint": "1.7.12",
     "knip": "6.45.1",
+    "prettier": "3.10.1",
     "rulesync": "43.8.0",
     "sherif": "1.13.0",
     "turbo": "2.11.10",
     "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@12.19.0"
+  "packageManager": "pnpm@12.19.0",
+  "prettier": "@asmundwien/formatting/prettier"
 }

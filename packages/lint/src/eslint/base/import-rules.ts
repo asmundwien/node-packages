@@ -7,7 +7,10 @@ export const importRules = {
   'import-x/avoid-re-export-all': ['error', ...importRulesOptions['import-x/avoid-re-export-all']],
 
   // [standardization] Use top-level import type declarations so reviewers can distinguish runtime dependencies from erased types.
-  'import-x/consistent-type-specifier-style': ['error', ...importRulesOptions['import-x/consistent-type-specifier-style']],
+  'import-x/consistent-type-specifier-style': [
+    'error',
+    ...importRulesOptions['import-x/consistent-type-specifier-style'],
+  ],
 
   // [correctness] Catch default imports whose target has no default export before module loading fails.
   'import-x/default': ['error', ...importRulesOptions['import-x/default']],

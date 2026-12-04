@@ -2,55 +2,71 @@ import { restrictedProperties, restrictedSyntax } from '../base/core-safety-opti
 
 export const vitestRulesOptions = {
   'no-magic-numbers': [],
-  'no-restricted-globals': [{
-    checkGlobalObject: true,
-    globalObjects: ['global'],
-    globals: [
-      'suite',
-      'test',
-      'describe',
-      'it',
-      'expectTypeOf',
-      'assertType',
-      'expect',
-      'assert',
-      'chai',
-      'vitest',
-      'vi',
-      'beforeAll',
-      'afterAll',
-      'beforeEach',
-      'afterEach',
-      'onTestFailed',
-      'onTestFinished',
-    ],
-  }],
-  'no-restricted-properties': [...restrictedProperties, {
-    message: 'Register unconditional test cases. Put environment-specific suites in scoped Vitest projects.',
-    property: 'skipIf',
-  }, {
-    message: 'Register unconditional test cases. Put environment-specific suites in scoped Vitest projects.',
-    property: 'runIf',
-  }],
-  'no-restricted-syntax': [...restrictedSyntax, {
-    message: 'Register tests and suites unconditionally. Use parameterized cases or scoped Vitest projects.',
-    selector: ':matches(IfStatement, SwitchCase, ConditionalExpression, LogicalExpression) CallExpression:matches([callee.name=/^(test|it|describe|suite)$/], [callee.object.name=/^(test|it|describe|suite)$/])',
-  }],
-  'vitest/consistent-each-for': [{
-    describe: 'each',
-    it: 'each',
-    suite: 'each',
-    test: 'each',
-  }],
-  'vitest/consistent-test-filename': [{
-    allTestPattern: String.raw`.*\.(?:test|spec)\.(?:[jt]sx?|[cm][jt]s)$`,
-    pattern: String.raw`.*\.test\.(?:[jt]sx?|[cm][jt]s)$`,
-  }],
+  'no-restricted-globals': [
+    {
+      checkGlobalObject: true,
+      globalObjects: ['global'],
+      globals: [
+        'suite',
+        'test',
+        'describe',
+        'it',
+        'expectTypeOf',
+        'assertType',
+        'expect',
+        'assert',
+        'chai',
+        'vitest',
+        'vi',
+        'beforeAll',
+        'afterAll',
+        'beforeEach',
+        'afterEach',
+        'onTestFailed',
+        'onTestFinished',
+      ],
+    },
+  ],
+  'no-restricted-properties': [
+    ...restrictedProperties,
+    {
+      message: 'Register unconditional test cases. Put environment-specific suites in scoped Vitest projects.',
+      property: 'skipIf',
+    },
+    {
+      message: 'Register unconditional test cases. Put environment-specific suites in scoped Vitest projects.',
+      property: 'runIf',
+    },
+  ],
+  'no-restricted-syntax': [
+    ...restrictedSyntax,
+    {
+      message: 'Register tests and suites unconditionally. Use parameterized cases or scoped Vitest projects.',
+      selector:
+        ':matches(IfStatement, SwitchCase, ConditionalExpression, LogicalExpression) CallExpression:matches([callee.name=/^(test|it|describe|suite)$/], [callee.object.name=/^(test|it|describe|suite)$/])',
+    },
+  ],
+  'vitest/consistent-each-for': [
+    {
+      describe: 'each',
+      it: 'each',
+      suite: 'each',
+      test: 'each',
+    },
+  ],
+  'vitest/consistent-test-filename': [
+    {
+      allTestPattern: String.raw`.*\.(?:test|spec)\.(?:[jt]sx?|[cm][jt]s)$`,
+      pattern: String.raw`.*\.test\.(?:[jt]sx?|[cm][jt]s)$`,
+    },
+  ],
   'vitest/consistent-test-it': [{ fn: 'test', withinDescribe: 'test' }],
   'vitest/consistent-vitest-vi': [{ fn: 'vi' }],
-  'vitest/expect-expect': [{
-    assertFunctionNames: ['expect', 'assert', 'expectTypeOf', 'assertType', '**.expect'],
-  }],
+  'vitest/expect-expect': [
+    {
+      assertFunctionNames: ['expect', 'assert', 'expectTypeOf', 'assertType', '**.expect'],
+    },
+  ],
   'vitest/hoisted-apis-on-top': [],
   'vitest/max-nested-describe': [{ max: 3 }],
   'vitest/no-alias-methods': [],
@@ -63,9 +79,12 @@ export const vitestRulesOptions = {
   'vitest/no-focused-tests': [],
   'vitest/no-identical-title': [],
   'vitest/no-interpolation-in-snapshots': [],
-  'vitest/no-restricted-vi-methods': [{
-    importMock: 'Import the real module and pass test doubles through explicit dependencies instead of loading an automatically mocked module.',
-  }],
+  'vitest/no-restricted-vi-methods': [
+    {
+      importMock:
+        'Import the real module and pass test doubles through explicit dependencies instead of loading an automatically mocked module.',
+    },
+  ],
   'vitest/no-standalone-expect': [],
   'vitest/no-test-return-statement': [],
   'vitest/no-unneeded-async-expect-function': [],
@@ -77,10 +96,12 @@ export const vitestRulesOptions = {
   'vitest/prefer-comparison-matcher': [],
   'vitest/prefer-each': [],
   'vitest/prefer-equality-matcher': [],
-  'vitest/prefer-expect-assertions': [{
-    onlyFunctionsWithExpectInCallback: true,
-    onlyFunctionsWithExpectInLoop: true,
-  }],
+  'vitest/prefer-expect-assertions': [
+    {
+      onlyFunctionsWithExpectInCallback: true,
+      onlyFunctionsWithExpectInLoop: true,
+    },
+  ],
   'vitest/prefer-expect-resolves': [],
   'vitest/prefer-expect-type-of': [],
   'vitest/prefer-hooks-in-order': [],

@@ -40,7 +40,10 @@ export const regexpRules = {
   'regexp/no-optional-assertion': ['error', ...regexpRulesOptions['regexp/no-optional-assertion']],
 
   // [correctness] Catch backreferences whose capture may be absent or reset before they silently accept empty text.
-  'regexp/no-potentially-useless-backreference': ['error', ...regexpRulesOptions['regexp/no-potentially-useless-backreference']],
+  'regexp/no-potentially-useless-backreference': [
+    'error',
+    ...regexpRulesOptions['regexp/no-potentially-useless-backreference'],
+  ],
 
   // [architectural-prevention] Reject certain exponential or polynomial backtracking risks without assuming a rejecting suffix; this bounds known regex resource risks rather than proving safe runtime cost.
   'regexp/no-super-linear-backtracking': ['error', ...regexpRulesOptions['regexp/no-super-linear-backtracking']],

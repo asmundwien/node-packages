@@ -3,7 +3,11 @@ import { afterAll, describe, test } from 'vitest';
 
 RuleTester.afterAll = afterAll;
 
-RuleTester.describe = (name, registerTests) => { describe(name, () => { registerTests(); }); };
+RuleTester.describe = (name, registerTests) => {
+  describe(name, () => {
+    registerTests();
+  });
+};
 
 RuleTester.it = test;
 

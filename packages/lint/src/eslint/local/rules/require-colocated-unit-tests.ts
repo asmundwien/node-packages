@@ -17,13 +17,20 @@ export const requireColocatedUnitTestsRule: TSESLint.RuleModule<string> = {
     const filename = context.filename.replaceAll('\\', '/');
     const match = /^(?<stem>.*)\.(?:test|spec)\.(?:[cm]?[jt]s|[jt]sx)$/u.exec(filename);
 
-    if (match === null || path.relative(context.cwd, context.filename).replaceAll('\\', '/').split('/').some(segment => segment === 'integration' || segment === 'e2e')) {
+    if (
+      match === null ||
+      path
+        .relative(context.cwd, context.filename)
+        .replaceAll('\\', '/')
+        .split('/')
+        .some((segment) => segment === 'integration' || segment === 'e2e')
+    ) {
       return {};
     }
 
     const stem = match.groups?.stem;
 
-    if (stem === undefined || sourceExtensions.some(extension => isFile(`${stem}.${extension}`))) {
+    if (stem === undefined || sourceExtensions.some((extension) => isFile(`${stem}.${extension}`))) {
       return {};
     }
 
@@ -35,7 +42,8 @@ export const requireColocatedUnitTestsRule: TSESLint.RuleModule<string> = {
   },
   meta: {
     messages: {
-      colocate: 'Place this unit test beside its source file using the same basename and the .test suffix. Put integration and E2E tests under integration/ or e2e/.',
+      colocate:
+        'Place this unit test beside its source file using the same basename and the .test suffix. Put integration and E2E tests under integration/ or e2e/.',
     },
     schema: [],
     type: 'problem',

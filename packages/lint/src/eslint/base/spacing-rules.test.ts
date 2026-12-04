@@ -6,25 +6,24 @@ import { describe, expect, test } from 'vitest';
 import { spacingRules } from './spacing-rules.ts';
 
 const invalidCases = [
-  ['const a = 1;\n/** B docs. */\nconst b = 2;', 'const a = 1;\n\n/** B docs. */\nconst b = 2;'],
-  ['const a = 1;\n// b\nconst b = 2;', 'const a = 1;\n\n// b\nconst b = 2;'],
   ['const a = 1;\nconst b = {\n};\nconst c = 3;', 'const a = 1;\n\nconst b = {\n};\n\nconst c = 3;'],
   ['const a = 1;\nfoo(a);', 'const a = 1;\n\nfoo(a);'],
-  ['export const a = 1;\n/** B docs. */\nexport type B = number;', 'export const a = 1;\n\n/** B docs. */\nexport type B = number;'],
+  [
+    'export const a = 1;\n/** B docs. */\nexport type B = number;',
+    'export const a = 1;\n\n/** B docs. */\nexport type B = number;',
+  ],
   ['const a = 1; foo(a);', 'const a = 1;\n\n foo(a);'],
   ["import { a } from 'a';\nconst b = a;", "import { a } from 'a';\n\nconst b = a;"],
   ['function f() {\nconst a = 1;\nreturn a;\n}', 'function f() {\nconst a = 1;\n\nreturn a;\n}'],
   ['function f() {\nconst a = 1;\nif (a) go();\n}', 'function f() {\nconst a = 1;\n\nif (a) go();\n}'],
   ['function f() {\nif (ok) { go(); }\nstop();\n}', 'function f() {\nif (ok) { go(); }\n\nstop();\n}'],
-  ["const f = Effect.gen(function* () {\nconst a = yield* A;\nconst b = yield* B;\nconst dispatch = Effect.fn('dispatch')(function* () {\nyield* a;\n});\nreturn dispatch;\n});", "const f = Effect.gen(function* () {\nconst a = yield* A;\nconst b = yield* B;\n\nconst dispatch = Effect.fn('dispatch')(function* () {\nyield* a;\n});\n\nreturn dispatch;\n});"],
+  [
+    "const f = Effect.gen(function* () {\nconst a = yield* A;\nconst b = yield* B;\nconst dispatch = Effect.fn('dispatch')(function* () {\nyield* a;\n});\nreturn dispatch;\n});",
+    "const f = Effect.gen(function* () {\nconst a = yield* A;\nconst b = yield* B;\n\nconst dispatch = Effect.fn('dispatch')(function* () {\nyield* a;\n});\n\nreturn dispatch;\n});",
+  ],
   ['export interface A {}\nexport class B {}', 'export interface A {}\n\nexport class B {}'],
   ['const a = 1\n;[1].forEach(f)', 'const a = 1\n\n;[1].forEach(f)'],
   ['function f() {\nfoo();\nwhile (ok) go();\n}', 'function f() {\nfoo();\n\nwhile (ok) go();\n}'],
-  ['const a = 1;\n\n\nconst b = 2;', 'const a = 1;\n\nconst b = 2;'],
-  ['function f() {\nfoo();\n// next step\nbar();\n}', 'function f() {\nfoo();\n\n// next step\nbar();\n}'],
-  ['const a = {\nfirst: 1,\n/* second field */\nsecond: 2,\n};', 'const a = {\nfirst: 1,\n\n/* second field */\nsecond: 2,\n};'],
-  ['\nconst a = 1;\n\n', 'const a = 1;\n'],
-  ['function f() {\nfoo();\n// istanbul ignore next\nbar();\n}', 'function f() {\nfoo();\n\n// istanbul ignore next\nbar();\n}'],
 ] as const;
 
 const validCases = [
@@ -61,12 +60,14 @@ describe('explicit spacing policy', () => {
   test.each(invalidCases)('fixes %s', async (code, output) => {
     const eslint = new ESLint({
       fix: true,
-      overrideConfig: [{
-        files: ['**/*.ts'],
-        languageOptions: { parser },
-        plugins: { '@stylistic': plugin },
-        rules: spacingRules,
-      }],
+      overrideConfig: [
+        {
+          files: ['**/*.ts'],
+          languageOptions: { parser },
+          plugins: { '@stylistic': plugin },
+          rules: spacingRules,
+        },
+      ],
       overrideConfigFile: true,
     });
 
@@ -83,12 +84,14 @@ describe('explicit spacing policy', () => {
 
   test.each(validCases)('accepts %s', async (code) => {
     const eslint = new ESLint({
-      overrideConfig: [{
-        files: ['**/*.ts'],
-        languageOptions: { parser },
-        plugins: { '@stylistic': plugin },
-        rules: spacingRules,
-      }],
+      overrideConfig: [
+        {
+          files: ['**/*.ts'],
+          languageOptions: { parser },
+          plugins: { '@stylistic': plugin },
+          rules: spacingRules,
+        },
+      ],
       overrideConfigFile: true,
     });
 

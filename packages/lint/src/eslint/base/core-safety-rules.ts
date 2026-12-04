@@ -10,7 +10,7 @@ export const coreSafetyRules = {
   'class-methods-use-this': ['error', ...coreSafetyRulesOptions['class-methods-use-this']],
 
   // [architectural-prevention] Cyclomatic complexity 20 is a chosen review ceiling for branching, not evidence that a function below it has a sound design.
-  'complexity': ['error', ...coreSafetyRulesOptions.complexity],
+  complexity: ['error', ...coreSafetyRulesOptions.complexity],
 
   // [correctness] Keep return paths consistent so callers do not unexpectedly receive undefined from a function that otherwise returns a value.
   'consistent-return': ['error', ...coreSafetyRulesOptions['consistent-return']],
@@ -19,13 +19,13 @@ export const coreSafetyRules = {
   'constructor-super': ['error', ...coreSafetyRulesOptions['constructor-super']],
 
   // [architectural-prevention] Use braces for control statements so a later added statement cannot appear guarded while executing outside the branch.
-  'curly': ['error', ...coreSafetyRulesOptions.curly],
+  curly: ['error', ...coreSafetyRulesOptions.curly],
 
   // [architectural-prevention] Require a switch default or the rule's explicit omission marker so reviewers must consider inputs not covered by listed cases.
   'default-case': ['error', ...coreSafetyRulesOptions['default-case']],
 
   // [correctness] Use strict equality so coercion cannot silently equate values with different types.
-  'eqeqeq': ['error', ...coreSafetyRulesOptions.eqeqeq],
+  eqeqeq: ['error', ...coreSafetyRulesOptions.eqeqeq],
 
   // [correctness] Catch loop updates that move counters away from their stopping conditions before finite processing becomes nonterminating.
   'for-direction': ['error', ...coreSafetyRulesOptions['for-direction']],
@@ -277,7 +277,7 @@ export const coreSafetyRules = {
   'preserve-caught-error': ['error', ...coreSafetyRulesOptions['preserve-caught-error']],
 
   // [correctness] State parseInt() radix explicitly so input prefixes do not silently select an unintended numeric interpretation.
-  'radix': ['error', ...coreSafetyRulesOptions.radix],
+  radix: ['error', ...coreSafetyRulesOptions.radix],
 
   // [correctness] Catch updates that can use stale values across await or yield so interleaved work does not silently overwrite a newer result.
   'require-atomic-updates': ['error', ...coreSafetyRulesOptions['require-atomic-updates']],

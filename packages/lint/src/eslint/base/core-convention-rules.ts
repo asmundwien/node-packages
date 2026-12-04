@@ -10,7 +10,7 @@ export const coreConventionRules = {
   'block-scoped-var': ['error', ...coreConventionRulesOptions['block-scoped-var']],
 
   // [standardization] Use camelCase identifiers so generated declarations and repository searches follow one naming convention.
-  'camelcase': ['error', ...coreConventionRulesOptions.camelcase],
+  camelcase: ['error', ...coreConventionRulesOptions.camelcase],
 
   // [standardization] Capitalize comment starts so generated prose follows the selected sentence convention.
   'capitalized-comments': ['error', ...coreConventionRulesOptions['capitalized-comments']],
@@ -232,5 +232,5 @@ export const coreConventionRules = {
   'unicode-bom': ['error', ...coreConventionRulesOptions['unicode-bom']],
 
   // [standardization] Put values before comparison constants so generated comparisons follow one reading order.
-  'yoda': ['error', ...coreConventionRulesOptions.yoda],
+  yoda: ['error', ...coreConventionRulesOptions.yoda],
 } satisfies Linter.RulesRecord;

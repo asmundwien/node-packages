@@ -132,9 +132,8 @@ function collectNamedExports(
       continue;
     }
 
-    const publicName = specifier.exported.type === AST_NODE_TYPES.Identifier
-      ? specifier.exported.name
-      : specifier.exported.value;
+    const publicName =
+      specifier.exported.type === AST_NODE_TYPES.Identifier ? specifier.exported.name : specifier.exported.value;
 
     publicCallables.set(publicName === 'default' ? specifier.local.name : publicName, specifier.exported);
   }

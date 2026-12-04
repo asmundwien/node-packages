@@ -10,7 +10,10 @@ export const unicornRedundancyRules = {
   'unicorn/no-useless-coercion': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-coercion']],
 
   // [standardization] Omit ineffective collection arguments and fallbacks so constructor inputs express actual initial contents.
-  'unicorn/no-useless-collection-argument': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-collection-argument']],
+  'unicorn/no-useless-collection-argument': [
+    'error',
+    ...unicornRedundancyRulesOptions['unicorn/no-useless-collection-argument'],
+  ],
 
   // [standardization] Combine adjacent literal fragments so reviewers read the resulting text directly rather than reconstructing concatenation.
   'unicorn/no-useless-concat': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-concat']],
@@ -22,19 +25,31 @@ export const unicornRedundancyRules = {
   'unicorn/no-useless-delete-check': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-delete-check']],
 
   // [standardization] Omit redundant captureStackTrace() calls so manual stack handling identifies cases that actually need customization.
-  'unicorn/no-useless-error-capture-stack-trace': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-error-capture-stack-trace']],
+  'unicorn/no-useless-error-capture-stack-trace': [
+    'error',
+    ...unicornRedundancyRulesOptions['unicorn/no-useless-error-capture-stack-trace'],
+  ],
 
   // [standardization] Omit object-spread fallbacks that cannot affect the result so reviewers do not infer a required absence-handling branch.
-  'unicorn/no-useless-fallback-in-spread': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-fallback-in-spread']],
+  'unicorn/no-useless-fallback-in-spread': [
+    'error',
+    ...unicornRedundancyRulesOptions['unicorn/no-useless-fallback-in-spread'],
+  ],
 
   // [standardization] Omit length guards made redundant by the matched array operation so reviewers inspect only conditions that change behavior.
   'unicorn/no-useless-length-check': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-length-check']],
 
   // [standardization] Remove ineffective boolean operands so reviewers can read the effective logical condition directly.
-  'unicorn/no-useless-logical-operand': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-logical-operand']],
+  'unicorn/no-useless-logical-operand': [
+    'error',
+    ...unicornRedundancyRulesOptions['unicorn/no-useless-logical-operand'],
+  ],
 
   // [standardization] Return or throw directly in supported async contexts so redundant promise settlement wrappers do not obscure the outcome.
-  'unicorn/no-useless-promise-resolve-reject': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-promise-resolve-reject']],
+  'unicorn/no-useless-promise-resolve-reject': [
+    'error',
+    ...unicornRedundancyRulesOptions['unicorn/no-useless-promise-resolve-reject'],
+  ],
 
   // [standardization] Omit spreads that add no behavior so reviewers can distinguish necessary iterable expansion from redundant syntax.
   'unicorn/no-useless-spread': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-spread']],
@@ -43,7 +58,10 @@ export const unicornRedundancyRules = {
   'unicorn/no-useless-switch-case': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-switch-case']],
 
   // [standardization] Remove redundant template expressions so reviewers can read literal text without tracing needless interpolation.
-  'unicorn/no-useless-template-literals': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-template-literals']],
+  'unicorn/no-useless-template-literals': [
+    'error',
+    ...unicornRedundancyRulesOptions['unicorn/no-useless-template-literals'],
+  ],
 
   // [standardization] Omit ineffective explicit undefined values so visible absence handling identifies cases that change the contract.
   'unicorn/no-useless-undefined': ['error', ...unicornRedundancyRulesOptions['unicorn/no-useless-undefined']],

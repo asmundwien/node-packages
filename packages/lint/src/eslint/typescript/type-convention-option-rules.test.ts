@@ -45,9 +45,11 @@ const validCases = [
 
 describe('TypeScript naming policy', () => {
   test.each(invalidCases)('rejects %s', (code) => {
-    expect(linter.verify(code, config)).toMatchObject([{
-      ruleId: '@typescript-eslint/naming-convention',
-    }]);
+    expect(linter.verify(code, config)).toMatchObject([
+      {
+        ruleId: '@typescript-eslint/naming-convention',
+      },
+    ]);
   });
 
   test.each(validCases)('allows %s', (code) => {

@@ -1,6 +1,6 @@
 # Configuration policy
 
-The lint and compiler packages constrain agent-generated code to reduce human review burden. Require a concrete risk or deliberate convention, not a prior incident. Fix the underlying concern rather than evade a check.
+The lint, compiler, and formatting packages constrain agent-generated code to reduce human review burden. Require a concrete risk or deliberate convention, not a prior incident. Fix the underlying concern rather than evade a check.
 
 ## Decision rationale
 

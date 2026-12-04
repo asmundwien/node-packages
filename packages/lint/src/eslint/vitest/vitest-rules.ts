@@ -76,7 +76,10 @@ export const vitestRules = {
   'vitest/no-test-return-statement': ['error', ...vitestRulesOptions['vitest/no-test-return-statement']],
 
   // [standardization] Assert promises directly instead of generating redundant async expectation wrappers that obscure the tested operation.
-  'vitest/no-unneeded-async-expect-function': ['error', ...vitestRulesOptions['vitest/no-unneeded-async-expect-function']],
+  'vitest/no-unneeded-async-expect-function': [
+    'error',
+    ...vitestRulesOptions['vitest/no-unneeded-async-expect-function'],
+  ],
 
   // [standardization] Separate suite declarations, hooks and cases with blank lines so reviewers can scan generated test structure consistently.
   'vitest/padding-around-all': ['error', ...vitestRulesOptions['vitest/padding-around-all']],
@@ -145,7 +148,10 @@ export const vitestRules = {
   'vitest/prefer-to-contain': ['error', ...vitestRulesOptions['vitest/prefer-to-contain']],
 
   // [standardization] Check invocation counts through matchers instead of coupling generated assertions to the mock.calls array representation.
-  'vitest/prefer-to-have-been-called-times': ['error', ...vitestRulesOptions['vitest/prefer-to-have-been-called-times']],
+  'vitest/prefer-to-have-been-called-times': [
+    'error',
+    ...vitestRulesOptions['vitest/prefer-to-have-been-called-times'],
+  ],
 
   // [standardization] Use length matchers so generated failures include the collection and its expected size.
   'vitest/prefer-to-have-length': ['error', ...vitestRulesOptions['vitest/prefer-to-have-length']],
@@ -157,7 +163,10 @@ export const vitestRules = {
   'vitest/require-hook': ['error', ...vitestRulesOptions['vitest/require-hook']],
 
   // [correctness] Concurrent snapshots need the current test's expect so Vitest does not attribute a snapshot to another running case.
-  'vitest/require-local-test-context-for-concurrent-snapshots': ['error', ...vitestRulesOptions['vitest/require-local-test-context-for-concurrent-snapshots']],
+  'vitest/require-local-test-context-for-concurrent-snapshots': [
+    'error',
+    ...vitestRulesOptions['vitest/require-local-test-context-for-concurrent-snapshots'],
+  ],
 
   // [enforcement-integrity] Positive throw assertions must identify the expected error so an unrelated exception cannot satisfy the test.
   'vitest/require-to-throw-message': ['error', ...vitestRulesOptions['vitest/require-to-throw-message']],

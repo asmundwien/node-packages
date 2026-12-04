@@ -28,5 +28,8 @@ export const localRules = {
   'local/require-colocated-unit-tests': ['error', ...localRulesOptions['local/require-colocated-unit-tests']],
 
   // [enforcement-integrity] Require a nearby nonempty SAFETY justification for every non-const type assertion.
-  'local/require-safety-comment-for-type-assertion': ['error', ...localRulesOptions['local/require-safety-comment-for-type-assertion']],
+  'local/require-safety-comment-for-type-assertion': [
+    'error',
+    ...localRulesOptions['local/require-safety-comment-for-type-assertion'],
+  ],
 } satisfies Linter.RulesRecord;

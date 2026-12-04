@@ -9,11 +9,11 @@ Requires Node.js 26 or newer. Install `@asmundwien/lint` with its [ESLint and Ty
 Create `eslint.config.mjs` in the project root:
 
 ```js
-import { setup } from "@asmundwien/lint/eslint";
+import { setup } from '@asmundwien/lint/eslint';
 
 export default setup({
-	runtime: "node",
-	tsconfigRootDir: import.meta.dirname,
+  runtime: 'node',
+  tsconfigRootDir: import.meta.dirname,
 });
 ```
 
@@ -25,18 +25,17 @@ Add scripts and run `lint:check` in CI:
 
 ```json
 {
-	"scripts": {
-		"lint": "eslint . --fix --max-warnings=0",
-		"lint:check": "eslint . --max-warnings=0"
-	}
+  "scripts": {
+    "lint": "eslint . --fix --max-warnings=0",
+    "lint:check": "eslint . --max-warnings=0"
+  }
 }
 ```
 
 ## Setup options
 
-| Option | Required | Default | Use |
-| --- | --- | --- | --- |
-| `runtime` | Yes | None | `"node"` for Node.js, `"react"` for React 19 browser projects, or `"generic"` for runtime-neutral TypeScript. |
-| `tsconfigRootDir` | Yes | None | Absolute directory containing the import resolver's `tsconfig.json`. Also sets the parser's project root. |
-| `effect` | No | `false` | Set to `true` for Effect service, tagged-value construction, and matching conventions. |
-
+| Option            | Required | Default | Use                                                                                                           |
+| ----------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `runtime`         | Yes      | None    | `"node"` for Node.js, `"react"` for React 19 browser projects, or `"generic"` for runtime-neutral TypeScript. |
+| `tsconfigRootDir` | Yes      | None    | Absolute directory containing the import resolver's `tsconfig.json`. Also sets the parser's project root.     |
+| `effect`          | No       | `false` | Set to `true` for Effect service, tagged-value construction, and matching conventions.                        |

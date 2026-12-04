@@ -7,28 +7,36 @@ const maximumFunctionLines = 50;
 const maximumFunctionStatements = 10;
 const maximumParameters = 3;
 
-export const restrictedProperties = [{
-  message: 'Use toSpliced() for an updated copy or slice() for removed elements; return the result explicitly.',
-  property: 'splice',
-}] as const;
+export const restrictedProperties = [
+  {
+    message: 'Use toSpliced() for an updated copy or slice() for removed elements; return the result explicitly.',
+    property: 'splice',
+  },
+] as const;
 
-export const restrictedSyntax = [{
-  message: 'This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.',
-  selector: 'ObjectExpression > SpreadElement[argument.type="ConditionalExpression"]:matches([argument.consequent.type="ObjectExpression"][argument.consequent.properties.length=0], [argument.alternate.type="ObjectExpression"][argument.alternate.properties.length=0])',
-}, {
-  message: 'Rename this symbol for its domain role; "shape" describes structure rather than ownership.',
-  selector: ':matches(Identifier, JSXIdentifier, PrivateIdentifier)[name=/shape/i]:not(MemberExpression[computed=false] > .property)',
-}] as const;
+export const restrictedSyntax = [
+  {
+    message:
+      'This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.',
+    selector:
+      'ObjectExpression > SpreadElement[argument.type="ConditionalExpression"]:matches([argument.consequent.type="ObjectExpression"][argument.consequent.properties.length=0], [argument.alternate.type="ObjectExpression"][argument.alternate.properties.length=0])',
+  },
+  {
+    message: 'Rename this symbol for its domain role; "shape" describes structure rather than ownership.',
+    selector:
+      ':matches(Identifier, JSXIdentifier, PrivateIdentifier)[name=/shape/i]:not(MemberExpression[computed=false] > .property)',
+  },
+] as const;
 
 export const coreSafetyRulesOptions = {
   'array-callback-return': [],
   'class-methods-use-this': [],
-  'complexity': [maximumCyclomaticComplexity],
+  complexity: [maximumCyclomaticComplexity],
   'consistent-return': [],
   'constructor-super': [],
-  'curly': [],
+  curly: [],
   'default-case': [],
-  'eqeqeq': [],
+  eqeqeq: [],
   'for-direction': [],
   'getter-return': [],
   'guard-for-in': [],
@@ -112,7 +120,7 @@ export const coreSafetyRulesOptions = {
   'prefer-object-has-own': [],
   'prefer-promise-reject-errors': [],
   'preserve-caught-error': [],
-  'radix': [],
+  radix: [],
   'require-atomic-updates': [],
   'require-yield': [],
   'use-isnan': [],

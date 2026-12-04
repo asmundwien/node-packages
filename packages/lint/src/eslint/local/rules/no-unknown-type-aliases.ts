@@ -30,7 +30,8 @@ export const noUnknownTypeAliasesRule = createRule({
   meta: {
     defaultOptions: [],
     docs: {
-      description: 'Disallow type aliases whose resolved body is unknown; unknown must remain visible at an allowed boundary.',
+      description:
+        'Disallow type aliases whose resolved body is unknown; unknown must remain visible at an allowed boundary.',
       requiresTypeChecking: true,
     },
     messages: {

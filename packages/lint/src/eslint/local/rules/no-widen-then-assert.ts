@@ -13,9 +13,11 @@ import type { TSESTree } from '@typescript-eslint/utils';
 function originalExpression(expression: ts.Expression, checker: ts.TypeChecker): ts.Expression {
   let current = expression;
 
-  while (ts.isParenthesizedExpression(current) ||
+  while (
+    ts.isParenthesizedExpression(current) ||
     ((ts.isAsExpression(current) || ts.isTypeAssertionExpression(current)) &&
-      classifyWideningTarget(checker.getTypeFromTypeNode(current.type), checker) !== null)) {
+      classifyWideningTarget(checker.getTypeFromTypeNode(current.type), checker) !== null)
+  ) {
     current = current.expression;
   }
 
@@ -23,23 +25,33 @@ function originalExpression(expression: ts.Expression, checker: ts.TypeChecker):
 }
 
 function widenedType(symbol: ts.Symbol | undefined, checker: ts.TypeChecker): ts.Type | undefined {
-  const declaration = symbol?.getDeclarations()?.find(node => ts.isVariableDeclaration(node));
+  const declaration = symbol?.getDeclarations()?.find((node) => ts.isVariableDeclaration(node));
 
-  if (declaration?.initializer === undefined || !ts.isIdentifier(declaration.name) ||
+  if (
+    declaration?.initializer === undefined ||
+    !ts.isIdentifier(declaration.name) ||
     !ts.isVariableDeclarationList(declaration.parent) ||
-    !isNodeFlagSet(declaration.parent, ts.NodeFlags.Const)) { return undefined; }
+    !isNodeFlagSet(declaration.parent, ts.NodeFlags.Const)
+  ) {
+    return undefined;
+  }
 
-  const broad = declaration.type === undefined
-    ? checker.getTypeAtLocation(declaration.name)
-    : checker.getTypeFromTypeNode(declaration.type);
+  const broad =
+    declaration.type === undefined
+      ? checker.getTypeAtLocation(declaration.name)
+      : checker.getTypeFromTypeNode(declaration.type);
 
   const original = originalExpression(declaration.initializer, checker);
 
-  if (ts.isIdentifier(original) && checker.getSymbolAtLocation(original) === symbol) { return undefined; }
+  if (ts.isIdentifier(original) && checker.getSymbolAtLocation(original) === symbol) {
+    return undefined;
+  }
 
   const source = checker.getTypeAtLocation(original);
 
-  return classifyWideningTarget(broad, checker) !== null && hasTypeEvidenceLoss(source, broad, checker) ? broad : undefined;
+  return classifyWideningTarget(broad, checker) !== null && hasTypeEvidenceLoss(source, broad, checker)
+    ? broad
+    : undefined;
 }
 
 export const noWidenThenAssertRule = createRule({
@@ -48,15 +60,21 @@ export const noWidenThenAssertRule = createRule({
     const checker = services.program.getTypeChecker();
 
     function checkAssertion(node: TSESTree.TSAsExpression | TSESTree.TSTypeAssertion) {
-      if (node.expression.type !== AST_NODE_TYPES.Identifier) { return; }
+      if (node.expression.type !== AST_NODE_TYPES.Identifier) {
+        return;
+      }
 
       const broad = widenedType(services.getSymbolAtLocation(node.expression), checker);
 
-      if (broad === undefined) { return; }
+      if (broad === undefined) {
+        return;
+      }
 
       const asserted = services.getTypeAtLocation(node.typeAnnotation);
 
-      if (!hasTypeEvidenceLoss(asserted, broad, checker)) { return; }
+      if (!hasTypeEvidenceLoss(asserted, broad, checker)) {
+        return;
+      }
 
       context.report({ data: { name: node.expression.name }, messageId: 'widenThenAssert', node });
     }
@@ -65,9 +83,13 @@ export const noWidenThenAssertRule = createRule({
   },
   meta: {
     defaultOptions: [],
-    docs: { description: 'Disallow widening a known const binding before asserting a narrower contract.', requiresTypeChecking: true },
+    docs: {
+      description: 'Disallow widening a known const binding before asserting a narrower contract.',
+      requiresTypeChecking: true,
+    },
     messages: {
-      widenThenAssert: 'Binding "{{name}}" discards type evidence and later supplies a narrower contract with an assertion. Keep the precise type from initialization through use; parse boundary input once.',
+      widenThenAssert:
+        'Binding "{{name}}" discards type evidence and later supplies a narrower contract with an assertion. Keep the precise type from initialization through use; parse boundary input once.',
     },
     schema: [],
     type: 'problem',

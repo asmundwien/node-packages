@@ -14,33 +14,31 @@ const tester = new RuleTester();
 const code = 'test("works", () => {});';
 
 function registerCheckoutAncestorTests(ancestor: string): void {
-    const cwd = path.join(directory, ancestor, 'project');
-    const projectTester = new RuleTester();
+  const cwd = path.join(directory, ancestor, 'project');
+  const projectTester = new RuleTester();
 
-    const projectRule: typeof requireColocatedUnitTestsRule = {
-      ...requireColocatedUnitTestsRule,
-      create(context) {
-        return requireColocatedUnitTestsRule.create({
-          ...context,
-          cwd,
-          filename: context.filename,
-          report(descriptor) {
-            context.report(descriptor);
-          },
-          sourceCode: context.sourceCode,
-        });
-      },
-    };
+  const projectRule: typeof requireColocatedUnitTestsRule = {
+    ...requireColocatedUnitTestsRule,
+    create(context) {
+      return requireColocatedUnitTestsRule.create({
+        ...context,
+        cwd,
+        filename: context.filename,
+        report(descriptor) {
+          context.report(descriptor);
+        },
+        sourceCode: context.sourceCode,
+      });
+    },
+  };
 
-    projectTester.run('require-colocated-unit-tests', projectRule, {
-      invalid: [
-        { code, errors: [{ messageId: 'colocate' }], filename: path.join(cwd, 'src', 'missing.test.ts') },
-      ],
-      valid: [
-        { code, filename: path.join(cwd, 'integration', 'workflow.test.ts') },
-        { code, filename: path.join(cwd, 'e2e', 'workflow.test.ts') },
-      ],
-    });
+  projectTester.run('require-colocated-unit-tests', projectRule, {
+    invalid: [{ code, errors: [{ messageId: 'colocate' }], filename: path.join(cwd, 'src', 'missing.test.ts') }],
+    valid: [
+      { code, filename: path.join(cwd, 'integration', 'workflow.test.ts') },
+      { code, filename: path.join(cwd, 'e2e', 'workflow.test.ts') },
+    ],
+  });
 }
 
 describe('colocated unit tests', () => {
@@ -70,7 +68,7 @@ describe('colocated unit tests', () => {
     ],
   });
 
-  describe.each(['integration', 'e2e'])('%s checkout ancestor', ancestor => {
+  describe.each(['integration', 'e2e'])('%s checkout ancestor', (ancestor) => {
     registerCheckoutAncestorTests(ancestor);
   });
 });

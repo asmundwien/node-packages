@@ -1,3 +1,5 @@
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
+
 import { base } from './base/index.ts';
 import { importResolution } from './import-resolution.ts';
 import { effect as effectPolicy } from './local/effect/index.ts';
@@ -9,6 +11,8 @@ import { vitest } from './vitest/index.ts';
 
 import type { Runtime } from './import-resolution.ts';
 import type { Linter } from 'eslint';
+
+const runtimeConfigs = { generic: [], node, react };
 
 /**
 Project settings for {@link setup}.
@@ -47,8 +51,6 @@ export default setup({
 ```
 */
 export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions): Linter.Config[] {
-  const runtimeConfigs = { generic: [], node, react };
-
   return [
     ...base,
     ...typescript,
@@ -57,6 +59,8 @@ export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions
     ...vitest,
     ...local,
     ...(effect ? effectPolicy : []),
+    // [standardization] Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.
+    eslintConfigPrettier,
   ];
 }
 

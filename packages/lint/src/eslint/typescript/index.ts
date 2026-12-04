@@ -4,6 +4,7 @@ import { parser, plugin } from 'typescript-eslint';
 
 import { compilerDelegations } from './compiler-delegation-rules.ts';
 import { coreRuleReplacements } from './core-replacement-rules.ts';
+import { typeClassConventions } from './type-class-convention-rules.ts';
 import { typeConventions } from './type-convention-rules.ts';
 import { typeSafety } from './type-safety-rules.ts';
 
@@ -26,6 +27,7 @@ export const typescript: Linter.Config[] = defineConfig({
   rules: {
     ...compilerDelegations,
     ...coreRuleReplacements,
+    ...typeClassConventions,
     ...typeConventions,
     ...typeSafety,
   },

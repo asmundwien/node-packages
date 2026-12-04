@@ -11,10 +11,7 @@ import { createRule } from '../shared/create-rule.ts';
 import type { TSESTree } from '@typescript-eslint/utils';
 import type { Declaration, ParameterDeclaration, SignatureDeclaration, TypeChecker } from 'typescript';
 
-function explicitPredicateParameter(
-  node: SignatureDeclaration,
-  checker: TypeChecker,
-): Declaration | undefined {
+function explicitPredicateParameter(node: SignatureDeclaration, checker: TypeChecker): Declaration | undefined {
   const annotation = node.type;
 
   if (annotation === undefined || !isTypePredicateNode(annotation) || !isIdentifier(annotation.parameterName)) {
@@ -72,13 +69,15 @@ export const noUnknownParametersRule = createRule({
     }
 
     return {
-      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature': checkParameters,
+      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature':
+        checkParameters,
     };
   },
   meta: {
     defaultOptions: [],
     docs: {
-      description: 'Disallow resolved unknown function parameters except `cause` and explicit type-predicate subjects; decode unknown input at its I/O boundary instead.',
+      description:
+        'Disallow resolved unknown function parameters except `cause` and explicit type-predicate subjects; decode unknown input at its I/O boundary instead.',
       requiresTypeChecking: true,
     },
     messages: {

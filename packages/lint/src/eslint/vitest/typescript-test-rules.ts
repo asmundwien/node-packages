@@ -10,13 +10,19 @@ export const typescriptTestRules = {
   '@typescript-eslint/unbound-method': ['off', ...typescriptTestRulesOptions['@typescript-eslint/unbound-method']],
 
   // [standardization] Use the tested function or class symbol as its suite title so generated names track API renames instead of retaining stale prose.
-  'vitest/prefer-describe-function-title': ['error', ...typescriptTestRulesOptions['vitest/prefer-describe-function-title']],
+  'vitest/prefer-describe-function-title': [
+    'error',
+    ...typescriptTestRulesOptions['vitest/prefer-describe-function-title'],
+  ],
 
   // [standardization] Use vi.mocked for typed doubles instead of assertions that manufacture a Mock signature outside the selected Vitest API.
   'vitest/prefer-vi-mocked': ['error', ...typescriptTestRulesOptions['vitest/prefer-vi-mocked']],
 
   // [standardization] Give vi.fn an explicit dependency signature; leave importActual and importMock outside this signature convention because they load modules rather than define callable doubles.
-  'vitest/require-mock-type-parameters': ['error', ...typescriptTestRulesOptions['vitest/require-mock-type-parameters']],
+  'vitest/require-mock-type-parameters': [
+    'error',
+    ...typescriptTestRulesOptions['vitest/require-mock-type-parameters'],
+  ],
 
   // [correctness] Preserve receiver checks outside supported matcher inspection, including static methods whose implementations can depend on this.
   'vitest/unbound-method': ['error', ...typescriptTestRulesOptions['vitest/unbound-method']],

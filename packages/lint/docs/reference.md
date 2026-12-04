@@ -18,6 +18,12 @@ ESLint's type-aware checks do not replace a compiler check.
 
 Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inline configuration fail CI.
 
+## Formatting
+
+`setup` applies `eslint-config-prettier` after the shared rules. Use the [formatting package](../../formatting/README.md) for Prettier configuration and CI commands. Statement padding and import ordering remain lint responsibilities.
+
+ESLint, Prettier, and Vitest configuration entry points matching `**/{eslint,prettier,vitest}.config.{js,mjs,cjs,ts,mts,cts}` may use the default exports their loaders require.
+
 ## Separation layers and file-specific overrides
 
 Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](../../../docs/configuration-policy.md) for approval and rationale.

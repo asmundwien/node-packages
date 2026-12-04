@@ -7,7 +7,10 @@ const error = { messageId: 'widening' as const };
 
 tester.run('no-known-value-widening', noKnownValueWideningRule, {
   invalid: [
-    { code: "const source = { value: 'known' }; const alias = source; const widened: unknown = alias;", errors: [error] },
+    {
+      code: "const source = { value: 'known' }; const alias = source; const widened: unknown = alias;",
+      errors: [error],
+    },
     { code: 'const value: unknown = {};', errors: [error] },
     { code: 'const value: any = { id: 1 };', errors: [error] },
     { code: 'const value: object = { id: 1 };', errors: [error] },
@@ -15,22 +18,37 @@ tester.run('no-known-value-widening', noKnownValueWideningRule, {
     { code: 'function create(): unknown { return { id: 1 }; }', errors: [error] },
     { code: 'const create = (): unknown => ({ id: 1 });', errors: [error] },
     { code: 'const values: Record<string, number> = { first: 1 };', errors: [error] },
-    { code: 'declare const source: Record<string, string>; const values: Record<string, any> = source;', errors: [error] },
+    {
+      code: 'declare const source: Record<string, string>; const values: Record<string, any> = source;',
+      errors: [error],
+    },
     { code: 'const values: { [key: string]: number } = { first: 1 };', errors: [error] },
     { code: 'const values: Record<number, string> = { 0: "ready" };', errors: [error] },
-    { code: 'const values: Record<string, number> & { readonly first: number } = { first: 1, second: 2 };', errors: [error] },
+    {
+      code: 'const values: Record<string, number> & { readonly first: number } = { first: 1, second: 2 };',
+      errors: [error],
+    },
     { code: 'const values: { [Key in string]: number } = { first: 1 };', errors: [error] },
     { code: 'const values = { first: 1 } as Record<string, number>;', errors: [error] },
     { code: 'class Store { values: Record<string, number> = { first: 1 }; }', errors: [error] },
     { code: 'class Store { accessor values: Record<string, number> = { first: 1 }; }', errors: [error] },
     { code: 'type Index<Value> = Record<string, Value>; const values: Index<number> = { first: 1 };', errors: [error] },
-    { code: 'type Index<Value = number> = Readonly<Record<string, Value>>; const values: Index = { first: 1 };', errors: [error] },
-    { code: 'type Identity<Value> = Value; const values: Identity<Record<string, number>> = { first: 1 };', errors: [error] },
+    {
+      code: 'type Index<Value = number> = Readonly<Record<string, Value>>; const values: Index = { first: 1 };',
+      errors: [error],
+    },
+    {
+      code: 'type Identity<Value> = Value; const values: Identity<Record<string, number>> = { first: 1 };',
+      errors: [error],
+    },
     { code: 'const value: unknown = 1;', errors: [error] },
     { code: 'const value: object = [1];', errors: [error] },
     { code: 'declare function read(): { id: string }; const value: unknown = read();', errors: [error] },
     { code: 'function erase(source: { id: string }) { const value: unknown = source; }', errors: [error] },
-    { code: "import type { Owner, UnknownValue } from './fixtures/contracts'; declare const source: Owner; const value: UnknownValue = source;", errors: [error] },
+    {
+      code: "import type { Owner, UnknownValue } from './fixtures/contracts'; declare const source: Owner; const value: UnknownValue = source;",
+      errors: [error],
+    },
     { code: 'declare const owner: { value: unknown }; owner.value = 1;', errors: [error] },
   ],
   valid: [

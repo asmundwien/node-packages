@@ -35,9 +35,12 @@ export const noObjectParametersRule = createRule({
 
         const type = checker.getTypeFromTypeNode(annotation);
 
-        if (isIntrinsicErrorType(type) || !(type.isUnion()
-          ? type.types.some((member) => isIntrinsicNonPrimitiveType(member))
-          : isIntrinsicNonPrimitiveType(type))) {
+        if (
+          isIntrinsicErrorType(type) ||
+          !(type.isUnion()
+            ? type.types.some((member) => isIntrinsicNonPrimitiveType(member))
+            : isIntrinsicNonPrimitiveType(type))
+        ) {
           continue;
         }
 
@@ -50,7 +53,8 @@ export const noObjectParametersRule = createRule({
     }
 
     return {
-      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature': checkParameters,
+      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature':
+        checkParameters,
     };
   },
   meta: {

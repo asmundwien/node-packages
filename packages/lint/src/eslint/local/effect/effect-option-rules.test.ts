@@ -7,25 +7,44 @@ import { vitest } from '../../vitest/index.ts';
 
 import { effect } from './index.ts';
 
-const configs: Linter.Config[] = [{
-  files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-  languageOptions: { parser },
-}, ...[...base, ...vitest, ...effect].map(({ files, ignores, rules }) => {
-  const config: Linter.Config = {
-    rules: rules?.['no-restricted-syntax'] === undefined ? {} : {
-      'no-restricted-syntax': rules['no-restricted-syntax'],
-    },
-  };
+const configs: Linter.Config[] = [
+  {
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    languageOptions: { parser },
+  },
+  ...[...base, ...vitest, ...effect].map(({ files, ignores, rules }) => {
+    const config: Linter.Config = {
+      rules:
+        rules?.['no-restricted-syntax'] === undefined
+          ? {}
+          : {
+              'no-restricted-syntax': rules['no-restricted-syntax'],
+            },
+    };
 
-  if (files !== undefined) { config.files = files; }
+    if (files !== undefined) {
+      config.files = files;
+    }
 
-  if (ignores !== undefined) { config.ignores = ignores; }
+    if (ignores !== undefined) {
+      config.ignores = ignores;
+    }
 
-  return config;
-})];
+    return config;
+  }),
+];
 
 const linter = new Linter();
-const filenames = ['src/runtime.ts', 'src/value.test.ts', 'src/value.spec.tsx', 'src/tests/helper.ts', 'src/tests/vitest.config.ts', 'src/vitest.config.test.ts'];
+
+const filenames = [
+  'src/runtime.ts',
+  'src/value.test.ts',
+  'src/value.spec.tsx',
+  'src/tests/helper.ts',
+  'src/tests/vitest.config.ts',
+  'src/vitest.config.test.ts',
+];
+
 const constructorImport = 'import { makeIssueService } from "../issue-service.ts";';
 
 const tagCases = [
@@ -72,10 +91,23 @@ const allowedCases = [
 
 const constructorCases = [
   ...[
-    'src/runtime.ts', 'src/tests/helper.ts', 'src/test/helper.ts', 'src/__tests__/helper.ts',
-    'src/value.test-helper.ts', 'src/value.specification.ts', 'src/value.test.ts.bak.ts',
+    'src/runtime.ts',
+    'src/tests/helper.ts',
+    'src/test/helper.ts',
+    'src/__tests__/helper.ts',
+    'src/value.test-helper.ts',
+    'src/value.specification.ts',
+    'src/value.test.ts.bak.ts',
   ].map((filename) => ({ code: constructorImport, count: 1, filename })),
-  ...['test', 'spec'].flatMap((suffix) => ['js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'].map((extension) => ({ code: constructorImport, count: 0, filename: `src/value.${suffix}.${extension}` }))),
+  ...['test', 'spec'].flatMap((suffix) => {
+    return ['js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'].map((extension) => {
+      return {
+        code: constructorImport,
+        count: 0,
+        filename: `src/value.${suffix}.${extension}`,
+      };
+    });
+  }),
   ...[
     'import { makeIssueService } from "../../src/eslint/local/effect/rules/issue-service.ts";',
     'import { makeIssueService as createIssueService } from "../issue-service.ts";',
