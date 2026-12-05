@@ -1,5 +1,5 @@
-import type { Runtime } from '../import-resolution.ts';
 import type { Architecture } from './architecture-config.ts';
+import type { Runtime } from './import-resolution.ts';
 import type { Rationale, RelaxationReason, RuleAdjustments } from './materialize-rules.ts';
 
 /**

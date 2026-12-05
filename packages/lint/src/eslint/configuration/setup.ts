@@ -4,8 +4,15 @@ import { globalIgnores, policyAdjustments } from './adjustments.ts';
 import { architectureConfig } from './architecture-config.ts';
 import { baseline } from './baseline.ts';
 
+import type { ConfigDecision } from './materialize-rules.ts';
 import type { SetupOptions } from './setup-options.ts';
 import type { Linter } from 'eslint';
+
+const { configuration: formatting } = {
+  configuration: eslintConfigPrettier,
+  explanation: 'Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.',
+  purposes: ['standardization'],
+} satisfies ConfigDecision<Linter.Config>;
 
 /**
 Creates an ordered ESLint flat configuration for a TypeScript ESM project.
@@ -31,7 +38,6 @@ export function setup<const Layer extends string = never>(options: SetupOptions<
     ...baseline({ architecture: architecture !== undefined, effect, runtime, tsconfigRootDir }),
     ...(architecture === undefined ? [] : [architectureConfig({ architecture, tsconfigRootDir })]),
     ...policyAdjustments(options),
-    // [standardization] Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.
-    eslintConfigPrettier,
+    formatting,
   ];
 }

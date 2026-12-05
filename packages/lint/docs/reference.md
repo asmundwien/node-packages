@@ -8,7 +8,7 @@ The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `
 
 Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery.
 
-JavaScript and TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. Both import analysis and architecture analysis use `eslint-import-resolver-typescript`, which supports declaration-file fallback. JavaScript retains its runtime entry conditions and extension list; TypeScript adds type-aware entry conditions. See the [resolver configuration](../src/eslint/import-resolution.ts) for runtime-specific package conditions.
+JavaScript and TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. Both import analysis and architecture analysis use `eslint-import-resolver-typescript`, which supports declaration-file fallback. JavaScript retains its runtime entry conditions and extension list; TypeScript adds type-aware entry conditions. See the [resolver configuration](../src/eslint/configuration/import-resolution.ts) for runtime-specific package conditions.
 
 ## Compiler checks
 
@@ -40,7 +40,7 @@ Each rule-map key identifies one supported rule. Each value carries a nonempty `
 
 ESLint validates native rule option schemas. TypeScript validates decision variants, required metadata and supported consumer rule names, not the truth of rationale or every upstream option value.
 
-Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/policy-rules.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`. Preserve unaffected options when replacing a configuration. ESLint does not deep-merge options or naming selectors.
+Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/configuration/rule-options.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`. Preserve unaffected options when replacing a configuration. ESLint does not deep-merge options or naming selectors.
 
 ### Shared adjustments and exact-file exceptions
 
@@ -123,7 +123,7 @@ Use declaration-level `import type` and `export type` when permissions depend on
 
 `ignores` maps descriptive names to `{ files, purposes, reason, explanation }`. Each entry emits a global ESLint ignore, not an ordinary scoped adjustment. Explain the accepted loss of lint coverage, for example when compiler fixtures are input data rather than executable source.
 
-Include the ESLint configuration in a compiler project. ESLint loads TypeScript configuration but does not type-check it. Keep unit tests for policy calculations. Verify assembled enforcement by temporarily introducing a forbidden dependency or code pattern and observing the expected diagnostic, then remove the violation. When changing scopes or overrides, inspect `pnpm exec eslint --print-config path/to/file.ts` for representative included and excluded files and run scoped lint and compiler checks.
+Include the ESLint configuration in a compiler project. ESLint loads TypeScript configuration but does not type-check it. Keep unit tests for policy calculations. Verify assembled enforcement by temporarily introducing a forbidden dependency or code pattern and observing the expected diagnostic, then remove the violation. When changing scopes or overrides, inspect `pnpm exec eslint --flag unstable_native_nodejs_ts_config --print-config path/to/file.ts` for representative included and excluded files and run scoped lint and compiler checks.
 
 ## Syntax restrictions
 
@@ -141,7 +141,7 @@ Rejects the case-insensitive substring `shape` in symbol names. Noncomputed memb
 
 Applies to `*.test.*`, `*.spec.*`, and source files under `test`, `tests`, or `__tests__`. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
 
-See the [Vitest configuration](../src/eslint/vitest/index.ts) for selected rules and options.
+See the [Vitest configuration](../src/eslint/configs/vitest/index.ts) for selected rules and options.
 
 ## General local rules
 

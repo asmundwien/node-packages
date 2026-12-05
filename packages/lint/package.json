@@ -35,8 +35,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "lint": "eslint . --fix --max-warnings=0",
-    "lint:check": "eslint . --max-warnings=0",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config . --fix --max-warnings=0",
+    "lint:check": "eslint --flag unstable_native_nodejs_ts_config . --max-warnings=0",
     "test": "vitest run",
     "typecheck": "tsc"
   },

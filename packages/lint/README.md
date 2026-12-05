@@ -4,9 +4,9 @@ ESLint policy for TypeScript ESM projects. See the [policy reference](./docs/ref
 
 ## Setup
 
-Requires Node.js 26 or newer. Install `@asmundwien/lint` with its [ESLint and TypeScript peers](./package.json).
+Requires Node.js 26 or newer. Consume `@asmundwien/lint` through `workspace:*` with its [ESLint and TypeScript peers](./package.json).
 
-Create `eslint.config.ts` in the project root. Install `jiti` 2.2.0 or newer as a development dependency for [ESLint's TypeScript loader](https://eslint.org/docs/latest/use/configure/configuration-files#typescript-configuration-files), and include the configuration in your compiler project:
+Create `eslint.config.ts` in the project root and include it in your compiler project. Enable [ESLint's native TypeScript loading](https://eslint.org/docs/latest/use/configure/configuration-files#native-typescript-support) with the scripts below:
 
 ```ts
 import { setup } from '@asmundwien/lint/eslint';
@@ -26,11 +26,13 @@ Add scripts and run `lint:check` in CI:
 ```json
 {
   "scripts": {
-    "lint": "eslint . --fix --max-warnings=0",
-    "lint:check": "eslint . --max-warnings=0"
+    "lint": "eslint --flag unstable_native_nodejs_ts_config . --fix --max-warnings=0",
+    "lint:check": "eslint --flag unstable_native_nodejs_ts_config . --max-warnings=0"
   }
 }
 ```
+
+For VS Code, set `eslint.options.flags` to `["unstable_native_nodejs_ts_config"]` and ensure the ESLint extension runs on Node.js 26 or newer. Workspace dependencies resolve to source files outside `node_modules`; retain Node's default symlink resolution.
 
 ## Setup options
 

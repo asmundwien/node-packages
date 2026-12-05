@@ -1,5 +1,8 @@
 import { createConfig } from 'eslint-plugin-boundaries/config';
 
+import { materializeRules } from './materialize-rules.ts';
+
+import type { ConfigDecision, RuleDecisions } from './materialize-rules.ts';
 import type { Linter } from 'eslint';
 import type { DependenciesPolicy, DependenciesRuleOptions } from 'eslint-plugin-boundaries';
 
@@ -53,6 +56,36 @@ function dependencyPolicies<Layer extends string>(
   });
 }
 
+function architectureRules(dependencies: ReadonlyNative<DependenciesRuleOptions>): Linter.RulesRecord {
+  return materializeRules({
+    'boundaries/dependencies': {
+      configuration: ['error', dependencies],
+      explanation:
+        'Deny undeclared dependency directions across local, external and core targets, including internal and unknown-local edges.',
+      kind: 'enforce',
+      purposes: ['architectural-prevention'],
+    },
+    'boundaries/no-ignored-dependencies': {
+      configuration: 'error',
+      explanation: 'Do not let plugin-ignored dependencies bypass architectural classification.',
+      kind: 'enforce',
+      purposes: ['enforcement-integrity'],
+    },
+    'boundaries/no-unknown-dependencies': {
+      configuration: ['error', { require: 'file' }],
+      explanation: 'Require every imported local target to belong to a declared file category.',
+      kind: 'enforce',
+      purposes: ['architectural-prevention'],
+    },
+    'boundaries/no-unknown-files': {
+      configuration: 'error',
+      explanation: 'Check the independent analysis scope so new unclassified sources cannot evade architecture policy.',
+      kind: 'enforce',
+      purposes: ['enforcement-integrity'],
+    },
+  } satisfies RuleDecisions);
+}
+
 export function architectureConfig<const Layer extends string>({
   architecture,
   tsconfigRootDir,
@@ -70,24 +103,26 @@ export function architectureConfig<const Layer extends string>({
     policies: dependencyPolicies(layers, architecture),
   } satisfies ReadonlyNative<DependenciesRuleOptions>;
 
-  return {
-    ...createConfig(
-      {
-        files: [architecture.files],
-        name: '@asmundwien/lint/architecture',
-        settings: {
-          'boundaries/files': layers.map(([category, layer]) => ({ category, pattern: layer.files })),
-          'boundaries/files-single-match': false,
-          'boundaries/root-path': tsconfigRootDir,
+  const { configuration: decision } = {
+    configuration: {
+      ...createConfig(
+        {
+          files: [architecture.files],
+          name: '@asmundwien/lint/architecture',
+          settings: {
+            'boundaries/files': layers.map(([category, layer]) => ({ category, pattern: layer.files })),
+            'boundaries/files-single-match': false,
+            'boundaries/root-path': tsconfigRootDir,
+          },
         },
-      },
-      'boundaries',
-    ),
-    rules: {
-      'boundaries/dependencies': ['error', dependencies],
-      'boundaries/no-ignored-dependencies': 'error',
-      'boundaries/no-unknown-dependencies': ['error', { require: 'file' }],
-      'boundaries/no-unknown-files': 'error',
+        'boundaries',
+      ),
+      rules: architectureRules(dependencies),
     },
-  };
+    explanation:
+      'Analyze the independent source scope at the project root. Preserve accumulating categories and native declaration-order permissions rather than treating categories as exclusive or intersecting.',
+    purposes: ['architectural-prevention', 'enforcement-integrity'],
+  } satisfies ConfigDecision<Linter.Config>;
+
+  return decision;
 }

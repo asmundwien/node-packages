@@ -1,4 +1,4 @@
-import type { ruleOptions } from '../policy-rules.ts';
+import type { ruleOptions } from './rule-options.ts';
 import type { Linter } from 'eslint';
 
 export const PURPOSE = {

@@ -1,13 +1,14 @@
-import { base } from '../base/index.ts';
-import { importResolution } from '../import-resolution.ts';
-import { effect as effectPolicy } from '../local/effect/index.ts';
-import { local } from '../local/index.ts';
-import { node } from '../node/index.ts';
-import { react } from '../react/index.ts';
-import { typescript } from '../typescript/index.ts';
-import { vitest } from '../vitest/index.ts';
+import { base } from '../configs/base/index.ts';
+import { effect as effectPolicy } from '../configs/effect/index.ts';
+import { local } from '../configs/local/index.ts';
+import { node } from '../configs/node/index.ts';
+import { react } from '../configs/react/index.ts';
+import { typescript } from '../configs/typescript/index.ts';
+import { vitest } from '../configs/vitest/index.ts';
 
-import type { Runtime } from '../import-resolution.ts';
+import { importResolution } from './import-resolution.ts';
+
+import type { Runtime } from './import-resolution.ts';
 import type { Linter } from 'eslint';
 
 const runtimeConfigs = { generic: [], node, react };
