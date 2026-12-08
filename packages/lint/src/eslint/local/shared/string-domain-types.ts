@@ -1,7 +1,7 @@
-import { isSymbolFromDefaultLibrary } from '@typescript-eslint/type-utils';
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-import { isIntrinsicNeverType, isIntrinsicUndefinedType, isSymbolFlagSet } from 'ts-api-utils';
-import ts from 'typescript';
+import { isSymbolFromDefaultLibrary } from "@typescript-eslint/type-utils";
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+import { isIntrinsicNeverType, isIntrinsicUndefinedType, isSymbolFlagSet } from "ts-api-utils";
+import ts from "typescript";
 
 import {
   initializer,
@@ -9,19 +9,19 @@ import {
   isStringLiteral,
   stringDomainObject,
   upperCaseName,
-} from './finite-domains.ts';
+} from "./finite-domains.ts";
 
-import type { ESTree, SourceCode } from '../types.ts';
-import type { ParserServicesWithTypeInformation } from '@typescript-eslint/utils';
+import type { ESTree, SourceCode } from "../types.ts";
+import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
 
 function utilityKeyIndex(name: string): number | undefined {
   switch (name) {
-    case 'Omit':
-    case 'Pick': {
+    case "Omit":
+    case "Pick": {
       return 1;
     }
 
-    case 'Record': {
+    case "Record": {
       return 0;
     }
 
@@ -150,7 +150,7 @@ export class StringDomainTypes {
         property.type === AST_NODE_TYPES.Property &&
         (isStringLiteral(property.value) ||
           (property.value.type === AST_NODE_TYPES.BinaryExpression &&
-            property.value.operator === '+' &&
+            property.value.operator === "+" &&
             (isStringLiteral(property.value.left) || isStringLiteral(property.value.right))))
       );
     });

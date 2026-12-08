@@ -1,12 +1,12 @@
 /** Reject explicit broad targets that discard compiler-known value contracts.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-known-value-widening.ts
 */
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 
-import { createRule } from '../shared/create-rule.ts';
-import { classifyWideningTarget, hasTypeEvidenceLoss } from '../shared/widening-types.ts';
+import { createRule } from "../shared/create-rule.ts";
+import { classifyWideningTarget, hasTypeEvidenceLoss } from "../shared/widening-types.ts";
 
-import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 function returnAnnotation(node: TSESTree.ReturnStatement): TSESTree.TypeNode | undefined {
   let current = node.parent;
@@ -49,7 +49,7 @@ function wideningVisitors(checkFlow: CheckFlow) {
       }
     },
     AssignmentExpression(node) {
-      if (node.operator === '=') {
+      if (node.operator === "=") {
         checkFlow(node.right, node.left);
       }
     },
@@ -92,7 +92,7 @@ export const noKnownValueWideningRule = createRule({
         return;
       }
 
-      context.report({ data: { target: kind }, messageId: 'widening', node: expression });
+      context.report({ data: { target: kind }, messageId: "widening", node: expression });
     }
 
     return wideningVisitors(checkFlow);
@@ -100,15 +100,15 @@ export const noKnownValueWideningRule = createRule({
   meta: {
     defaultOptions: [],
     docs: {
-      description: 'Disallow explicit broad types that discard known value contracts.',
+      description: "Disallow explicit broad types that discard known value contracts.",
       requiresTypeChecking: true,
     },
     messages: {
       widening:
-        'The explicit {{target}} type discards known type evidence. Keep inference, use `satisfies`, or retain the concrete value contract.',
+        "The explicit {{target}} type discards known type evidence. Keep inference, use `satisfies`, or retain the concrete value contract.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
-  name: 'no-known-value-widening',
+  name: "no-known-value-widening",
 });

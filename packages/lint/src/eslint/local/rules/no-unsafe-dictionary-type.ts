@@ -1,13 +1,13 @@
 /** Reject open dictionaries whose direct values have no concrete contract.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unsafe-dictionary-type.ts
 */
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
-import ts from 'typescript';
+import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
+import ts from "typescript";
 
-import { classifyUnsafeDictionary } from '../shared/classify-unsafe-dictionary.ts';
-import { createRule } from '../shared/create-rule.ts';
+import { classifyUnsafeDictionary } from "../shared/classify-unsafe-dictionary.ts";
+import { createRule } from "../shared/create-rule.ts";
 
-import type { ParserServicesWithTypeInformation, TSESTree } from '@typescript-eslint/utils';
+import type { ParserServicesWithTypeInformation, TSESTree } from "@typescript-eslint/utils";
 
 type DictionaryNode =
   | TSESTree.ClassDeclaration
@@ -106,7 +106,7 @@ export const noUnsafeDictionaryTypeRule = createRule({
       const unsafe = classifyUnsafeDictionary(getContractType(node, services, checker), checker);
 
       if (unsafe !== null && !hasUnsafeAncestor(node, services, checker)) {
-        context.report({ data: { value: unsafe }, messageId: 'unsafeDictionary', node });
+        context.report({ data: { value: unsafe }, messageId: "unsafeDictionary", node });
       }
     }
 
@@ -123,7 +123,7 @@ export const noUnsafeDictionaryTypeRule = createRule({
   meta: {
     defaultOptions: [],
     docs: {
-      description: 'Disallow open dictionary values with unknown, any, object, or effectively empty contracts.',
+      description: "Disallow open dictionary values with unknown, any, object, or effectively empty contracts.",
       requiresTypeChecking: true,
     },
     messages: {
@@ -131,7 +131,7 @@ export const noUnsafeDictionaryTypeRule = createRule({
         "This dictionary's {{value}} value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
-  name: 'no-unsafe-dictionary-type',
+  name: "no-unsafe-dictionary-type",
 });

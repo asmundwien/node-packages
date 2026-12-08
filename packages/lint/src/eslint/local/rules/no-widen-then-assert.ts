@@ -1,14 +1,14 @@
 /** Reject const bindings that discard a concrete type and later assert a narrower contract.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-widen-then-assert.ts
 */
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
-import { isNodeFlagSet } from 'ts-api-utils';
-import ts from 'typescript';
+import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
+import { isNodeFlagSet } from "ts-api-utils";
+import ts from "typescript";
 
-import { createRule } from '../shared/create-rule.ts';
-import { classifyWideningTarget, hasTypeEvidenceLoss } from '../shared/widening-types.ts';
+import { createRule } from "../shared/create-rule.ts";
+import { classifyWideningTarget, hasTypeEvidenceLoss } from "../shared/widening-types.ts";
 
-import type { TSESTree } from '@typescript-eslint/utils';
+import type { TSESTree } from "@typescript-eslint/utils";
 
 function originalExpression(expression: ts.Expression, checker: ts.TypeChecker): ts.Expression {
   let current = expression;
@@ -76,7 +76,7 @@ export const noWidenThenAssertRule = createRule({
         return;
       }
 
-      context.report({ data: { name: node.expression.name }, messageId: 'widenThenAssert', node });
+      context.report({ data: { name: node.expression.name }, messageId: "widenThenAssert", node });
     }
 
     return { TSAsExpression: checkAssertion, TSTypeAssertion: checkAssertion };
@@ -84,7 +84,7 @@ export const noWidenThenAssertRule = createRule({
   meta: {
     defaultOptions: [],
     docs: {
-      description: 'Disallow widening a known const binding before asserting a narrower contract.',
+      description: "Disallow widening a known const binding before asserting a narrower contract.",
       requiresTypeChecking: true,
     },
     messages: {
@@ -92,7 +92,7 @@ export const noWidenThenAssertRule = createRule({
         'Binding "{{name}}" discards type evidence and later supplies a narrower contract with an assertion. Keep the precise type from initialization through use; parse boundary input once.',
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
-  name: 'no-widen-then-assert',
+  name: "no-widen-then-assert",
 });

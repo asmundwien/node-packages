@@ -1,12 +1,12 @@
 /** Require Effect Match for chained literal ternaries over the same value.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/effect/rules/prefer-effect-match.ts
 */
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { ESTree } from '../../types.ts';
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { ESTree } from "../../types.ts";
+import type { TSESLint } from "@typescript-eslint/utils";
 
-const equalityOperators = new Set(['!=', '!==', '==', '===']);
+const equalityOperators = new Set(["!=", "!==", "==", "==="]);
 
 function isLiteral(node: ESTree.Node): boolean {
   return (
@@ -65,19 +65,19 @@ export const preferEffectMatchRule: TSESLint.RuleModule<string> = {
         }
 
         if (literalChecks > 1) {
-          context.report({ messageId: 'preferMatch', node });
+          context.report({ messageId: "preferMatch", node });
         }
       },
     };
   },
   meta: {
     docs: {
-      description: 'Use Match from Effect for chained literal ternaries over the same value.',
+      description: "Use Match from Effect for chained literal ternaries over the same value.",
     },
     messages: {
-      preferMatch: 'Use Match from Effect instead of a chained literal ternary.',
+      preferMatch: "Use Match from Effect instead of a chained literal ternary.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
 };

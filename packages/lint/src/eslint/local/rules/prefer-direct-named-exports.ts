@@ -1,7 +1,7 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { Context, ESTree } from '../types.ts';
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { Context, ESTree } from "../types.ts";
+import type { TSESLint } from "@typescript-eslint/utils";
 
 type LocalNames = ReadonlyMap<string, boolean>;
 
@@ -17,7 +17,7 @@ function collectLocalNames(context: Context, program: ESTree.Program): LocalName
       declaration.type === AST_NODE_TYPES.TSImportEqualsDeclaration ||
       declaration.type === AST_NODE_TYPES.ExportDefaultDeclaration ||
       (declaration.type === AST_NODE_TYPES.VariableDeclaration &&
-        (declaration.kind === 'using' || declaration.kind === 'await using'))
+        (declaration.kind === "using" || declaration.kind === "await using"))
     ) {
       continue;
     }
@@ -41,7 +41,7 @@ function reportExportList(context: Context, statement: ESTree.ExportNamedDeclara
 
   for (const specifier of statement.specifiers) {
     const localName = specifier.local.name;
-    const isTypeOnlyExport = statement.exportKind === 'type' || specifier.exportKind === 'type';
+    const isTypeOnlyExport = statement.exportKind === "type" || specifier.exportKind === "type";
 
     if (isTypeOnlyExport && localNames.get(localName) !== true) {
       continue;
@@ -53,7 +53,7 @@ function reportExportList(context: Context, statement: ESTree.ExportNamedDeclara
     if (localName === publicName && localNames.has(localName)) {
       context.report({
         data: { name: localName },
-        messageId: 'preferDirectNamedExport',
+        messageId: "preferDirectNamedExport",
         node: specifier,
       });
     }
@@ -63,7 +63,7 @@ function reportExportList(context: Context, statement: ESTree.ExportNamedDeclara
 export const preferDirectNamedExportsRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
-      'Program:exit'(program: ESTree.Program) {
+      "Program:exit"(program: ESTree.Program) {
         const localNames = collectLocalNames(context, program);
 
         for (const statement of program.body) {
@@ -78,12 +78,12 @@ export const preferDirectNamedExportsRule: TSESLint.RuleModule<string> = {
   },
   meta: {
     docs: {
-      description: 'Export local declarations directly instead of through same-name export lists.',
+      description: "Export local declarations directly instead of through same-name export lists.",
     },
     messages: {
       preferDirectNamedExport: 'Export "{{name}}" at its declaration instead of in an export list.',
     },
     schema: [],
-    type: 'suggestion',
+    type: "suggestion",
   },
 };

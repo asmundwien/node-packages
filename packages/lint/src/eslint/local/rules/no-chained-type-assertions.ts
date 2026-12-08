@@ -1,10 +1,10 @@
 /** Disallow nested TypeScript type assertions, while permitting chains made only of const assertions.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-chained-type-assertions.ts
 */
-import { AST_NODE_TYPES, ASTUtils } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
-import type { ESTree } from '../types.ts';
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { ESTree } from "../types.ts";
+import type { TSESLint } from "@typescript-eslint/utils";
 
 type TypeAssertionExpression = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -18,7 +18,7 @@ function isConstAssertion(node: TypeAssertionExpression): boolean {
   return (
     typeAnnotation.type === AST_NODE_TYPES.TSTypeReference &&
     typeAnnotation.typeName.type === AST_NODE_TYPES.Identifier &&
-    typeAnnotation.typeName.name === 'const'
+    typeAnnotation.typeName.name === "const"
   );
 }
 
@@ -58,7 +58,7 @@ export const noChainedTypeAssertionsRule: TSESLint.RuleModule<string> = {
         return;
       }
 
-      context.report({ messageId: 'chained', node });
+      context.report({ messageId: "chained", node });
     }
 
     return {
@@ -69,13 +69,13 @@ export const noChainedTypeAssertionsRule: TSESLint.RuleModule<string> = {
   meta: {
     docs: {
       description:
-        'Disallow chained TypeScript as and angle-bracket assertions through parentheses, satisfies and non-null expressions.',
+        "Disallow chained TypeScript as and angle-bracket assertions through parentheses, satisfies and non-null expressions.",
     },
     messages: {
       chained:
-        'This assertion chain discards type evidence. Keep the original precise type, or parse untrusted input at its boundary before narrowing it.',
+        "This assertion chain discards type evidence. Keep the original precise type, or parse untrusted input at its boundary before narrowing it.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
 };

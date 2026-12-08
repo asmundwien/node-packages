@@ -1,12 +1,12 @@
-import { AST_NODE_TYPES, TSESLint } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import type { ESTree, SourceCode, Variable } from '../types.ts';
+import type { ESTree, SourceCode, Variable } from "../types.ts";
 
 /**
 Resolve a runtime identifier to its value binding, skipping type-only declarations.
 */
 export function resolveVariable(sourceCode: SourceCode, identifier: ESTree.Identifier): Variable | null {
-  type Scope = ReturnType<SourceCode['getScope']>;
+  type Scope = ReturnType<SourceCode["getScope"]>;
 
   let scope: Scope | null = sourceCode.getScope(identifier);
 
@@ -19,8 +19,8 @@ export function resolveVariable(sourceCode: SourceCode, identifier: ESTree.Ident
         variable.defs.some((definition) => {
           return (
             definition.type !== TSESLint.Scope.DefinitionType.ImportBinding ||
-            (definition.parent.importKind !== 'type' &&
-              (definition.node.type !== AST_NODE_TYPES.ImportSpecifier || definition.node.importKind !== 'type'))
+            (definition.parent.importKind !== "type" &&
+              (definition.node.type !== AST_NODE_TYPES.ImportSpecifier || definition.node.importKind !== "type"))
           );
         }))
     ) {

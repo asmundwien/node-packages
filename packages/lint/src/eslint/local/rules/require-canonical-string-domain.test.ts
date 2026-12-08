@@ -1,24 +1,24 @@
-import { describe } from 'vitest';
+import { describe } from "vitest";
 
-import { RuleTester, typedRuleTesterConfig } from '../test/typed-rule-tester.ts';
+import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
 
-import { requireCanonicalStringDomainRule } from './require-canonical-string-domain.ts';
+import { requireCanonicalStringDomainRule } from "./require-canonical-string-domain.ts";
 
-import type { RunTests } from '@typescript-eslint/rule-tester';
+import type { RunTests } from "@typescript-eslint/rule-tester";
 
 const tester = new RuleTester(typedRuleTesterConfig);
-const pair = 'type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS];';
+const pair = "type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS];";
 
 const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.messages, []> = {
   invalid: [
-    { code: "type InvoiceStatus = 'open' | 'paid';", errors: [{ messageId: 'literalUnion' }] },
-    { code: "type InvoiceStatus = 'open' | '';", errors: [{ messageId: 'literalUnion' }] },
-    { code: "type InvoiceStatus = ('open' | 'paid') | 'void';", errors: [{ messageId: 'literalUnion' }] },
-    { code: "type Model = { status: 'open' | 'paid' };", errors: [{ messageId: 'literalUnion' }] },
-    { code: "function pay(status: 'open' | 'paid'): void {}", errors: [{ messageId: 'literalUnion' }] },
-    { code: "const status: 'open' | 'paid' = 'open';", errors: [{ messageId: 'literalUnion' }] },
-    { code: "type Optional = ('open' | 'paid') | undefined;", errors: [{ messageId: 'literalUnion' }] },
-    { code: "type Optional = 'open' | 'paid' | undefined;", errors: [{ messageId: 'literalUnion' }] },
+    { code: "type InvoiceStatus = 'open' | 'paid';", errors: [{ messageId: "literalUnion" }] },
+    { code: "type InvoiceStatus = 'open' | '';", errors: [{ messageId: "literalUnion" }] },
+    { code: "type InvoiceStatus = ('open' | 'paid') | 'void';", errors: [{ messageId: "literalUnion" }] },
+    { code: "type Model = { status: 'open' | 'paid' };", errors: [{ messageId: "literalUnion" }] },
+    { code: "function pay(status: 'open' | 'paid'): void {}", errors: [{ messageId: "literalUnion" }] },
+    { code: "const status: 'open' | 'paid' = 'open';", errors: [{ messageId: "literalUnion" }] },
+    { code: "type Optional = ('open' | 'paid') | undefined;", errors: [{ messageId: "literalUnion" }] },
+    { code: "type Optional = 'open' | 'paid' | undefined;", errors: [{ messageId: "literalUnion" }] },
     ...[
       "const STATUSES = ['open', 'paid'] as const; type Status = (typeof STATUSES)[number];",
       "const STATUSES = ['open', 'paid'] as const; const COPY = STATUSES; type Status = (typeof COPY)[number];",
@@ -30,176 +30,176 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
       "type Values = readonly [first: 'open', second: 'paid']; type Status = Values[number];",
       "type Pair<T> = readonly [T, T]; type Status = Pair<'open'>[number];",
       "type Pair<T> = readonly [first: T, second: T]; type Status = Pair<'open'>[number];",
-    ].map((code) => ({ code, errors: [{ messageId: 'tupleUnion' as const }] })),
+    ].map((code) => ({ code, errors: [{ messageId: "tupleUnion" as const }] })),
     {
       code: `const statusObject = { OPEN: "open" } as const; const INVOICE_STATUS = statusObject satisfies Record<string, string>; ${pair}`,
-      errors: [{ messageId: 'constObject' }],
+      errors: [{ messageId: "constObject" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" }; ${pair}`,
-      errors: [{ messageId: 'constObject' }],
+      errors: [{ messageId: "constObject" }],
     },
     {
       code: `let INVOICE_STATUS = { OPEN: "open" } as const; ${pair}`,
-      errors: [{ messageId: 'moduleConst' }],
+      errors: [{ messageId: "moduleConst" }],
     },
     {
       code: `function local() { const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} }`,
-      errors: [{ messageId: 'moduleConst' }, { messageId: 'companionType' }],
+      errors: [{ messageId: "moduleConst" }, { messageId: "companionType" }],
     },
     {
       code: `import { INVOICE_STATUS } from './fixtures/contracts'; function local() { const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} }`,
-      errors: [{ messageId: 'moduleConst' }, { messageId: 'companionType' }],
+      errors: [{ messageId: "moduleConst" }, { messageId: "companionType" }],
     },
     {
       code: `const statusObject = { OPEN: "open" } as const; const INVOICE_STATUS = statusObject; ${pair}`,
-      errors: [{ messageId: 'constObject' }],
+      errors: [{ messageId: "constObject" }],
     },
     {
       code: `const INVOICE_STATUS = ({ OPEN: "open" } as const) as Record<string, string>; ${pair}`,
-      errors: [{ messageId: 'constObject' }],
+      errors: [{ messageId: "constObject" }],
     },
     {
       code: `const INVOICE_STATUS = {} as const; ${pair}`,
-      errors: [{ messageId: 'emptyDomain' }],
+      errors: [{ messageId: "emptyDomain" }],
     },
     ...[
       `const INVOICE_STATUS = { open: "open" } as const; ${pair}`,
       `const INVOICE_STATUS = { "OPEN": "open" } as const; ${pair}`,
       `const INVOICE_STATUS = { ["OPEN"]: "open" } as const; ${pair}`,
       `const INVOICE_STATUS = { OPEN: "" } as const; ${pair}`,
-    ].map((code) => ({ code, errors: [{ messageId: 'domainMember' as const }] })),
+    ].map((code) => ({ code, errors: [{ messageId: "domainMember" as const }] })),
     {
       code: `const INVOICE_STATUS = { OPEN: "open", OTHER: "open" } as const; ${pair}`,
-      errors: [{ messageId: 'duplicateValue' }],
+      errors: [{ messageId: "duplicateValue" }],
     },
     {
       code: `const other = { OTHER: 1 }; const INVOICE_STATUS = { ...other, OPEN: "open" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN() { return "open"; }, PAID: "paid" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const INVOICE_STATUS = { get OPEN() { return "open"; }, PAID: "paid" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const OPEN = "open"; const INVOICE_STATUS = { OPEN, PAID: "paid" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: { code: "open" }, PAID: "paid" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "op" + "en" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: 1, PAID: "paid" } as const; ${pair}`,
-      errors: [{ messageId: 'domainMember' }],
+      errors: [{ messageId: "domainMember" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; type Status = (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS];`,
-      errors: [{ messageId: 'domainName' }],
+      errors: [{ messageId: "domainName" }],
     },
     {
       code: `const invoiceStatus = { OPEN: "open" } as const; type InvoiceStatus = (typeof invoiceStatus)[keyof typeof invoiceStatus];`,
-      errors: [{ messageId: 'domainName' }],
+      errors: [{ messageId: "domainName" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; type invoiceStatus = (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS];`,
-      errors: [{ messageId: 'domainName' }],
+      errors: [{ messageId: "domainName" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; const OTHER = { PAID: "paid" } as const; type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof OTHER];`,
-      errors: [{ messageId: 'companionType' }, { messageId: 'mismatchedObject' }],
+      errors: [{ messageId: "companionType" }, { messageId: "mismatchedObject" }],
     },
     {
       code: `import { INVOICE_STATUS as OTHER } from './fixtures/contracts'; const INVOICE_STATUS = { OPEN: "open" } as const; type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof OTHER];`,
-      errors: [{ messageId: 'companionType' }, { messageId: 'mismatchedObject' }],
+      errors: [{ messageId: "companionType" }, { messageId: "mismatchedObject" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; const status: (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS] = "open";`,
-      errors: [{ messageId: 'companionType' }],
+      errors: [{ messageId: "companionType" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; type InvoiceStatus = string;`,
-      errors: [{ messageId: 'companionType' }],
+      errors: [{ messageId: "companionType" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open", PAID: "paid" } as const; type InvoiceStatus = "open" | "paid";`,
-      errors: [{ messageId: 'companionType' }, { messageId: 'literalUnion' }],
+      errors: [{ messageId: "companionType" }, { messageId: "literalUnion" }],
     },
     {
       code: `export const INVOICE_STATUS = { OPEN: "open" } as const; ${pair}`,
-      errors: [{ messageId: 'exportVisibility' }],
+      errors: [{ messageId: "exportVisibility" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; export ${pair}`,
-      errors: [{ messageId: 'exportVisibility' }],
+      errors: [{ messageId: "exportVisibility" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} export { INVOICE_STATUS };`,
-      errors: [{ messageId: 'exportVisibility' }],
+      errors: [{ messageId: "exportVisibility" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} export type { InvoiceStatus };`,
-      errors: [{ messageId: 'exportVisibility' }],
+      errors: [{ messageId: "exportVisibility" }],
     },
     {
       code: `const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} export type { INVOICE_STATUS, InvoiceStatus };`,
-      errors: [{ messageId: 'exportVisibility' }],
+      errors: [{ messageId: "exportVisibility" }],
     },
     {
       code: "export {}; type Pick<T, Keys> = Keys; type Status = Pick<{}, 'open' | 'paid'>;",
-      errors: [{ messageId: 'literalUnion' }],
+      errors: [{ messageId: "literalUnion" }],
     },
     {
       code: "type Status = Record<string, 'open' | 'paid'>;",
-      errors: [{ messageId: 'literalUnion' }],
+      errors: [{ messageId: "literalUnion" }],
     },
     {
       code: "type Status = Readonly<'open' | 'paid'>;",
-      errors: [{ messageId: 'literalUnion' }],
+      errors: [{ messageId: "literalUnion" }],
     },
     {
       code: "type Statuses = readonly ['open' | 'paid']; type Status = Statuses[number];",
-      errors: [{ messageId: 'literalUnion' }, { messageId: 'tupleUnion' }],
+      errors: [{ messageId: "literalUnion" }, { messageId: "tupleUnion" }],
     },
     {
       code: "import type { StringTuple as Values } from './fixtures/contracts'; type Status = Values[number];",
-      errors: [{ messageId: 'tupleUnion' }],
+      errors: [{ messageId: "tupleUnion" }],
     },
     {
       code: "import { STATUSES as IMPORTED_STATUSES } from './fixtures/contracts'; type Status = (typeof IMPORTED_STATUSES)[number];",
-      errors: [{ messageId: 'tupleUnion' }],
+      errors: [{ messageId: "tupleUnion" }],
     },
     {
       code: "type Open = 'open'; type Paid = 'paid'; type Status = Open | Paid;",
-      errors: [{ messageId: 'literalUnion' }],
+      errors: [{ messageId: "literalUnion" }],
     },
     {
       code: "type Status = Extract<'open' | 1, string> | 'paid';",
-      errors: [{ messageId: 'literalUnion' }],
+      errors: [{ messageId: "literalUnion" }],
     },
     {
       code: "type Pair<T> = readonly [T, T?]; type Index = number; type Status = Pair<'open'>[Index];",
-      errors: [{ messageId: 'tupleUnion' }],
+      errors: [{ messageId: "tupleUnion" }],
     },
     {
       code: "type Values = readonly ['open', ...'paid'[]]; type Status = Values[number];",
-      errors: [{ messageId: 'tupleUnion' }],
+      errors: [{ messageId: "tupleUnion" }],
     },
     {
       code: "export {}; type Record<Key, Value> = Key; type Status = Record<'open' | 'paid', string>;",
-      errors: [{ messageId: 'literalUnion' }],
+      errors: [{ messageId: "literalUnion" }],
     },
     {
       code: "interface URLStatus {} type UrlStatus = string; const URL_STATUS = { OPEN: 'open' } as const;",
-      errors: [{ messageId: 'companionType' }],
+      errors: [{ messageId: "companionType" }],
     },
   ],
   valid: [
@@ -221,11 +221,11 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
     "const MESSAGES = { HELLO: 'hello', ALIAS: 'hello', EMPTY: '' } as const;",
     "const DATA = ['open', 'paid'] as const;",
     "const data = ['open', 'paid']; type Data = (typeof data)[number];",
-    'const DATA = [1, 2] as const; type Data = (typeof DATA)[number];',
+    "const DATA = [1, 2] as const; type Data = (typeof DATA)[number];",
     "const DATA = ['open', 2] as const; type Data = (typeof DATA)[number];",
-    'type Row = readonly [string, string]; type Cell = Row[number];',
+    "type Row = readonly [string, string]; type Cell = Row[number];",
     "type Values<T> = readonly T[]; type Status = Values<'open'>[number];",
-    'type Pair<T> = readonly [T, T]; type Status = Pair<string>[number];',
+    "type Pair<T> = readonly [T, T]; type Status = Pair<string>[number];",
     "const STATUSES = ['open', 'paid'] as const; const COPY = STATUSES as readonly string[]; type Status = (typeof COPY)[number];",
     "const STATUSES = ['open', 'paid'] as const; const COPY = <readonly string[]>STATUSES; type Status = (typeof COPY)[number];",
     "const STATUSES = ['open', 'paid'] as const; const COPY = (STATUSES as readonly string[]) satisfies readonly string[]; type Status = (typeof COPY)[number];",
@@ -240,33 +240,33 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
     "import { INVOICE_STATUS as IMPORTED_STATUS } from './fixtures/contracts'; type InvoiceStatus = (typeof IMPORTED_STATUS)[keyof typeof IMPORTED_STATUS];",
     "import * as domain from './fixtures/contracts'; type InvoiceStatus = (typeof domain.INVOICE_STATUS)[keyof typeof domain.INVOICE_STATUS];",
     "const DATA = { OPEN: 'open' } as const; function local() { type Data = string; }",
-    { code: "export type Status = 'open' | 'paid';", filename: 'domain.d.ts' },
+    { code: "export type Status = 'open' | 'paid';", filename: "domain.d.ts" },
     {
       code: "export type Status = 'open' | 'paid';",
-      filename: 'domain.d.mts',
-      languageOptions: { parserOptions: { projectService: { allowDefaultProject: ['*.mts'] } } },
+      filename: "domain.d.mts",
+      languageOptions: { parserOptions: { projectService: { allowDefaultProject: ["*.mts"] } } },
     },
     {
       code: "export type Status = (readonly ['open', 'paid'])[number];",
-      filename: 'domain.d.cts',
-      languageOptions: { parserOptions: { projectService: { allowDefaultProject: ['*.cts'] } } },
+      filename: "domain.d.cts",
+      languageOptions: { parserOptions: { projectService: { allowDefaultProject: ["*.cts"] } } },
     },
     "type Row = { first: string; second: string }; type RowSelection = Pick<Row, 'first' | 'second'>;",
     "type Row = { first: string; second: string }; type RowSelection = Omit<Row, 'first' | 'second'>;",
     "type Columns = Record<'first' | 'second', string>;",
     "type Row = { first: string; second: string }; type Cell = Row['first' | 'second'];",
-    'const HANDLERS = { OPEN() {}, CLOSE() {} }; type Handler = typeof HANDLERS[keyof typeof HANDLERS];',
-    'const handlers = { open: () => true, close: () => false }; type Handler = typeof handlers[keyof typeof handlers];',
-    'const isFunction = () => true; const isExpression = () => true; const nodeTypes = { function: { test: isFunction }, expression: { test: isExpression } }; type NodeType = typeof nodeTypes[keyof typeof nodeTypes];',
-    'const isFunction = () => true; const isExpression = () => true; const NODE_TYPES = { FUNCTION: { test: isFunction }, EXPRESSION: { test: isExpression } } as const; type NodeTypes = typeof NODE_TYPES[keyof typeof NODE_TYPES];',
-    'const CODES = { OPEN: 1, CLOSED: 2 } as const; type Codes = typeof CODES[keyof typeof CODES];',
+    "const HANDLERS = { OPEN() {}, CLOSE() {} }; type Handler = typeof HANDLERS[keyof typeof HANDLERS];",
+    "const handlers = { open: () => true, close: () => false }; type Handler = typeof handlers[keyof typeof handlers];",
+    "const isFunction = () => true; const isExpression = () => true; const nodeTypes = { function: { test: isFunction }, expression: { test: isExpression } }; type NodeType = typeof nodeTypes[keyof typeof nodeTypes];",
+    "const isFunction = () => true; const isExpression = () => true; const NODE_TYPES = { FUNCTION: { test: isFunction }, EXPRESSION: { test: isExpression } } as const; type NodeTypes = typeof NODE_TYPES[keyof typeof NODE_TYPES];",
+    "const CODES = { OPEN: 1, CLOSED: 2 } as const; type Codes = typeof CODES[keyof typeof CODES];",
     "import { AST_NODE_TYPES } from '@typescript-eslint/utils'; const NODES = { OPEN: AST_NODE_TYPES.Identifier, CLOSED: AST_NODE_TYPES.Literal } as const; type Nodes = typeof NODES[keyof typeof NODES];",
     `declare function createStatuses(): Record<string, string>; const INVOICE_STATUS = createStatuses(); ${pair}`,
-    'const REGISTRY = {}; type Registry = typeof REGISTRY[keyof typeof REGISTRY];',
-    'const HANDLERS = { open: () => true }; const REGISTRY = HANDLERS; type Registry = typeof REGISTRY[keyof typeof REGISTRY];',
-    'const isStatement = () => true; const nodeTypes = { statement: { test: isStatement } }; const REGISTRY = nodeTypes; type Registry = typeof REGISTRY[keyof typeof REGISTRY];',
+    "const REGISTRY = {}; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
+    "const HANDLERS = { open: () => true }; const REGISTRY = HANDLERS; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
+    "const isStatement = () => true; const nodeTypes = { statement: { test: isStatement } }; const REGISTRY = nodeTypes; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
     "import { INVOICE_STATUS as registry } from './fixtures/contracts'; const REGISTRY = registry; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
-    'declare function createRegistry(): Record<string, string>; const REGISTRY = createRegistry(); type Registry = typeof REGISTRY[keyof typeof REGISTRY];',
+    "declare function createRegistry(): Record<string, string>; const REGISTRY = createRegistry(); type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
     `const INVOICE_STATUS = { OPEN: 'open', PAID: 'paid' } as const; ${pair} type OptionalStatus = InvoiceStatus | undefined | never;`,
     "type Status = 'open' | 'open';",
     "type Status = Missing | 'open' | 'paid';",
@@ -274,10 +274,10 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
     "type Status = unknown | 'open' | 'paid';",
     "type Values<T extends readonly ['open', 'paid']> = T[number];",
     "type Value<T extends 'open'> = T | 'paid';",
-    'type Values = readonly []; type Status = Values[number];',
+    "type Values = readonly []; type Status = Values[number];",
   ],
 };
 
-describe('canonical string domains', () => {
-  tester.run('require-canonical-string-domain', requireCanonicalStringDomainRule, cases);
+describe("canonical string domains", () => {
+  tester.run("require-canonical-string-domain", requireCanonicalStringDomainRule, cases);
 });

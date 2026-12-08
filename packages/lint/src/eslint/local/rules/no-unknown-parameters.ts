@@ -1,15 +1,15 @@
 /** Disallow unknown inputs except parameters named cause and explicit type-predicate subjects.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-parameters.ts
 */
-import { isTypeUnknownType } from '@typescript-eslint/type-utils';
-import { ESLintUtils } from '@typescript-eslint/utils';
-import { isIntrinsicErrorType } from 'ts-api-utils';
-import { isIdentifier, isTypePredicateNode } from 'typescript';
+import { isTypeUnknownType } from "@typescript-eslint/type-utils";
+import { ESLintUtils } from "@typescript-eslint/utils";
+import { isIntrinsicErrorType } from "ts-api-utils";
+import { isIdentifier, isTypePredicateNode } from "typescript";
 
-import { createRule } from '../shared/create-rule.ts';
+import { createRule } from "../shared/create-rule.ts";
 
-import type { TSESTree } from '@typescript-eslint/utils';
-import type { Declaration, ParameterDeclaration, SignatureDeclaration, TypeChecker } from 'typescript';
+import type { TSESTree } from "@typescript-eslint/utils";
+import type { Declaration, ParameterDeclaration, SignatureDeclaration, TypeChecker } from "typescript";
 
 function explicitPredicateParameter(node: SignatureDeclaration, checker: TypeChecker): Declaration | undefined {
   const annotation = node.type;
@@ -21,7 +21,7 @@ function explicitPredicateParameter(node: SignatureDeclaration, checker: TypeChe
   const signature = checker.getSignatureFromDeclaration(node);
   const predicate = signature === undefined ? undefined : checker.getTypePredicateOfSignature(signature);
 
-  return predicate !== undefined && 'parameterIndex' in predicate && predicate.parameterIndex !== undefined
+  return predicate !== undefined && "parameterIndex" in predicate && predicate.parameterIndex !== undefined
     ? signature?.parameters[predicate.parameterIndex]?.valueDeclaration
     : undefined;
 }
@@ -48,13 +48,13 @@ export const noUnknownParametersRule = createRule({
 
       const name = isIdentifier(parameter.name) ? parameter.name.text : parameter.name.getText();
 
-      if (name === 'cause' || parameter === predicateParameter) {
+      if (name === "cause" || parameter === predicateParameter) {
         return;
       }
 
       context.report({
         data: { parameter: name },
-        messageId: 'unknownParameter',
+        messageId: "unknownParameter",
         node: services.tsNodeToESTreeNodeMap.get(annotation),
       });
     }
@@ -69,7 +69,7 @@ export const noUnknownParametersRule = createRule({
     }
 
     return {
-      'ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature':
+      "ArrowFunctionExpression, FunctionDeclaration, FunctionExpression, TSCallSignatureDeclaration, TSConstructSignatureDeclaration, TSConstructorType, TSDeclareFunction, TSEmptyBodyFunctionExpression, TSFunctionType, TSMethodSignature":
         checkParameters,
     };
   },
@@ -77,15 +77,15 @@ export const noUnknownParametersRule = createRule({
     defaultOptions: [],
     docs: {
       description:
-        'Disallow resolved unknown function parameters except `cause` and explicit type-predicate subjects; decode unknown input at its I/O boundary instead.',
+        "Disallow resolved unknown function parameters except `cause` and explicit type-predicate subjects; decode unknown input at its I/O boundary instead.",
       requiresTypeChecking: true,
     },
     messages: {
       unknownParameter:
-        'Parameter `{{parameter}}` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.',
+        "Parameter `{{parameter}}` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
-  name: 'no-unknown-parameters',
+  name: "no-unknown-parameters",
 });

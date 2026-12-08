@@ -1,10 +1,10 @@
-import { AST_NODE_TYPES, TSESLint } from '@typescript-eslint/utils';
-import { isIntrinsicUndefinedType, isStringLiteralType, unionConstituents } from 'ts-api-utils';
-import ts from 'typescript';
+import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
+import { isIntrinsicUndefinedType, isStringLiteralType, unionConstituents } from "ts-api-utils";
+import ts from "typescript";
 
-import { resolveVariable } from './resolve-variable.ts';
+import { resolveVariable } from "./resolve-variable.ts";
 
-import type { ESTree, SourceCode, Variable } from '../types.ts';
+import type { ESTree, SourceCode, Variable } from "../types.ts";
 
 export const upperCaseName = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/u;
 export const pascalCaseName = /^[A-Z][A-Za-z0-9]*$/u;
@@ -54,8 +54,8 @@ export function isStringTupleType(type: ts.Type, checker: ts.TypeChecker): boole
 
 export function objectNameForType(name: string): string {
   return name
-    .replaceAll(/(?<acronym>[A-Z]+)(?<word>[A-Z][a-z])/gu, '$<acronym>_$<word>')
-    .replaceAll(/(?<prefix>[a-z0-9])(?<capital>[A-Z])/gu, '$<prefix>_$<capital>')
+    .replaceAll(/(?<acronym>[A-Z]+)(?<word>[A-Z][a-z])/gu, "$<acronym>_$<word>")
+    .replaceAll(/(?<prefix>[a-z0-9])(?<capital>[A-Z])/gu, "$<prefix>_$<capital>")
     .toUpperCase();
 }
 
@@ -86,7 +86,7 @@ export function initializer(expression: ESTree.Expression): Initializer {
       if (
         current.typeAnnotation.type === AST_NODE_TYPES.TSTypeReference &&
         current.typeAnnotation.typeName.type === AST_NODE_TYPES.Identifier &&
-        current.typeAnnotation.typeName.name === 'const'
+        current.typeAnnotation.typeName.name === "const"
       ) {
         hasConstAssertion = true;
       } else {
@@ -125,7 +125,7 @@ export function valueUnionQueries(node: ESTree.TSIndexedAccessType): ValueUnionQ
   if (
     object === undefined ||
     node.indexType.type !== AST_NODE_TYPES.TSTypeOperator ||
-    node.indexType.operator !== 'keyof' ||
+    node.indexType.operator !== "keyof" ||
     node.indexType.typeAnnotation === undefined
   ) {
     return undefined;
@@ -141,7 +141,7 @@ export function domainMemberValue(member: ESTree.ObjectLiteralElement): string |
     !member.computed &&
     !member.method &&
     !member.shorthand &&
-    member.kind === 'init' &&
+    member.kind === "init" &&
     member.key.type === AST_NODE_TYPES.Identifier &&
     upperCaseName.test(member.key.name) &&
     isStringLiteral(member.value) &&
@@ -161,7 +161,7 @@ function immutableAlias(declaration: ESTree.VariableDeclarator): ESTree.Identifi
     value = value.expression;
   }
 
-  return declaration.parent.kind === 'const' && value?.type === AST_NODE_TYPES.Identifier ? value : undefined;
+  return declaration.parent.kind === "const" && value?.type === AST_NODE_TYPES.Identifier ? value : undefined;
 }
 
 function resolvedDeclarator(

@@ -1,20 +1,20 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { Context, ESTree } from '../types.ts';
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { Context, ESTree } from "../types.ts";
+import type { TSESLint } from "@typescript-eslint/utils";
 
 const frameworkFilenames = {
   default: true,
   error: true,
   forbidden: true,
-  'global-error': true,
-  'global-not-found': true,
+  "global-error": true,
+  "global-not-found": true,
   instrumentation: true,
-  'instrumentation-client': true,
+  "instrumentation-client": true,
   layout: true,
   loading: true,
   middleware: true,
-  'not-found': true,
+  "not-found": true,
   page: true,
   proxy: true,
   route: true,
@@ -50,9 +50,9 @@ function isCallableInitializer(node: ESTree.Expression | null): boolean {
 
 function kebabName(name: string): string {
   return name
-    .replaceAll(/(?<acronym>[A-Z]+)(?<word>[A-Z][a-z])/gu, '$<acronym>-$<word>')
-    .replaceAll(/(?<lower>[a-z\d])(?<upper>[A-Z])/gu, '$<lower>-$<upper>')
-    .replaceAll('_', '-')
+    .replaceAll(/(?<acronym>[A-Z]+)(?<word>[A-Z][a-z])/gu, "$<acronym>-$<word>")
+    .replaceAll(/(?<lower>[a-z\d])(?<upper>[A-Z])/gu, "$<lower>-$<upper>")
+    .replaceAll("_", "-")
     .toLowerCase();
 }
 
@@ -125,8 +125,8 @@ function collectNamedExports(
 
   for (const specifier of statement.specifiers) {
     if (
-      statement.exportKind === 'type' ||
-      specifier.exportKind === 'type' ||
+      statement.exportKind === "type" ||
+      specifier.exportKind === "type" ||
       !localCallables.has(specifier.local.name)
     ) {
       continue;
@@ -135,7 +135,7 @@ function collectNamedExports(
     const publicName =
       specifier.exported.type === AST_NODE_TYPES.Identifier ? specifier.exported.name : specifier.exported.value;
 
-    publicCallables.set(publicName === 'default' ? specifier.local.name : publicName, specifier.exported);
+    publicCallables.set(publicName === "default" ? specifier.local.name : publicName, specifier.exported);
   }
 }
 
@@ -179,7 +179,7 @@ function reportFilename(
     if (basename !== expected) {
       context.report({
         data: { expected, name },
-        messageId: 'filenameMatchesExport',
+        messageId: "filenameMatchesExport",
         node,
       });
     }
@@ -188,8 +188,8 @@ function reportFilename(
 
 export const filenameMatchesExportRule: TSESLint.RuleModule<string> = {
   create(context) {
-    const filename = context.filename.replaceAll('\\', '/');
-    const basename = filename.slice(filename.lastIndexOf('/') + 1);
+    const filename = context.filename.replaceAll("\\", "/");
+    const basename = filename.slice(filename.lastIndexOf("/") + 1);
     const extension = /(?:\.d\.[cm]?ts|\.(?:[cm]?[jt]s|[jt]sx))$/u.exec(basename)?.[0];
 
     if (extension === undefined) {
@@ -199,7 +199,7 @@ export const filenameMatchesExportRule: TSESLint.RuleModule<string> = {
     const stem = basename.slice(0, -extension.length);
 
     if (
-      stem === 'index' ||
+      stem === "index" ||
       Object.hasOwn(frameworkFilenames, stem) ||
       /(?:^|\.)(?:test|spec|stories|story|config)(?:\.|$)/u.test(stem) ||
       /(?:^|\/)(?:__tests__|__mocks__|__stories__|tests?|stories)(?:\/|$)/u.test(filename)
@@ -208,19 +208,19 @@ export const filenameMatchesExportRule: TSESLint.RuleModule<string> = {
     }
 
     return {
-      'Program:exit'(program: ESTree.Program) {
+      "Program:exit"(program: ESTree.Program) {
         reportFilename(context, program, { basename, extension });
       },
     };
   },
   meta: {
     docs: {
-      description: 'Match a module filename to its single public function or component.',
+      description: "Match a module filename to its single public function or component.",
     },
     messages: {
       filenameMatchesExport: 'Name this file "{{expected}}" to match its public callable "{{name}}".',
     },
     schema: [],
-    type: 'suggestion',
+    type: "suggestion",
   },
 };

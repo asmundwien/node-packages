@@ -27,7 +27,7 @@ For lint integration, use the [shared lint policy](../lint/docs/reference.md#for
 To override shared options, use `prettier.config.mjs` as the project's configuration:
 
 ```js
-import config from '@asmundwien/formatting/prettier';
+import config from "@asmundwien/formatting/prettier";
 
 export default {
   ...config,

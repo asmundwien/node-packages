@@ -1,13 +1,13 @@
 /** Ban recognized Vitest and Jest module-mocking calls so tests pass doubles through explicit dependencies.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-module-mocking.ts
 */
-import { AST_NODE_TYPES, TSESLint } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from '../shared/resolve-variable.ts';
+import { resolveVariable } from "../shared/resolve-variable.ts";
 
-import type { ESTree, SourceCode } from '../types.ts';
+import type { ESTree, SourceCode } from "../types.ts";
 
-const moduleMockMethods = new Set(['doMock', 'mock', 'unstable_mockModule']);
+const moduleMockMethods = new Set(["doMock", "mock", "unstable_mockModule"]);
 
 const testFrameworkNames = {
   jest: true,
@@ -38,8 +38,8 @@ function isTestFrameworkObject(sourceCode: SourceCode, expression: ESTree.Expres
     if (
       definition.type !== TSESLint.Scope.DefinitionType.ImportBinding ||
       definition.parent.type !== AST_NODE_TYPES.ImportDeclaration ||
-      definition.parent.importKind === 'type' ||
-      (definition.node.type === AST_NODE_TYPES.ImportSpecifier && definition.node.importKind === 'type')
+      definition.parent.importKind === "type" ||
+      (definition.node.type === AST_NODE_TYPES.ImportSpecifier && definition.node.importKind === "type")
     ) {
       return false;
     }
@@ -48,16 +48,16 @@ function isTestFrameworkObject(sourceCode: SourceCode, expression: ESTree.Expres
     const name = importedName(definition.node);
 
     return (
-      (source === 'vitest' && (name === 'vi' || name === 'vitest')) || (source === '@jest/globals' && name === 'jest')
+      (source === "vitest" && (name === "vi" || name === "vitest")) || (source === "@jest/globals" && name === "jest")
     );
   });
 }
 
 function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
   if (
-    !('property' in callee) ||
-    !('object' in callee) ||
-    !('computed' in callee) ||
+    !("property" in callee) ||
+    !("object" in callee) ||
+    !("computed" in callee) ||
     !isTestFrameworkObject(sourceCode, callee.object)
   ) {
     return false;
@@ -67,7 +67,7 @@ function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): bo
 
   const method = callee.computed
     ? property.type === AST_NODE_TYPES.Literal &&
-      (property.value === 'doMock' || property.value === 'mock' || property.value === 'unstable_mockModule')
+      (property.value === "doMock" || property.value === "mock" || property.value === "unstable_mockModule")
       ? property.value
       : null
     : property.type === AST_NODE_TYPES.Identifier
@@ -86,20 +86,20 @@ export const noModuleMockingRule: TSESLint.RuleModule<string> = {
         }
 
         if (isModuleMockCall(context.sourceCode, node.callee)) {
-          context.report({ messageId: 'moduleMock', node });
+          context.report({ messageId: "moduleMock", node });
         }
       },
     };
   },
   meta: {
     docs: {
-      description: 'Disallow Vitest and Jest module mocking; tests must replace dependencies through real interfaces.',
+      description: "Disallow Vitest and Jest module mocking; tests must replace dependencies through real interfaces.",
     },
     messages: {
       moduleMock:
-        'Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.',
+        "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
 };

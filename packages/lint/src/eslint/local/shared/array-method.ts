@@ -1,9 +1,9 @@
-import { AST_NODE_TYPES, ASTUtils } from '@typescript-eslint/utils';
-import { intersectionConstituents, unionConstituents } from 'ts-api-utils';
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
+import { intersectionConstituents, unionConstituents } from "ts-api-utils";
 
-import type { ESTree } from '../types.ts';
-import type { ParserServicesWithTypeInformation } from '@typescript-eslint/utils';
-import type { TypeChecker } from 'typescript';
+import type { ESTree } from "../types.ts";
+import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
+import type { TypeChecker } from "typescript";
 
 /**
 Unwrap syntax-only wrappers when inspecting array methods and accumulator references.

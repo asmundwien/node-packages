@@ -1,11 +1,11 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import { resolveVariable } from './resolve-variable.ts';
+import { resolveVariable } from "./resolve-variable.ts";
 
-import type { ESTree, SourceCode } from '../types.ts';
+import type { ESTree, SourceCode } from "../types.ts";
 
 function isGlobalReflect(sourceCode: SourceCode, expression: ESTree.Expression): boolean {
-  if (expression.type !== AST_NODE_TYPES.Identifier || expression.name !== 'Reflect') {
+  if (expression.type !== AST_NODE_TYPES.Identifier || expression.name !== "Reflect") {
     return false;
   }
 

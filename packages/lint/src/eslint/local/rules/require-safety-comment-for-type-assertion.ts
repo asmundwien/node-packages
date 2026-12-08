@@ -1,10 +1,10 @@
 /** Require a nearby nonempty safety-marker comment for every non-const type assertion, without validating its justification.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/require-safety-comment-for-type-assertion.ts
 */
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { ESTree, SourceCode } from '../types.ts';
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { ESTree, SourceCode } from "../types.ts";
+import type { TSESLint } from "@typescript-eslint/utils";
 
 type TypeAssertion = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -12,21 +12,21 @@ interface SafetyCommentOptions {
   readonly markers?: readonly string[];
 }
 
-const DEFAULT_SAFETY_MARKERS = ['SAFETY'] as const;
+const DEFAULT_SAFETY_MARKERS = ["SAFETY"] as const;
 
 const commentOwnerKinds = new Set([
-  'ExpressionStatement',
-  'PropertyDefinition',
-  'ReturnStatement',
-  'ThrowStatement',
-  'VariableDeclaration',
+  "ExpressionStatement",
+  "PropertyDefinition",
+  "ReturnStatement",
+  "ThrowStatement",
+  "VariableDeclaration",
 ]);
 
 function isConstAssertion(node: TypeAssertion): boolean {
   return (
     node.typeAnnotation.type === AST_NODE_TYPES.TSTypeReference &&
     node.typeAnnotation.typeName.type === AST_NODE_TYPES.Identifier &&
-    node.typeAnnotation.typeName.name === 'const'
+    node.typeAnnotation.typeName.name === "const"
   );
 }
 
@@ -51,9 +51,9 @@ function configuredSafetyMarkers(option: SafetyCommentOptions | undefined): read
 }
 
 function markerPattern(markers: readonly string[]): RegExp {
-  const alternation = markers.map((marker) => marker.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)).join('|');
+  const alternation = markers.map((marker) => marker.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)).join("|");
 
-  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(?:${alternation})\s*:\s*\S`, 'u');
+  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(?:${alternation})\s*:\s*\S`, "u");
 }
 
 function hasSafetyJustificationBefore(
@@ -119,7 +119,7 @@ export const requireSafetyCommentForTypeAssertionRule: TSESLint.RuleModule<strin
 
       context.report({
         data: { marker: markers[0] ?? DEFAULT_SAFETY_MARKERS[0] },
-        messageId: 'missingSafetyComment',
+        messageId: "missingSafetyComment",
         node,
       });
     }
@@ -130,28 +130,28 @@ export const requireSafetyCommentForTypeAssertionRule: TSESLint.RuleModule<strin
     };
   },
   meta: {
-    defaultOptions: [{ markers: ['SAFETY'] }],
+    defaultOptions: [{ markers: ["SAFETY"] }],
     docs: {
-      description: 'Require a nearby SAFETY comment for every TypeScript type assertion except const assertions.',
+      description: "Require a nearby SAFETY comment for every TypeScript type assertion except const assertions.",
     },
     messages: {
       missingSafetyComment:
-        'This type assertion has no `{{marker}}:` justification. State the checked invariant immediately before the assertion or its containing statement.',
+        "This type assertion has no `{{marker}}:` justification. State the checked invariant immediately before the assertion or its containing statement.",
     },
     schema: [
       {
         additionalProperties: false,
         properties: {
           markers: {
-            items: { minLength: 1, type: 'string' },
+            items: { minLength: 1, type: "string" },
             minItems: 1,
-            type: 'array',
+            type: "array",
             uniqueItems: true,
           },
         },
-        type: 'object',
+        type: "object",
       },
     ],
-    type: 'problem',
+    type: "problem",
   },
 };

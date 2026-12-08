@@ -1,16 +1,16 @@
 /** Reject copies of growing reducer accumulators, including array and object spreads.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-reduce-accumulator-copy.ts
 */
-import { isSymbolFromDefaultLibrary } from '@typescript-eslint/type-utils';
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
-import { isNodeFlagSet } from 'ts-api-utils';
-import ts from 'typescript';
+import { isSymbolFromDefaultLibrary } from "@typescript-eslint/type-utils";
+import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
+import { isNodeFlagSet } from "ts-api-utils";
+import ts from "typescript";
 
-import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from '../shared/array-method.ts';
-import { createRule } from '../shared/create-rule.ts';
+import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from "../shared/array-method.ts";
+import { createRule } from "../shared/create-rule.ts";
 
-import type { ESTree } from '../types.ts';
-import type { ParserServicesWithTypeInformation } from '@typescript-eslint/utils';
+import type { ESTree } from "../types.ts";
+import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
 
 const maximumReduceArguments = 2;
 
@@ -49,7 +49,7 @@ function enclosingReducer(
         firstArgument === undefined ||
         method === null ||
         owner.arguments.length > maximumReduceArguments ||
-        (method.name !== 'reduce' && method.name !== 'reduceRight') ||
+        (method.name !== "reduce" && method.name !== "reduceRight") ||
         unwrapArrayExpression(firstArgument) !== callback ||
         !isKnownArrayExpression(services, checker, method.object)
       ) {
@@ -148,7 +148,7 @@ export const noReduceAccumulatorCopyRule = createRule({
 
         let isAccumulatorCopy = false;
 
-        if (method.name === 'assign' && isBuiltinConstructor(services, method.object, 'ObjectConstructor')) {
+        if (method.name === "assign" && isBuiltinConstructor(services, method.object, "ObjectConstructor")) {
           const [target] = node.arguments;
 
           if (target !== undefined && unwrapArrayExpression(target).type === AST_NODE_TYPES.ObjectExpression) {
@@ -161,17 +161,17 @@ export const noReduceAccumulatorCopyRule = createRule({
               }
             }
           }
-        } else if (method.name === 'from' && isBuiltinConstructor(services, method.object, 'ArrayConstructor')) {
+        } else if (method.name === "from" && isBuiltinConstructor(services, method.object, "ArrayConstructor")) {
           const [source] = node.arguments;
           isAccumulatorCopy = source !== undefined && isAccumulatorReference(services, source, accumulator);
-        } else if (['concat', 'slice', 'toSpliced', 'toSorted', 'toReversed', 'with'].includes(method.name)) {
+        } else if (["concat", "slice", "toSpliced", "toSorted", "toReversed", "with"].includes(method.name)) {
           isAccumulatorCopy =
             isKnownArrayExpression(services, checker, method.object) &&
             isAccumulatorReference(services, method.object, accumulator);
         }
 
         if (isAccumulatorCopy) {
-          context.report({ messageId: 'accumulatorCopy', node });
+          context.report({ messageId: "accumulatorCopy", node });
         }
       },
       SpreadElement(node) {
@@ -185,7 +185,7 @@ export const noReduceAccumulatorCopyRule = createRule({
         const accumulator = enclosingReducer(services, checker, node);
 
         if (accumulator !== undefined && isAccumulatorReference(services, node.argument, accumulator)) {
-          context.report({ messageId: 'accumulatorCopy', node });
+          context.report({ messageId: "accumulatorCopy", node });
         }
       },
     };
@@ -194,15 +194,15 @@ export const noReduceAccumulatorCopyRule = createRule({
     defaultOptions: [],
     docs: {
       description:
-        'Disallow copying growing array reducer accumulators with spreads, Object.assign, Array.from, or array copy methods.',
+        "Disallow copying growing array reducer accumulators with spreads, Object.assign, Array.from, or array copy methods.",
       requiresTypeChecking: true,
     },
     messages: {
       accumulatorCopy:
-        'Do not copy the reducer accumulator on every iteration; growing copies can cause quadratic work. Mutate a fresh, locally owned accumulator and return it, or use an iterator pipeline/flatMap.',
+        "Do not copy the reducer accumulator on every iteration; growing copies can cause quadratic work. Mutate a fresh, locally owned accumulator and return it, or use an iterator pipeline/flatMap.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
-  name: 'no-reduce-accumulator-copy',
+  name: "no-reduce-accumulator-copy",
 });

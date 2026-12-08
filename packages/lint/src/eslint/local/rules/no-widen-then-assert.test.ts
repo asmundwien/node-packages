@@ -1,18 +1,18 @@
-import { RuleTester, typedRuleTesterConfig } from '../test/typed-rule-tester.ts';
+import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
 
-import { noWidenThenAssertRule } from './no-widen-then-assert.ts';
+import { noWidenThenAssertRule } from "./no-widen-then-assert.ts";
 
 const tester = new RuleTester(typedRuleTesterConfig);
-const error = { messageId: 'widenThenAssert' as const };
+const error = { messageId: "widenThenAssert" as const };
 
-tester.run('no-widen-then-assert', noWidenThenAssertRule, {
+tester.run("no-widen-then-assert", noWidenThenAssertRule, {
   invalid: [
     {
-      code: 'type Known<Value> = Value; declare const source: Known<string>; const widened: unknown = source; const parsed = widened as string;',
+      code: "type Known<Value> = Value; declare const source: Known<string>; const widened: unknown = source; const parsed = widened as string;",
       errors: [error],
     },
     {
-      code: 'function parse(source: string) { const widened: unknown = source; return widened as string; }',
+      code: "function parse(source: string) { const widened: unknown = source; return widened as string; }",
       errors: [error],
     },
     { code: 'const widened: unknown = "first", parsed = widened as string;', errors: [error] },
@@ -25,7 +25,7 @@ tester.run('no-widen-then-assert', noWidenThenAssertRule, {
       errors: [error],
     },
     {
-      code: 'type Model = { readonly id: string }; declare const source: Model; const widened: object = source; const parsed = widened as Model;',
+      code: "type Model = { readonly id: string }; declare const source: Model; const widened: object = source; const parsed = widened as Model;",
       errors: [error],
     },
     {
@@ -59,7 +59,7 @@ tester.run('no-widen-then-assert', noWidenThenAssertRule, {
     { code: 'const widened = { id: "first" } as unknown; const parsed = widened as { id: string };', errors: [error] },
     { code: 'const widened: any = { id: "first" }; const parsed = widened as { id: string };', errors: [error] },
     {
-      code: 'declare function read(): { id: string }; const widened: unknown = read(); const parsed = widened as { id: string };',
+      code: "declare function read(): { id: string }; const widened: unknown = read(); const parsed = widened as { id: string };",
       errors: [error],
     },
     {
@@ -72,18 +72,18 @@ tester.run('no-widen-then-assert', noWidenThenAssertRule, {
     'type Label = string; const label: Label = "ready"; const ready = label as "ready";',
     'const label = "ready" as string; const ready = label as "ready";',
     `const label: \`label:\${string}\` = "label:ready"; const ready = label as "label:ready";`,
-    'declare const input: unknown; const parsed = input as { id: string };',
-    'declare const input: unknown; const widened: unknown = input; const parsed = widened as string;',
-    'declare const input: any; const widened: unknown = input; const parsed = widened as string;',
-    'declare const input: object; const widened: unknown = input; const parsed = widened as { id: string };',
-    'declare const input: Record<string, unknown>; const widened: unknown = input; const parsed = widened as { id: string };',
+    "declare const input: unknown; const parsed = input as { id: string };",
+    "declare const input: unknown; const widened: unknown = input; const parsed = widened as string;",
+    "declare const input: any; const widened: unknown = input; const parsed = widened as string;",
+    "declare const input: object; const widened: unknown = input; const parsed = widened as { id: string };",
+    "declare const input: Record<string, unknown>; const widened: unknown = input; const parsed = widened as { id: string };",
     'const source = { id: "first" }; const widened: unknown = source;',
     'const widened: unknown = "outer"; function parse(widened: unknown) { return widened as string; }',
     'const widened: object = { id: "first" }; const parsed = widened as string;',
     'const widened: Record<string, unknown> = { id: "first" }; const parsed = widened as Record<string, unknown>;',
     'const widened: unknown = { id: "first" }; const parsed = widened as any;',
     'let widened: unknown = { id: "first" }; widened = readInput(); const parsed = widened as { id: string };',
-    'type Invalid = Invalid; declare const source: Invalid; const widened: unknown = source; const parsed = widened as string;',
-    'function parse<Value>(source: Value) { const widened: unknown = source; return widened as string; }',
+    "type Invalid = Invalid; declare const source: Invalid; const widened: unknown = source; const parsed = widened as string;",
+    "function parse<Value>(source: Value) { const widened: unknown = source; return widened as string; }",
   ],
 });

@@ -1,11 +1,11 @@
-import { AST_NODE_TYPES, TSESLint } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from '../../shared/resolve-variable.ts';
+import { resolveVariable } from "../../shared/resolve-variable.ts";
 
-import type { ESTree, SourceCode } from '../../types.ts';
+import type { ESTree, SourceCode } from "../../types.ts";
 
 export function isStringLiteral(node: ESTree.Node | null | undefined): node is ESTree.StringLiteral {
-  return node?.type === AST_NODE_TYPES.Literal && typeof node.value === 'string';
+  return node?.type === AST_NODE_TYPES.Literal && typeof node.value === "string";
 }
 
 function isEffectMatchImport(sourceCode: SourceCode, identifier: ESTree.Identifier): boolean {
@@ -19,7 +19,7 @@ function isEffectMatchImport(sourceCode: SourceCode, identifier: ESTree.Identifi
     if (
       definition.type !== TSESLint.Scope.DefinitionType.ImportBinding ||
       definition.parent.type !== AST_NODE_TYPES.ImportDeclaration ||
-      definition.parent.importKind === 'type'
+      definition.parent.importKind === "type"
     ) {
       return false;
     }
@@ -27,16 +27,16 @@ function isEffectMatchImport(sourceCode: SourceCode, identifier: ESTree.Identifi
     const { node, parent } = definition;
 
     if (node.type === AST_NODE_TYPES.ImportNamespaceSpecifier) {
-      return parent.source.value === 'effect/Match';
+      return parent.source.value === "effect/Match";
     }
 
-    if (node.type !== AST_NODE_TYPES.ImportSpecifier || node.importKind === 'type') {
+    if (node.type !== AST_NODE_TYPES.ImportSpecifier || node.importKind === "type") {
       return false;
     }
 
     const importedName = node.imported.type === AST_NODE_TYPES.Identifier ? node.imported.name : node.imported.value;
 
-    return parent.source.value === 'effect' && importedName === 'Match';
+    return parent.source.value === "effect" && importedName === "Match";
   });
 }
 
@@ -54,7 +54,7 @@ export function isMatchPatternObject(sourceCode: SourceCode, node: ESTree.Object
     callee.object.type === AST_NODE_TYPES.Identifier &&
     !callee.computed &&
     callee.property.type === AST_NODE_TYPES.Identifier &&
-    (callee.property.name === 'when' || callee.property.name === 'not') &&
+    (callee.property.name === "when" || callee.property.name === "not") &&
     isEffectMatchImport(sourceCode, callee.object)
   );
 }

@@ -1,4 +1,4 @@
-import { isTypeAnyType, isTypeNeverType, isTypeUnknownType } from '@typescript-eslint/type-utils';
+import { isTypeAnyType, isTypeNeverType, isTypeUnknownType } from "@typescript-eslint/type-utils";
 import {
   isIntrinsicErrorType,
   isIntrinsicNonPrimitiveType,
@@ -6,17 +6,17 @@ import {
   isSymbolFlagSet,
   isTypeParameter,
   unionConstituents,
-} from 'ts-api-utils';
-import { SymbolFlags, TypeFlags } from 'typescript';
+} from "ts-api-utils";
+import { SymbolFlags, TypeFlags } from "typescript";
 
-import type ts from 'typescript';
+import type ts from "typescript";
 
 const UNSAFE_DICTIONARY_VALUE = {
-  ANY: 'any',
-  EMPTY_OBJECT: 'empty-object',
-  OBJECT: 'object',
-  UNION: 'union',
-  UNKNOWN: 'unknown',
+  ANY: "any",
+  EMPTY_OBJECT: "empty-object",
+  OBJECT: "object",
+  UNION: "union",
+  UNKNOWN: "unknown",
 } as const;
 
 type UnsafeDictionaryValue = (typeof UNSAFE_DICTIONARY_VALUE)[keyof typeof UNSAFE_DICTIONARY_VALUE];

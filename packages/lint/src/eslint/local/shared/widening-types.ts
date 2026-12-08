@@ -1,15 +1,15 @@
-import { isTypeAnyType, isTypeNeverType, isTypeUnknownType } from '@typescript-eslint/type-utils';
-import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType, isObjectType, isTypeParameter } from 'ts-api-utils';
+import { isTypeAnyType, isTypeNeverType, isTypeUnknownType } from "@typescript-eslint/type-utils";
+import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType, isObjectType, isTypeParameter } from "ts-api-utils";
 
-import { classifyUnsafeDictionary } from './classify-unsafe-dictionary.ts';
+import { classifyUnsafeDictionary } from "./classify-unsafe-dictionary.ts";
 
-import type ts from 'typescript';
+import type ts from "typescript";
 
 const WIDENING_TARGET = {
-  ANY: 'any',
-  OBJECT: 'object',
-  OPEN_DICTIONARY: 'open dictionary',
-  UNKNOWN: 'unknown',
+  ANY: "any",
+  OBJECT: "object",
+  OPEN_DICTIONARY: "open dictionary",
+  UNKNOWN: "unknown",
 } as const;
 
 type WideningTarget = (typeof WIDENING_TARGET)[keyof typeof WIDENING_TARGET];

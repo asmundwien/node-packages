@@ -1,11 +1,11 @@
-import { RuleTester } from '../test/rule-tester.ts';
+import { RuleTester } from "../test/rule-tester.ts";
 
-import { noModuleMockingRule } from './no-module-mocking.ts';
+import { noModuleMockingRule } from "./no-module-mocking.ts";
 
 const tester = new RuleTester();
-const error = { messageId: 'moduleMock' };
+const error = { messageId: "moduleMock" };
 
-tester.run('no-module-mocking', noModuleMockingRule, {
+tester.run("no-module-mocking", noModuleMockingRule, {
   invalid: [
     { code: "vi.mock('./user-store');", errors: [error] },
     { code: "jest.mock('./user-store');", errors: [error] },
@@ -41,19 +41,19 @@ tester.run('no-module-mocking', noModuleMockingRule, {
     },
   ],
   valid: [
-    'const store = new InMemoryUserStore();',
+    "const store = new InMemoryUserStore();",
     "vi.spyOn(store, 'save');",
-    'const vi = { mock() {} }; vi.mock();',
-    'function test(jest: { mock(): void }) { jest.mock(); }',
+    "const vi = { mock() {} }; vi.mock();",
+    "function test(jest: { mock(): void }) { jest.mock(); }",
     "import { vi as localVi } from './helpers'; localVi.mock('./module');",
-    'const vitest = { mock() {} }; vitest.mock();',
-    'function test(vitest: { mock(): void }) { vitest.mock(); }',
+    "const vitest = { mock() {} }; vitest.mock();",
+    "function test(vitest: { mock(): void }) { vitest.mock(); }",
     "import { vitest as testApi } from './helpers'; testApi.mock('./module');",
     "import type { vitest as testApi } from 'vitest'; testApi.mock('./module');",
     "import { type vi as testApi } from 'vitest'; testApi.mock('./module');",
     "import { vi as testApi } from 'vitest'; function test(testApi) { testApi.mock('./module'); }",
-    'const vi = { mock() {} }; function test() { type vi = {}; vi.mock(); }',
-    'const vitest = { mock() {} }; function test<vitest>() { vitest.mock(); }',
+    "const vi = { mock() {} }; function test() { type vi = {}; vi.mock(); }",
+    "const vitest = { mock() {} }; function test<vitest>() { vitest.mock(); }",
     "import { vitest as testApi } from 'vitest'; function test(testApi) { type testApi = {}; testApi.mock('./module'); }",
     "import type { vi } from 'vitest'; const vi = { mock() {} }; vi.mock();",
   ],

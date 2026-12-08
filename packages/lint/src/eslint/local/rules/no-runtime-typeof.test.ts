@@ -1,15 +1,15 @@
-import { RuleTester } from '../test/rule-tester.ts';
+import { RuleTester } from "../test/rule-tester.ts";
 
-import { noRuntimeTypeofRule } from './no-runtime-typeof.ts';
+import { noRuntimeTypeofRule } from "./no-runtime-typeof.ts";
 
 const tester = new RuleTester();
-const error = { messageId: 'runtimeTypeof' };
+const error = { messageId: "runtimeTypeof" };
 const allowInTypeGuards = [{ allowInTypeGuards: true }] as const;
 
-tester.run('no-runtime-typeof', noRuntimeTypeofRule, {
+tester.run("no-runtime-typeof", noRuntimeTypeofRule, {
   invalid: [
     { code: 'if (typeof input === "string") use(input);', errors: [error] },
-    { code: 'if (typeof input === undefined) use(input);', errors: [error] },
+    { code: "if (typeof input === undefined) use(input);", errors: [error] },
     {
       code: 'function isString(value: unknown): value is string { return typeof value === "string"; }',
       errors: [error],
@@ -30,7 +30,7 @@ tester.run('no-runtime-typeof', noRuntimeTypeofRule, {
     'const hasStorage = typeof localStorage !== "undefined";',
     'if (typeof globalThis.crypto === "undefined") throw new Error("no crypto");',
     'const missing = "undefined" === typeof process;',
-    'const value = input;',
+    "const value = input;",
     {
       code: 'function isString(value: unknown): value is string { return typeof value === "string"; }',
       options: allowInTypeGuards,
