@@ -13,34 +13,6 @@ const directory = path.join(tmpdir(), `colocated-unit-tests-${randomUUID()}`);
 const tester = new RuleTester();
 const code = 'test("works", () => {});';
 
-function registerCheckoutAncestorTests(ancestor: string): void {
-  const cwd = path.join(directory, ancestor, "project");
-  const projectTester = new RuleTester();
-
-  const projectRule: typeof requireColocatedUnitTestsRule = {
-    ...requireColocatedUnitTestsRule,
-    create(context) {
-      return requireColocatedUnitTestsRule.create({
-        ...context,
-        cwd,
-        filename: context.filename,
-        report(descriptor) {
-          context.report(descriptor);
-        },
-        sourceCode: context.sourceCode,
-      });
-    },
-  };
-
-  projectTester.run("require-colocated-unit-tests", projectRule, {
-    invalid: [{ code, errors: [{ messageId: "colocate" }], filename: path.join(cwd, "src", "missing.test.ts") }],
-    valid: [
-      { code, filename: path.join(cwd, "integration", "workflow.test.ts") },
-      { code, filename: path.join(cwd, "e2e", "workflow.test.ts") },
-    ],
-  });
-}
-
 describe("colocated unit tests", () => {
   beforeAll(async () => {
     await mkdir(directory);
@@ -62,13 +34,7 @@ describe("colocated unit tests", () => {
     valid: [
       { code, filename: path.join(directory, "invoice.test.ts") },
       { code, filename: path.join(directory, "card.test.ts") },
-      { code, filename: path.join(directory, "integration", "workflow.test.ts") },
-      { code, filename: path.join(directory, "e2e", "checkout.test.ts") },
       { code, filename: path.join(directory, "source.ts") },
     ],
-  });
-
-  describe.each(["integration", "e2e"])("%s checkout ancestor", (ancestor) => {
-    registerCheckoutAncestorTests(ancestor);
   });
 });

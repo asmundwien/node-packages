@@ -24,7 +24,7 @@ export const localRules = {
   // [standardization] Export local declarations at their definitions so visibility changes do not require a separate export list edit.
   "local/prefer-direct-named-exports": ["error", ...localRulesOptions["local/prefer-direct-named-exports"]],
 
-  // [standardization] Place unit tests beside their source while integration and E2E roots retain cross-module scenarios.
+  // [standardization] Require tests to use the .test suffix beside their source file.
   "local/require-colocated-unit-tests": ["error", ...localRulesOptions["local/require-colocated-unit-tests"]],
 
   // [enforcement-integrity] Require a nearby nonempty SAFETY justification for every non-const type assertion.

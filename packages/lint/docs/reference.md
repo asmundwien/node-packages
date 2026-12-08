@@ -125,7 +125,7 @@ Requires finite string unions and tuple-derived domains to use a module-level UP
 
 ### local/require-colocated-unit-tests
 
-Requires a sibling source file with the same basename for `.test.*` and `.spec.*` unit-test files. Paths containing `integration` or `e2e` directories are exempt from the sibling-source requirement.
+Requires `.test.*` files to have a sibling source file with the same basename in every directory. Rejects `.spec.*` test files.
 
 ### local/require-safety-comment-for-type-assertion
 

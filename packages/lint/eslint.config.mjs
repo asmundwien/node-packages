@@ -132,14 +132,6 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/rules/require-colocated-unit-tests.test.ts"],
-    name: "lint/local/require-colocated-unit-tests-tests",
-    rules: {
-      // [architectural-prevention] Off (compatibility): The reviewed registerCheckoutAncestorTests helper only registers cases, like tester.run; unrelated collection setup still requires hooks.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["tester.run", "registerCheckoutAncestorTests"] }],
-    },
-  },
-  {
     files: ["src/eslint/local/rules/require-colocated-unit-tests.ts"],
     name: "lint/local/require-colocated-unit-tests",
     rules: {
