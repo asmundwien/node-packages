@@ -21,10 +21,19 @@ tester.run("no-module-mocking", noModuleMockingRule, {
     { code: "function test<vi>() { vi.mock('./module'); }", errors: [error] },
     { code: "import type { vi } from './types'; vi.mock('./module');", errors: [error] },
     { code: "import { type vi } from './types'; vi.mock('./module');", errors: [error] },
-    { code: "import { vi as testApi } from 'vitest'; function test() { type testApi = {}; testApi.mock('./module'); }", errors: [error] },
-    { code: "import { vitest as testApi } from 'vitest'; function test<testApi>() { testApi.mock('./module'); }", errors: [error] },
+    {
+      code: "import { vi as testApi } from 'vitest'; function test() { type testApi = {}; testApi.mock('./module'); }",
+      errors: [error],
+    },
+    {
+      code: "import { vitest as testApi } from 'vitest'; function test<testApi>() { testApi.mock('./module'); }",
+      errors: [error],
+    },
     { code: "type vitest = {}; vitest.mock('./module');", errors: [error] },
-    { code: "import { vitest } from 'vitest'; function test() { interface vitest {} vitest.mock('./module'); }", errors: [error] },
+    {
+      code: "import { vitest } from 'vitest'; function test() { interface vitest {} vitest.mock('./module'); }",
+      errors: [error],
+    },
     { code: "type jest = {}; jest.mock('./module');", errors: [error] },
     {
       code: "import { jest } from '@jest/globals'; jest.mock('./user-store');",

@@ -5,27 +5,27 @@
   "sources": [
     {
       "source": "asmundwien/agentic:architecture-and-design/skills",
-      "skills": ["*"]
+      "skills": ["*"],
     },
     {
       "source": "asmundwien/agentic:code-quality/skills",
-      "skills": ["*"]
+      "skills": ["*"],
     },
     {
       "source": "asmundwien/agentic:debugging/skills",
-      "skills": ["*"]
+      "skills": ["*"],
     },
     {
       "source": "asmundwien/agentic:documentation/skills",
-      "skills": ["*"]
+      "skills": ["*"],
     },
     {
       "source": "asmundwien/agentic:node/skills",
-      "skills": ["*"]
+      "skills": ["*"],
     },
     {
       "source": "asmundwien/agentic:version-control/skills",
-      "skills": ["*"]
-    }
-  ]
+      "skills": ["*"],
+    },
+  ],
 }

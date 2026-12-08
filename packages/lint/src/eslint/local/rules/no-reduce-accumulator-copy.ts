@@ -6,11 +6,7 @@ import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { isNodeFlagSet } from "ts-api-utils";
 import ts from "typescript";
 
-import {
-  arrayMethodTarget,
-  isKnownArrayExpression,
-  unwrapArrayExpression,
-} from "../shared/array-method.ts";
+import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from "../shared/array-method.ts";
 import { createRule } from "../shared/create-rule.ts";
 
 import type { ESTree } from "../types.ts";
@@ -23,33 +19,47 @@ function enclosingReducer(
   checker: ts.TypeChecker,
   node: ESTree.Node,
 ): ts.Symbol | undefined {
-  if (node.type === AST_NODE_TYPES.Program) {return undefined;}
+  if (node.type === AST_NODE_TYPES.Program) {
+    return undefined;
+  }
 
-  let {parent} = node;
+  let { parent } = node;
 
   while (parent.type !== AST_NODE_TYPES.Program) {
-    if (parent.type === AST_NODE_TYPES.FunctionDeclaration) {return undefined;}
+    if (parent.type === AST_NODE_TYPES.FunctionDeclaration) {
+      return undefined;
+    }
 
     if (parent.type === AST_NODE_TYPES.ArrowFunctionExpression || parent.type === AST_NODE_TYPES.FunctionExpression) {
       const callback = parent;
       let owner = callback.parent;
 
-      while (owner.type !== AST_NODE_TYPES.Program && unwrapArrayExpression(owner) === callback) {owner = owner.parent;}
+      while (owner.type !== AST_NODE_TYPES.Program && unwrapArrayExpression(owner) === callback) {
+        owner = owner.parent;
+      }
 
-      if (owner.type !== AST_NODE_TYPES.CallExpression) {return undefined;}
+      if (owner.type !== AST_NODE_TYPES.CallExpression) {
+        return undefined;
+      }
 
       const method = arrayMethodTarget(owner.callee);
       const [firstArgument] = owner.arguments;
 
       if (
-        firstArgument === undefined || method === null || owner.arguments.length > maximumReduceArguments ||
+        firstArgument === undefined ||
+        method === null ||
+        owner.arguments.length > maximumReduceArguments ||
         (method.name !== "reduce" && method.name !== "reduceRight") ||
         unwrapArrayExpression(firstArgument) !== callback ||
         !isKnownArrayExpression(services, checker, method.object)
-      ) {return undefined;}
+      ) {
+        return undefined;
+      }
 
       const [firstParameter] = callback.params;
-      const accumulatorParameter = firstParameter?.type === AST_NODE_TYPES.AssignmentPattern ? firstParameter.left : firstParameter;
+
+      const accumulatorParameter =
+        firstParameter?.type === AST_NODE_TYPES.AssignmentPattern ? firstParameter.left : firstParameter;
 
       return accumulatorParameter?.type === AST_NODE_TYPES.Identifier
         ? services.getSymbolAtLocation(accumulatorParameter)
@@ -65,8 +75,10 @@ function enclosingReducer(
 function constInitializer(symbol: ts.Symbol): ts.Expression | undefined {
   const declaration = symbol.valueDeclaration;
 
-  return declaration !== undefined && ts.isVariableDeclaration(declaration) &&
-    ts.isIdentifier(declaration.name) && ts.isVariableDeclarationList(declaration.parent) &&
+  return declaration !== undefined &&
+    ts.isVariableDeclaration(declaration) &&
+    ts.isIdentifier(declaration.name) &&
+    ts.isVariableDeclarationList(declaration.parent) &&
     isNodeFlagSet(declaration.parent, ts.NodeFlags.Const)
     ? declaration.initializer
     : undefined;
@@ -83,29 +95,33 @@ function isAccumulatorReference(
   for (;;) {
     const expression = unwrapArrayExpression(current);
 
-    if (expression.type !== AST_NODE_TYPES.Identifier) {return false;}
+    if (expression.type !== AST_NODE_TYPES.Identifier) {
+      return false;
+    }
 
     const symbol = services.getSymbolAtLocation(expression);
 
-    if (symbol === undefined || visited.has(symbol)) {return false;}
+    if (symbol === undefined || visited.has(symbol)) {
+      return false;
+    }
 
-    if (symbol === accumulator) {return true;}
+    if (symbol === accumulator) {
+      return true;
+    }
 
     visited.add(symbol);
 
     const initializer = constInitializer(symbol);
 
-    if (initializer === undefined) {return false;}
+    if (initializer === undefined) {
+      return false;
+    }
 
     current = services.tsNodeToESTreeNodeMap.get(initializer);
   }
 }
 
-function isBuiltinConstructor(
-  services: ParserServicesWithTypeInformation,
-  node: ESTree.Node,
-  name: string,
-): boolean {
+function isBuiltinConstructor(services: ParserServicesWithTypeInformation, node: ESTree.Node, name: string): boolean {
   const symbol = services.getTypeAtLocation(node).getSymbol();
 
   return symbol?.getName() === name && isSymbolFromDefaultLibrary(services.program, symbol);
@@ -120,11 +136,15 @@ export const noReduceAccumulatorCopyRule = createRule({
       CallExpression(node) {
         const method = arrayMethodTarget(node.callee);
 
-        if (method === null) {return;}
+        if (method === null) {
+          return;
+        }
 
         const accumulator = enclosingReducer(services, checker, node);
 
-        if (accumulator === undefined) {return;}
+        if (accumulator === undefined) {
+          return;
+        }
 
         let isAccumulatorCopy = false;
 
@@ -145,14 +165,22 @@ export const noReduceAccumulatorCopyRule = createRule({
           const [source] = node.arguments;
           isAccumulatorCopy = source !== undefined && isAccumulatorReference(services, source, accumulator);
         } else if (["concat", "slice", "toSpliced", "toSorted", "toReversed", "with"].includes(method.name)) {
-          isAccumulatorCopy = isKnownArrayExpression(services, checker, method.object) &&
+          isAccumulatorCopy =
+            isKnownArrayExpression(services, checker, method.object) &&
             isAccumulatorReference(services, method.object, accumulator);
         }
 
-        if (isAccumulatorCopy) {context.report({ messageId: "accumulatorCopy", node });}
+        if (isAccumulatorCopy) {
+          context.report({ messageId: "accumulatorCopy", node });
+        }
       },
       SpreadElement(node) {
-        if (node.parent.type !== AST_NODE_TYPES.ArrayExpression && node.parent.type !== AST_NODE_TYPES.ObjectExpression) {return;}
+        if (
+          node.parent.type !== AST_NODE_TYPES.ArrayExpression &&
+          node.parent.type !== AST_NODE_TYPES.ObjectExpression
+        ) {
+          return;
+        }
 
         const accumulator = enclosingReducer(services, checker, node);
 
@@ -165,11 +193,13 @@ export const noReduceAccumulatorCopyRule = createRule({
   meta: {
     defaultOptions: [],
     docs: {
-      description: "Disallow copying growing array reducer accumulators with spreads, Object.assign, Array.from, or array copy methods.",
+      description:
+        "Disallow copying growing array reducer accumulators with spreads, Object.assign, Array.from, or array copy methods.",
       requiresTypeChecking: true,
     },
     messages: {
-      accumulatorCopy: "Do not copy the reducer accumulator on every iteration; growing copies can cause quadratic work. Mutate a fresh, locally owned accumulator and return it, or use an iterator pipeline/flatMap.",
+      accumulatorCopy:
+        "Do not copy the reducer accumulator on every iteration; growing copies can cause quadratic work. Mutate a fresh, locally owned accumulator and return it, or use an iterator pipeline/flatMap.",
     },
     schema: [],
     type: "problem",

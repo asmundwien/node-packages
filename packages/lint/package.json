@@ -46,6 +46,7 @@
     "@typescript-eslint/type-utils": "8.74.0",
     "@typescript-eslint/utils": "8.74.0",
     "@vitest/eslint-plugin": "1.6.28",
+    "eslint-config-prettier": "10.1.9",
     "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-import-x": "4.18.1",
     "eslint-plugin-n": "18.5.0",

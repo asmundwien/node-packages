@@ -1,7 +1,8 @@
 # @asmundwien/node-packages
 
-Shared ESLint and TypeScript configurations for `@asmundwien` projects:
+Shared ESLint, TypeScript, and Prettier configurations for `@asmundwien` projects:
 
+- [@asmundwien/formatting](packages/formatting/README.md)
 - [@asmundwien/lint](packages/lint/README.md)
 - [@asmundwien/tsconfig](packages/tsconfig/README.md)
 

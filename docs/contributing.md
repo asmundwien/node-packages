@@ -7,6 +7,7 @@ Use the pnpm version in [package.json](../package.json). `pnpm install --frozen-
 Run from the repository root:
 
 ```sh
+pnpm format:check
 pnpm lint:check
 pnpm typecheck
 pnpm test
@@ -15,7 +16,7 @@ pnpm package-manifests:check
 pnpm github-actions:check
 ```
 
-`pnpm lint` and `pnpm package-manifests` apply fixes. See [package.json](../package.json) for all scripts and [Process](./process.md) for action updates.
+`pnpm format`, `pnpm lint`, and `pnpm package-manifests` apply fixes. Formatting uses the shared [formatting package](../packages/formatting/README.md) across the workspace. See [package.json](../package.json) for all scripts and [Process](./process.md) for action updates.
 
 ## Skills
 

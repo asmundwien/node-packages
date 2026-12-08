@@ -5,7 +5,9 @@ import { resolveVariable } from "./resolve-variable.ts";
 import type { ESTree, SourceCode } from "../types.ts";
 
 function isGlobalReflect(sourceCode: SourceCode, expression: ESTree.Expression): boolean {
-  if (expression.type !== AST_NODE_TYPES.Identifier || expression.name !== "Reflect") {return false;}
+  if (expression.type !== AST_NODE_TYPES.Identifier || expression.name !== "Reflect") {
+    return false;
+  }
 
   const variable = resolveVariable(sourceCode, expression);
 
@@ -20,9 +22,11 @@ export function isGlobalReflectMethodCall(
   callee: ESTree.Expression,
   methodName: string,
 ): boolean {
-  if (callee.type !== AST_NODE_TYPES.MemberExpression || !isGlobalReflect(sourceCode, callee.object)) {return false;}
+  if (callee.type !== AST_NODE_TYPES.MemberExpression || !isGlobalReflect(sourceCode, callee.object)) {
+    return false;
+  }
 
-  const {property} = callee;
+  const { property } = callee;
 
   return callee.computed
     ? property.type === AST_NODE_TYPES.Literal && property.value === methodName

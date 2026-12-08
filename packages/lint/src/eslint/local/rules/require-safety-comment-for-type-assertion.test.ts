@@ -8,15 +8,15 @@ const error = { messageId: "missingSafetyComment" };
 tester.run("require-safety-comment-for-type-assertion (custom markers)", requireSafetyCommentForTypeAssertionRule, {
   invalid: [
     {
-          code: "// SAFETY: This marker is not configured.\nconst value = input as User;",
-          errors: [error],
-          options: [{ markers: ["INVARIANT"] }],
-        },
+      code: "// SAFETY: This marker is not configured.\nconst value = input as User;",
+      errors: [error],
+      options: [{ markers: ["INVARIANT"] }],
+    },
     {
-          code: "// INVARIANT:   \nconst value = input as User;",
-          errors: [error],
-          options: [{ markers: ["INVARIANT"] }],
-        },
+      code: "// INVARIANT:   \nconst value = input as User;",
+      errors: [error],
+      options: [{ markers: ["INVARIANT"] }],
+    },
   ],
   valid: [
     {
@@ -45,7 +45,10 @@ tester.run("require-safety-comment-for-type-assertion", requireSafetyCommentForT
     { code: "const first = 1; /* SAFETY: Validated first.\n */\nconst second = input as Admin;", errors: [error] },
     { code: "const first = 1; /* SAFETY: Validated first. */ const second = input as Admin;", errors: [error] },
     { code: "const first = 1; // SAFETY: Validated first.\nexport const second = input as Admin;", errors: [error] },
-    { code: "function parse() { validateFirst(); // SAFETY: Validated first.\nreturn input as Admin; }", errors: [error] },
+    {
+      code: "function parse() { validateFirst(); // SAFETY: Validated first.\nreturn input as Admin; }",
+      errors: [error],
+    },
     { code: "class Example { first = 1; // SAFETY: Validated first.\nsecond = input as Admin; }", errors: [error] },
     {
       code: "// This cast seems fine.\nconst id = value as UserId;",

@@ -16,16 +16,17 @@ const testFrameworkNames = {
 } satisfies Record<string, true>;
 
 function importedName(node: ESTree.Node): string | null {
-  if (node.type !== AST_NODE_TYPES.ImportSpecifier) {return null;}
+  if (node.type !== AST_NODE_TYPES.ImportSpecifier) {
+    return null;
+  }
 
   return node.imported.type === AST_NODE_TYPES.Identifier ? node.imported.name : node.imported.value;
 }
 
-function isTestFrameworkObject(
-  sourceCode: SourceCode,
-  expression: ESTree.Expression,
-): expression is ESTree.Identifier {
-  if (expression.type !== AST_NODE_TYPES.Identifier) {return false;}
+function isTestFrameworkObject(sourceCode: SourceCode, expression: ESTree.Expression): expression is ESTree.Identifier {
+  if (expression.type !== AST_NODE_TYPES.Identifier) {
+    return false;
+  }
 
   const variable = resolveVariable(sourceCode, expression);
 
@@ -46,25 +47,32 @@ function isTestFrameworkObject(
     const source = definition.parent.source.value;
     const name = importedName(definition.node);
 
-    return (source === "vitest" && (name === "vi" || name === "vitest")) || (source === "@jest/globals" && name === "jest");
+    return (
+      (source === "vitest" && (name === "vi" || name === "vitest")) || (source === "@jest/globals" && name === "jest")
+    );
   });
 }
 
 function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
-  if (!("property" in callee) || !("object" in callee) || !("computed" in callee) || !isTestFrameworkObject(sourceCode, callee.object)) {return false;}
+  if (
+    !("property" in callee) ||
+    !("object" in callee) ||
+    !("computed" in callee) ||
+    !isTestFrameworkObject(sourceCode, callee.object)
+  ) {
+    return false;
+  }
 
-  const {property} = callee;
+  const { property } = callee;
 
   const method = callee.computed
-    ? (property.type === AST_NODE_TYPES.Literal &&
-      (property.value === "doMock" ||
-        property.value === "mock" ||
-        property.value === "unstable_mockModule")
+    ? property.type === AST_NODE_TYPES.Literal &&
+      (property.value === "doMock" || property.value === "mock" || property.value === "unstable_mockModule")
       ? property.value
-      : null)
-    : (property.type === AST_NODE_TYPES.Identifier
+      : null
+    : property.type === AST_NODE_TYPES.Identifier
       ? property.name
-      : null);
+      : null;
 
   return method !== null && moduleMockMethods.has(method);
 }
@@ -73,7 +81,9 @@ export const noModuleMockingRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
       CallExpression(node) {
-        if (node.callee.type === AST_NODE_TYPES.Super) {return;}
+        if (node.callee.type === AST_NODE_TYPES.Super) {
+          return;
+        }
 
         if (isModuleMockCall(context.sourceCode, node.callee)) {
           context.report({ messageId: "moduleMock", node });
@@ -82,15 +92,14 @@ export const noModuleMockingRule: TSESLint.RuleModule<string> = {
     };
   },
   meta: {
-      docs: {
-        description:
-          "Disallow Vitest and Jest module mocking; tests must replace dependencies through real interfaces.",
-      },
-      messages: {
-        moduleMock:
-          "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-      },
-      schema: [],
-      type: "problem",
+    docs: {
+      description: "Disallow Vitest and Jest module mocking; tests must replace dependencies through real interfaces.",
     },
+    messages: {
+      moduleMock:
+        "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+    },
+    schema: [],
+    type: "problem",
+  },
 };

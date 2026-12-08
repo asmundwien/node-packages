@@ -4,7 +4,7 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import type { ESTree, SourceCode } from "../types.ts";
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { TSESLint } from "@typescript-eslint/utils";
 
 type TypeAssertion = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -33,28 +33,27 @@ function isConstAssertion(node: TypeAssertion): boolean {
 function configuredSafetyMarkers(option: SafetyCommentOptions | undefined): readonly string[] {
   const configured = option?.markers;
 
-  if (configured === undefined) {return DEFAULT_SAFETY_MARKERS;}
+  if (configured === undefined) {
+    return DEFAULT_SAFETY_MARKERS;
+  }
 
   const markers: string[] = [];
 
   for (const marker of configured) {
     const trimmed = marker.trim();
 
-    if (trimmed.length > 0) {markers.push(trimmed);}
+    if (trimmed.length > 0) {
+      markers.push(trimmed);
+    }
   }
 
   return markers.length > 0 ? markers : DEFAULT_SAFETY_MARKERS;
 }
 
 function markerPattern(markers: readonly string[]): RegExp {
-  const alternation = markers
-    .map((marker) => marker.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`))
-    .join("|");
+  const alternation = markers.map((marker) => marker.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)).join("|");
 
-  return new RegExp(
-    String.raw`(?:^|[^\p{L}\p{N}_])(?:${alternation})\s*:\s*\S`,
-    "u",
-  );
+  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(?:${alternation})\s*:\s*\S`, "u");
 }
 
 function hasSafetyJustificationBefore(
@@ -63,34 +62,34 @@ function hasSafetyJustificationBefore(
   assertion: TypeAssertion,
   pattern: Readonly<RegExp>,
 ): boolean {
-  return sourceCode
-    .getCommentsBefore(owner)
-    .some((comment) => {
-      if (comment.range[1] > assertion.range[0] || !pattern.test(comment.value)) {return false;}
+  return sourceCode.getCommentsBefore(owner).some((comment) => {
+    if (comment.range[1] > assertion.range[0] || !pattern.test(comment.value)) {
+      return false;
+    }
 
-      const previousToken = sourceCode.getTokenBefore(comment);
+    const previousToken = sourceCode.getTokenBefore(comment);
 
-      if (previousToken?.loc.end.line !== comment.loc.start.line) {return true;}
+    if (previousToken?.loc.end.line !== comment.loc.start.line) {
+      return true;
+    }
 
-      let statement: ESTree.Node = assertion;
+    let statement: ESTree.Node = assertion;
 
-      while (statement.type !== AST_NODE_TYPES.Program && !commentOwnerKinds.has(statement.type)) {
-        statement = statement.parent;
-      }
+    while (statement.type !== AST_NODE_TYPES.Program && !commentOwnerKinds.has(statement.type)) {
+      statement = statement.parent;
+    }
 
-      return previousToken.range[1] > statement.range[0];
-    });
+    return previousToken.range[1] > statement.range[0];
+  });
 }
 
-function hasSafetyComment(
-  sourceCode: SourceCode,
-  node: TypeAssertion,
-  pattern: Readonly<RegExp>,
-): boolean {
+function hasSafetyComment(sourceCode: SourceCode, node: TypeAssertion, pattern: Readonly<RegExp>): boolean {
   let current: ESTree.Node = node;
 
   while (current.type !== AST_NODE_TYPES.Program) {
-    if (hasSafetyJustificationBefore(sourceCode, current, node, pattern)) {return true;}
+    if (hasSafetyJustificationBefore(sourceCode, current, node, pattern)) {
+      return true;
+    }
 
     if (commentOwnerKinds.has(current.type)) {
       const exportDeclaration = current.parent;
@@ -114,7 +113,9 @@ export const requireSafetyCommentForTypeAssertionRule: TSESLint.RuleModule<strin
     const pattern = markerPattern(markers);
 
     function checkAssertion(node: TypeAssertion) {
-      if (isConstAssertion(node) || hasSafetyComment(context.sourceCode, node, pattern)) {return;}
+      if (isConstAssertion(node) || hasSafetyComment(context.sourceCode, node, pattern)) {
+        return;
+      }
 
       context.report({
         data: { marker: markers[0] ?? DEFAULT_SAFETY_MARKERS[0] },
@@ -131,8 +132,7 @@ export const requireSafetyCommentForTypeAssertionRule: TSESLint.RuleModule<strin
   meta: {
     defaultOptions: [{ markers: ["SAFETY"] }],
     docs: {
-      description:
-        "Require a nearby SAFETY comment for every TypeScript type assertion except const assertions.",
+      description: "Require a nearby SAFETY comment for every TypeScript type assertion except const assertions.",
     },
     messages: {
       missingSafetyComment:

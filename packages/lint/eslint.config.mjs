@@ -7,16 +7,24 @@ const traversalStatementLimit = 25;
 const compactVisitorLineLimit = 75;
 
 const config = defineConfig(
-
   // [layer] Treat compiler fixtures as test input; covers only typed-rule contract fixtures; excludes executable tests and production code.
-  { ignores: ['src/eslint/local/test/fixtures/**'], name: 'lint/typed-rule-fixtures' },
+  { ignores: ["src/eslint/local/test/fixtures/**"], name: "lint/typed-rule-fixtures" },
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
   }),
-  { files: ["**/*.{ts,tsx,mts,cts}"], name: "lint/project-naming",
+  {
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    name: "lint/project-naming",
     // [standardization] Off (compatibility): This package defines external rule and settings dictionaries throughout its source; quote-required property keys retain their spelling while ordinary identifiers keep baseline naming checks.
-    rules: { "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }] } },
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...ruleOptions.typescript["@typescript-eslint/naming-convention"],
+        { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
+      ],
+    },
+  },
 
   // [layer] Exercise diagnostics and fixes through ESLint; covers native rule-test suites; excludes production code and other test suites.
   {
@@ -50,9 +58,9 @@ const config = defineConfig(
       "@typescript-eslint/naming-convention": [
         "error",
         ...ruleOptions.typescript["@typescript-eslint/naming-convention"].map((option) => {
-            return option.selector === "objectLiteralProperty"
-                ? { ...option, format: [...option.format, "PascalCase"] }
-                : option;
+          return option.selector === "objectLiteralProperty"
+            ? { ...option, format: [...option.format, "PascalCase"] }
+            : option;
         }),
         { format: ["camelCase", "PascalCase"], selector: "objectLiteralMethod" },
         { format: [], modifiers: ["requiresQuotes"], selector: ["objectLiteralMethod", "objectLiteralProperty"] },
@@ -62,7 +70,13 @@ const config = defineConfig(
 
   // [layer] Analyze parser nodes and compiler types; covers rule implementations and shared analysis; excludes tests, runner adapters and policy composition.
   {
-    files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts", "src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts", "src/eslint/local/types.ts"],
+    files: [
+      "src/eslint/local/rules/*.ts",
+      "src/eslint/local/effect/rules/*.ts",
+      "src/eslint/local/shared/*.ts",
+      "src/eslint/local/effect/shared/*.ts",
+      "src/eslint/local/types.ts",
+    ],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-eslint-compatibility",
     rules: {
@@ -70,7 +84,7 @@ const config = defineConfig(
       "@typescript-eslint/prefer-readonly-parameter-types": "off",
 
       // [correctness] Off (compatibility): Native absent-node guards may equate null and undefined; every comparison unrelated to null remains strict.
-      "eqeqeq": ["error", "always", { null: "ignore" }],
+      eqeqeq: ["error", "always", { null: "ignore" }],
 
       // [correctness] Off (compatibility): Native guards may test null together with undefined; eqeqeq still rejects every other coercive comparison.
       "no-eq-null": "off",
@@ -146,7 +160,12 @@ const config = defineConfig(
     name: "lint/node-composition",
     rules: {
       // [standardization] Off (compatibility): Node's required __dirname and __filename global keys retain their exact spelling; every other baseline naming selector remains active.
-      "@typescript-eslint/naming-convention": ["error", ...ruleOptions.typescript["@typescript-eslint/naming-convention"], { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" }, { filter: "^__(dirname|filename)$", format: [], selector: "objectLiteralProperty" }],
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...ruleOptions.typescript["@typescript-eslint/naming-convention"],
+        { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
+        { filter: "^__(dirname|filename)$", format: [], selector: "objectLiteralProperty" },
+      ],
 
       // [standardization] Off (compatibility): The n binding preserves eslint-plugin-n's required default-export name; the authoritative minimum identifier length remains active for every other identifier.
       "id-length": ["error", { ...ruleOptions.base["id-length"][0], exceptions: ["n"] }],

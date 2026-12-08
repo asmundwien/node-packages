@@ -1,12 +1,12 @@
-import { noManualTaggedConstructionRule } from './rules/no-manual-tagged-construction.ts';
-import { preferEffectMatchRule } from './rules/prefer-effect-match.ts';
+import { noManualTaggedConstructionRule } from "./rules/no-manual-tagged-construction.ts";
+import { preferEffectMatchRule } from "./rules/prefer-effect-match.ts";
 
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { TSESLint } from "@typescript-eslint/utils";
 
 export const effectRegistry: TSESLint.FlatConfig.Plugin = {
-  meta: { name: '@asmundwien/lint/local-effect' },
+  meta: { name: "@asmundwien/lint/local-effect" },
   rules: {
-    'no-manual-tagged-construction': noManualTaggedConstructionRule,
-    'prefer-effect-match': preferEffectMatchRule,
+    "no-manual-tagged-construction": noManualTaggedConstructionRule,
+    "prefer-effect-match": preferEffectMatchRule,
   },
 };

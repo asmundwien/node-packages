@@ -3,7 +3,7 @@
   "workspaces": {
     "packages/lint": {
       // [correctness] Analyze the compiler fixture loaded through RuleTester code strings without requiring a runtime import.
-      "entry": ["src/eslint/local/test/fixtures/contracts.ts"]
-    }
-  }
+      "entry": ["src/eslint/local/test/fixtures/contracts.ts"],
+    },
+  },
 }

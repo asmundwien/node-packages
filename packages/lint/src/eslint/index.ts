@@ -1,14 +1,14 @@
-import { base } from './base/index.ts';
-import { importResolution } from './import-resolution.ts';
-import { effect as effectPolicy } from './local/effect/index.ts';
-import { local } from './local/index.ts';
-import { node } from './node/index.ts';
-import { react } from './react/index.ts';
-import { typescript } from './typescript/index.ts';
-import { vitest } from './vitest/index.ts';
+import eslintConfigPrettier from "eslint-config-prettier/flat";
 
-import type { Runtime } from './import-resolution.ts';
-import type { Linter } from 'eslint';
+import { base } from "./base/index.ts";
+import { effect as effectPolicy } from "./local/effect/index.ts";
+import { local } from "./local/index.ts";
+import { runtimeConfig } from "./runtime-config.ts";
+import { typescript } from "./typescript/index.ts";
+import { vitest } from "./vitest/index.ts";
+
+import type { Runtime } from "./runtime-config.ts";
+import type { Linter } from "eslint";
 
 /**
 Project settings for {@link setup}.
@@ -47,17 +47,16 @@ export default setup({
 ```
 */
 export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions): Linter.Config[] {
-  const runtimeConfigs = { generic: [], node, react };
-
   return [
     ...base,
     ...typescript,
-    ...runtimeConfigs[runtime],
-    ...importResolution({ runtime, tsconfigRootDir }),
+    ...runtimeConfig({ runtime, tsconfigRootDir }),
     ...vitest,
     ...local,
     ...(effect ? effectPolicy : []),
+    // [standardization] Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.
+    eslintConfigPrettier,
   ];
 }
 
-export { ruleOptions } from './policy-rules.ts';
+export { ruleOptions } from "./policy-rules.ts";

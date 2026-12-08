@@ -27,12 +27,12 @@ export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
 /**
 Read method names from identifiers or statically constant computed keys.
 */
-export function arrayMethodTarget(
-  node: ESTree.Node,
-): { readonly name: string; readonly object: ESTree.Node } | null {
+export function arrayMethodTarget(node: ESTree.Node): { readonly name: string; readonly object: ESTree.Node } | null {
   const current = unwrapArrayExpression(node);
 
-  if (current.type !== AST_NODE_TYPES.MemberExpression) {return null;}
+  if (current.type !== AST_NODE_TYPES.MemberExpression) {
+    return null;
+  }
 
   const name = ASTUtils.getPropertyName(current);
 
@@ -47,7 +47,11 @@ export function isKnownArrayExpression(
   const type = checker.getNonNullableType(services.getTypeAtLocation(node));
 
   for (const part of unionConstituents(type)) {
-    if (intersectionConstituents(part).every(member => !checker.isArrayType(member) && !checker.isTupleType(member))) {return false;}
+    if (
+      intersectionConstituents(part).every((member) => !checker.isArrayType(member) && !checker.isTupleType(member))
+    ) {
+      return false;
+    }
   }
 
   return true;

@@ -1,13 +1,13 @@
 /** Ban explicit return annotations whose awaited result is unknown.
 Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-returns.ts
 */
-import { isTypeUnknownType } from '@typescript-eslint/type-utils';
-import { ESLintUtils } from '@typescript-eslint/utils';
-import { isIntrinsicErrorType } from 'ts-api-utils';
+import { isTypeUnknownType } from "@typescript-eslint/type-utils";
+import { ESLintUtils } from "@typescript-eslint/utils";
+import { isIntrinsicErrorType } from "ts-api-utils";
 
-import { createRule } from '../shared/create-rule.ts';
+import { createRule } from "../shared/create-rule.ts";
 
-import type { TSESTree } from '@typescript-eslint/utils';
+import type { TSESTree } from "@typescript-eslint/utils";
 
 export const noUnknownReturnsRule = createRule({
   create(context) {
@@ -42,7 +42,7 @@ export const noUnknownReturnsRule = createRule({
         return;
       }
 
-      context.report({ messageId: 'unknownReturn', node: annotation.typeAnnotation });
+      context.report({ messageId: "unknownReturn", node: annotation.typeAnnotation });
     }
 
     return {
@@ -61,15 +61,15 @@ export const noUnknownReturnsRule = createRule({
   meta: {
     defaultOptions: [],
     docs: {
-      description: 'Disallow explicit return annotations whose resolved or awaited result is unknown.',
+      description: "Disallow explicit return annotations whose resolved or awaited result is unknown.",
       requiresTypeChecking: true,
     },
     messages: {
       unknownReturn:
-        'This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.',
+        "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
     },
     schema: [],
-    type: 'problem',
+    type: "problem",
   },
-  name: 'no-unknown-returns',
+  name: "no-unknown-returns",
 });

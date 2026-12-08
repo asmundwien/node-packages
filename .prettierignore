@@ -1,0 +1,3 @@
+# Package-manager and rulesync output retain their generators' formatting.
+pnpm-lock.yaml
+rulesync.lock

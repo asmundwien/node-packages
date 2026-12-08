@@ -5,13 +5,15 @@ import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import { isGlobalReflectMethodCall } from "../shared/is-global-reflect-method-call.ts";
 
-import type { TSESLint } from '@typescript-eslint/utils';
+import type { TSESLint } from "@typescript-eslint/utils";
 
 export const noReflectGetRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
       CallExpression(node) {
-        if (node.callee.type === AST_NODE_TYPES.Super) {return;}
+        if (node.callee.type === AST_NODE_TYPES.Super) {
+          return;
+        }
 
         if (isGlobalReflectMethodCall(context.sourceCode, node.callee, "get")) {
           context.report({ messageId: "reflectGet", node });
@@ -20,15 +22,14 @@ export const noReflectGetRule: TSESLint.RuleModule<string> = {
     };
   },
   meta: {
-      docs: {
-        description:
-          "Disallow Reflect.get; use typed property access or parse dynamic input into a domain type.",
-      },
-      messages: {
-        reflectGet:
-          "Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.",
-      },
-      schema: [],
-      type: "problem",
+    docs: {
+      description: "Disallow Reflect.get; use typed property access or parse dynamic input into a domain type.",
     },
+    messages: {
+      reflectGet:
+        "Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.",
+    },
+    schema: [],
+    type: "problem",
+  },
 };

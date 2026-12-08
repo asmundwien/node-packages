@@ -15,11 +15,15 @@ export const noArrayFilterMapRule = createRule({
       CallExpression(node) {
         const outer = arrayMethodTarget(node.callee);
 
-        if (outer === null || (outer.name !== "map" && outer.name !== "filter")) {return;}
+        if (outer === null || (outer.name !== "map" && outer.name !== "filter")) {
+          return;
+        }
 
         const innerCall = unwrapArrayExpression(outer.object);
 
-        if (innerCall.type !== AST_NODE_TYPES.CallExpression) {return;}
+        if (innerCall.type !== AST_NODE_TYPES.CallExpression) {
+          return;
+        }
 
         const inner = arrayMethodTarget(innerCall.callee);
 
@@ -27,23 +31,27 @@ export const noArrayFilterMapRule = createRule({
           inner?.name !== (outer.name === "map" ? "filter" : "map") ||
           !isKnownArrayExpression(services, checker, inner.object) ||
           !isKnownArrayExpression(services, checker, outer.object)
-        ) {return;}
+        ) {
+          return;
+        }
 
         context.report({ data: { first: inner.name, second: outer.name }, messageId: "arrayFilterMap", node });
       },
     };
   },
   meta: {
-      defaultOptions: [],
-      docs: {
-        description: "Disallow adjacent array filter/map passes in favor of lazy iterator helpers or a single transformation.",
-        requiresTypeChecking: true,
-      },
-      messages: {
-        arrayFilterMap: "Avoid consecutive array `{{first}}` and `{{second}}` passes. Prefer `.values().{{first}}(...).{{second}}(...).toArray()` where iterator helpers are supported, or a single `flatMap`/mutating reducer. Preserve callback ordering, indexes, and filtering semantics.",
-      },
-      schema: [],
-      type: "suggestion",
+    defaultOptions: [],
+    docs: {
+      description:
+        "Disallow adjacent array filter/map passes in favor of lazy iterator helpers or a single transformation.",
+      requiresTypeChecking: true,
     },
+    messages: {
+      arrayFilterMap:
+        "Avoid consecutive array `{{first}}` and `{{second}}` passes. Prefer `.values().{{first}}(...).{{second}}(...).toArray()` where iterator helpers are supported, or a single `flatMap`/mutating reducer. Preserve callback ordering, indexes, and filtering semantics.",
+    },
+    schema: [],
+    type: "suggestion",
+  },
   name: "no-array-filter-map",
 });
