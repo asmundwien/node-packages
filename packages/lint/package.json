@@ -21,8 +21,16 @@
   },
   "exports": {
     "./eslint": {
-      "types": "./src/eslint/index.ts",
-      "import": "./src/eslint/index.ts"
+      "types": "./src/eslint/entry/index.ts",
+      "import": "./src/eslint/entry/index.ts"
+    },
+    "./eslint/policy": {
+      "types": "./src/eslint/policy/index.ts",
+      "import": "./src/eslint/policy/index.ts"
+    },
+    "./architecture": {
+      "types": "./src/architecture/commands/index.ts",
+      "import": "./src/architecture/commands/index.ts"
     }
   },
   "files": [
@@ -32,31 +40,43 @@
     "!src/**/{test,tests,__tests__}/**",
     "docs/",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "plugin-LICENSE"
   ],
   "scripts": {
     "lint": "eslint --flag unstable_native_nodejs_ts_config . --fix --max-warnings=0",
     "lint:check": "eslint --flag unstable_native_nodejs_ts_config . --max-warnings=0",
+    "architecture:check": "node architecture.ts check",
+    "architecture:explain": "node architecture.ts explain",
     "test": "vitest run",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@eslint-react/eslint-plugin": "5.28.8",
+    "@ls-lint/ls-lint": "2.3.2",
+    "@sinclair/typebox": "0.34.52",
     "@stylistic/eslint-plugin": "6.0.1",
     "@typescript-eslint/type-utils": "8.74.0",
     "@typescript-eslint/utils": "8.74.0",
     "@vitest/eslint-plugin": "1.6.28",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "dependency-cruiser": "18.9.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-boundaries": "7.4.5",
     "eslint-plugin-import-x": "4.18.1",
+    "eslint-plugin-json-schema-validator": "6.3.2",
     "eslint-plugin-n": "18.5.0",
+    "eslint-plugin-project-structure": "3.14.6",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-regexp": "3.3.3",
     "eslint-plugin-unicorn": "79.0.0",
     "globals": "17.14.0",
+    "jsonc-eslint-parser": "3.3.2",
     "minimatch": "11.0.10",
     "ts-api-utils": "2.5.0",
+    "type-fest": "6.0.3",
     "typescript-eslint": "8.74.0"
   },
   "peerDependencies": {

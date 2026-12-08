@@ -1,10 +1,30 @@
 {
   "lockfileVersion": 1,
   "sources": {
+    "asmundwien/agentic:agent-authoring/skills": {
+      "requestedRef": "main",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.697Z",
+      "skills": {
+        "skill-creator": {
+          "integrity": "sha256-d3f99a0544bca333074f0e74289d3c44c049f49257fbcda36355c85bb314e268"
+        },
+        "writing-for-agents": {
+          "integrity": "sha256-3a89b69e0f3e634a2bc1895e5a7a5d33c571cfc229e79129827d66aa5859f2f5"
+        },
+        "writing-skills": {
+          "integrity": "sha256-950545f146b7a8de6bfd0183f4f58c6c23c751d4c38439ec61782675973913df"
+        }
+      },
+      "skillSelection": [
+        "*"
+      ],
+      "skillsPath": "agent-authoring/skills"
+    },
     "asmundwien/agentic:architecture-and-design/skills": {
       "requestedRef": "main",
-      "resolvedRef": "e93cbaa4d8b01d724a213644c18c4361da6d36c0",
-      "resolvedAt": "2026-11-06T09:59:47.175Z",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.745Z",
       "skills": {
         "codebase-design": {
           "integrity": "sha256-9f457cc65ef2d70eb5b8a44a4dae2b139840078b6596a67ee8c4e95f5a0e6f5c"
@@ -32,8 +52,8 @@
     },
     "asmundwien/agentic:code-quality/skills": {
       "requestedRef": "main",
-      "resolvedRef": "e93cbaa4d8b01d724a213644c18c4361da6d36c0",
-      "resolvedAt": "2026-11-06T09:59:47.200Z",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.786Z",
       "skills": {
         "code-review": {
           "integrity": "sha256-12daafb9c4f77deb3c3303dc2e6f8a3c2a0ff7928fc004af959ba18b8bd38068"
@@ -49,8 +69,8 @@
     },
     "asmundwien/agentic:debugging/skills": {
       "requestedRef": "main",
-      "resolvedRef": "e93cbaa4d8b01d724a213644c18c4361da6d36c0",
-      "resolvedAt": "2026-11-06T09:59:47.226Z",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.821Z",
       "skills": {
         "diagnosing-bugs": {
           "integrity": "sha256-bcdaec9e1033901c396437fcb102161d8ad3cd87632007aaf270b19e03e70117"
@@ -61,10 +81,33 @@
       ],
       "skillsPath": "debugging/skills"
     },
+    "asmundwien/agentic:documentation/skills": {
+      "requestedRef": "main",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.865Z",
+      "skills": {
+        "crafting-effective-readmes": {
+          "integrity": "sha256-0ec39c8e70180ce833b830bccf3f241826c3944a261c8ad4b438685cd46d2f74"
+        },
+        "organizing-documentation": {
+          "integrity": "sha256-dc889d2c8d85056d365ff51ddb7095cd0ef14cdb77c3db6ebf1f5e1b7e380679"
+        },
+        "technical-writing": {
+          "integrity": "sha256-d67110528acd1213f9fa40f35a24e3dbd2f9726f83fe8dae30ddd40b36739d54"
+        },
+        "writing-documentation": {
+          "integrity": "sha256-f9065b86da72e311d9994e7f133ad4386e4dd6862b4cca7e576bd337a0290bdc"
+        }
+      },
+      "skillSelection": [
+        "*"
+      ],
+      "skillsPath": "documentation/skills"
+    },
     "asmundwien/agentic:node/skills": {
       "requestedRef": "main",
-      "resolvedRef": "e93cbaa4d8b01d724a213644c18c4361da6d36c0",
-      "resolvedAt": "2026-11-06T09:59:47.287Z",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.908Z",
       "skills": {
         "modern-javascript-patterns": {
           "integrity": "sha256-b25abe60ade2d960443e53dcb1d160e60374934c41b60856db473f4b643594cb"
@@ -86,8 +129,8 @@
     },
     "asmundwien/agentic:version-control/skills": {
       "requestedRef": "main",
-      "resolvedRef": "7467d56e1004a7e53bffc2549184e56ae37c1048",
-      "resolvedAt": "2026-11-20T14:51:37.197Z",
+      "resolvedRef": "780048ab5459329fcf03ddc4ab3d6400ac954f97",
+      "resolvedAt": "2026-12-07T10:51:20.946Z",
       "skills": {
         "resolving-merge-conflicts": {
           "integrity": "sha256-310fa72a34cddd1dd1a9790f9ebc17bf2c83caeae5cdf87e2485be8b1abec90e"
@@ -100,29 +143,6 @@
         "*"
       ],
       "skillsPath": "version-control/skills"
-    },
-    "asmundwien/agentic:documentation/skills": {
-      "requestedRef": "main",
-      "resolvedRef": "bf06f40e69465502a2e145cdf1c12fbdd63c6240",
-      "resolvedAt": "2026-11-24T21:56:45.345Z",
-      "skills": {
-        "crafting-effective-readmes": {
-          "integrity": "sha256-0ec39c8e70180ce833b830bccf3f241826c3944a261c8ad4b438685cd46d2f74"
-        },
-        "organizing-documentation": {
-          "integrity": "sha256-dc889d2c8d85056d365ff51ddb7095cd0ef14cdb77c3db6ebf1f5e1b7e380679"
-        },
-        "technical-writing": {
-          "integrity": "sha256-d67110528acd1213f9fa40f35a24e3dbd2f9726f83fe8dae30ddd40b36739d54"
-        },
-        "writing-documentation": {
-          "integrity": "sha256-4ff9867ac368b7620d16dae3de3083006f8dda67d543fbbc76dc070345a61153"
-        }
-      },
-      "skillSelection": [
-        "*"
-      ],
-      "skillsPath": "documentation/skills"
     }
   }
 }

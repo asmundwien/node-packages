@@ -4,6 +4,10 @@
   "features": ["skills"],
   "sources": [
     {
+      "source": "asmundwien/agentic:agent-authoring/skills",
+      "skills": ["*"],
+    },
+    {
       "source": "asmundwien/agentic:architecture-and-design/skills",
       "skills": ["*"],
     },

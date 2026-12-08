@@ -1,35 +1,37 @@
+import path from 'node:path';
+
 import { globalIgnores as ignoreFiles } from 'eslint/config';
 import { escape } from 'minimatch';
 
-import { materializeRules } from './materialize-rules.ts';
+import { materializeRules } from '../materialization/index.ts';
 
-import type { Adjustment, AdjustmentScope, SetupOptions } from './setup-options.ts';
+import type { NormalizedArchitecture } from '../../architecture/declaration/index.ts';
+import type { Adjustment, AdjustmentScope, ProtectedPolicy } from './policy-options.ts';
 import type { Linter } from 'eslint';
 
-function adjustmentFiles<Layer extends string>(
-  scope: AdjustmentScope<Layer>,
-  architecture: SetupOptions<Layer>['architecture'],
-): string[] {
+function adjustmentFiles(scope: AdjustmentScope, architecture: NormalizedArchitecture): string[] {
+  if (scope.kind === 'files') {
+    return scope.files.map((file) => escape(file, { magicalBraces: true }));
+  }
+
   if (scope.kind === 'pattern') {
     return [scope.files];
   }
 
-  return scope.layers.map((name) => {
-    const layer = architecture?.layers[name];
-
-    if (layer === undefined) {
+  return scope.layers.flatMap((name) => {
+    if (architecture.declaration.layers[name] === undefined) {
       throw new TypeError(`Unknown architecture layer in adjustment: ${name}`);
     }
 
-    return layer.files;
+    return architecture.modules
+      .values()
+      .filter(({ module }) => module.layer === name)
+      .map(({ path: modulePath }) => path.posix.join('src', modulePath, '*'))
+      .toArray();
   });
 }
 
-function adjustmentConfig<Layer extends string>(
-  name: string,
-  adjustment: Adjustment<Layer>,
-  architecture: SetupOptions<Layer>['architecture'],
-): Linter.Config {
+function adjustmentConfig(name: string, adjustment: Adjustment, architecture: NormalizedArchitecture): Linter.Config {
   const config: Linter.Config = {
     files: adjustmentFiles(adjustment.scope, architecture),
     name: `@asmundwien/lint/adjustments/${name}`,
@@ -43,15 +45,14 @@ function adjustmentConfig<Layer extends string>(
   return config;
 }
 
-export function globalIgnores(ignores: SetupOptions['ignores'] = {}): Linter.Config[] {
+export function globalIgnores(ignores: ProtectedPolicy['ignores'] = {}): Linter.Config[] {
   return Object.entries(ignores).map(([name, ignore]) => ignoreFiles([ignore.files], name));
 }
 
-export function policyAdjustments<Layer extends string>({
-  adjustments = {},
-  architecture,
-  exceptions = {},
-}: Pick<SetupOptions<Layer>, 'adjustments' | 'architecture' | 'exceptions'>): Linter.Config[] {
+export function policyAdjustments(
+  { adjustments = {}, exceptions = {} }: ProtectedPolicy,
+  architecture: NormalizedArchitecture,
+): Linter.Config[] {
   return [
     ...Object.entries(adjustments).map(([name, adjustment]) => adjustmentConfig(name, adjustment, architecture)),
     ...Object.entries(exceptions).map(([file, rules]) => {

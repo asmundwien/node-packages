@@ -8,6 +8,9 @@
       "dependsOn": ["^lint:check"],
       "outputs": []
     },
+    "architecture:check": {
+      "cache": false
+    },
     "test": {
       "dependsOn": ["^test"],
       "outputs": []

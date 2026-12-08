@@ -1,6 +1,6 @@
-import { setup } from '@asmundwien/lint/eslint';
+import { setupCode } from '@asmundwien/lint/eslint';
 
-export default setup({
+export default setupCode({
   runtime: 'node',
   tsconfigRootDir: import.meta.dirname,
 });

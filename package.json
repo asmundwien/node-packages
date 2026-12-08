@@ -16,6 +16,7 @@
     "format:check": "prettier . --check",
     "lint": "turbo run lint",
     "lint:check": "turbo run lint:check",
+    "architecture:check": "turbo run architecture:check",
     "knip": "knip",
     "knip:check": "knip",
     "typecheck": "turbo run typecheck",

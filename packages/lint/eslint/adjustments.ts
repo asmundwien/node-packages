@@ -1,7 +1,8 @@
-import { ruleOptions } from '@asmundwien/lint/eslint';
+import { ruleOptions } from '@asmundwien/lint/eslint/policy';
 
-import type { architecture } from './architecture.ts';
-import type { Adjustment } from '@asmundwien/lint/eslint';
+import { analysisFiles, compatibilityFiles, ruleTestFiles, visitorFiles } from './compatibility-paths.ts';
+
+import type { Adjustment } from '@asmundwien/lint/eslint/policy';
 
 export const adjustments = {
   'dictionary-naming': {
@@ -38,10 +39,7 @@ export const adjustments = {
         reason: 'compatibility',
       },
     },
-    scope: {
-      files: 'src/eslint/plugins/{local/analysis/*,local/predicates/*,effect/predicates/*,shared/create-rule}.ts',
-      kind: 'pattern',
-    },
+    scope: { files: analysisFiles, kind: 'files' },
   },
   'native-eslint-compatibility': {
     ignores: ['**/*.test.ts'],
@@ -80,7 +78,7 @@ export const adjustments = {
         reason: 'compatibility',
       },
     },
-    scope: { kind: 'layers', layers: ['rule-visitors', 'analysis', 'predicates', 'plugin-shared'] },
+    scope: { files: compatibilityFiles, kind: 'files' },
   },
   'native-visitors': {
     ignores: ['**/*.test.ts'],
@@ -104,7 +102,7 @@ export const adjustments = {
         reason: 'compatibility',
       },
     },
-    scope: { kind: 'layers', layers: ['rule-visitors'] },
+    scope: { files: visitorFiles, kind: 'files' },
   },
   'rule-tests': {
     intent: 'Exercise diagnostics and fixes through native RuleTester suites, not production code or other tests.',
@@ -125,9 +123,6 @@ export const adjustments = {
         reason: 'compatibility',
       },
     },
-    scope: {
-      files: 'src/eslint/plugins/{local,effect}/visitors/*.test.ts',
-      kind: 'pattern',
-    },
+    scope: { files: ruleTestFiles, kind: 'files' },
   },
-} satisfies Readonly<Record<string, Adjustment<keyof typeof architecture.layers>>>;
+} satisfies Readonly<Record<string, Adjustment>>;

@@ -1,9 +1,9 @@
-import { effectRegistry } from '../../plugins/effect/registry.ts';
+import { effectRegistry } from '../../plugins/registry/effect.ts';
 import { runnerConfigFiles, testFiles } from '../vitest/index.ts';
 
-import { effectRules, effectRunnerTestSuffixRules, effectTestRules, effectTestSuffixRules } from './effect.policy.ts';
+import { effectRules, effectRunnerTestSuffixRules, effectTestRules, effectTestSuffixRules } from './effect.ts';
 
-import type { ConfigDecision } from '../../configuration/materialize-rules.ts';
+import type { ConfigDecision } from '../../materialization/index.ts';
 import type { ESLint, Linter } from 'eslint';
 
 const testSuffixFiles = ['**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'];
@@ -56,10 +56,3 @@ const { configuration: testSuffixPolicy } = {
 } satisfies ConfigDecision<Linter.Config>;
 
 export const effect: Linter.Config[] = [runtimePolicy, runnerTestSuffixPolicy, testDirectoryPolicy, testSuffixPolicy];
-
-export {
-  effectRulesOptions,
-  effectRunnerTestSuffixRulesOptions,
-  effectTestRulesOptions,
-  effectTestSuffixRulesOptions,
-} from './effect.options.ts';

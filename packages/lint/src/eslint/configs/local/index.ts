@@ -1,9 +1,9 @@
-import { localRegistry } from '../../plugins/local/registry.ts';
+import { localRegistry } from '../../plugins/registry/local.ts';
 
-import { localRules } from './local.policy.ts';
-import { typedLocalRules } from './typed-local.policy.ts';
+import { localRules } from './local.ts';
+import { typedLocalRules } from './typed-local.ts';
 
-import type { ConfigDecision } from '../../configuration/materialize-rules.ts';
+import type { ConfigDecision } from '../../materialization/index.ts';
 import type { ESLint, Linter } from 'eslint';
 
 const { configuration: syntaxPolicy } = {
@@ -30,5 +30,3 @@ const { configuration: typedPolicy } = {
 } satisfies ConfigDecision<Linter.Config>;
 
 export const local: Linter.Config[] = [syntaxPolicy, typedPolicy];
-
-export { localRulesOptions } from './local.options.ts';

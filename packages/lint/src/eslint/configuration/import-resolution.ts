@@ -3,11 +3,14 @@ import path from 'node:path';
 
 import { createTypeScriptImportResolver, defaultMainFields } from 'eslint-import-resolver-typescript';
 
-import type { ConfigDecision } from './materialize-rules.ts';
+import { RUNTIME } from '../../architecture/filesystem/index.ts';
+
+import type { Runtime } from '../../architecture/filesystem/index.ts';
+import type { ConfigDecision } from '../materialization/index.ts';
 import type { Linter } from 'eslint';
 
 const resolverPolicies = {
-  generic: {
+  [RUNTIME.GENERIC]: {
     configuration: {
       javascript: { conditionNames: ['import', 'default'], mainFields: ['module', 'main'] },
       typescript: { conditionNames: ['types', 'import', 'default'], mainFields: defaultMainFields },
@@ -16,7 +19,7 @@ const resolverPolicies = {
       'Use runtime-neutral ESM export conditions and bundler entry priorities so shared code resolves without Node-specific or browser-specific selection.',
     purposes: ['correctness'],
   },
-  node: {
+  [RUNTIME.NODE]: {
     configuration: {
       javascript: { conditionNames: ['node', 'node-addons', 'module-sync', 'import', 'default'], mainFields: ['main'] },
       typescript: {
@@ -27,7 +30,7 @@ const resolverPolicies = {
     explanation: "Match Node's ESM conditions and main entry, with declaration fields taking priority for TypeScript.",
     purposes: ['correctness'],
   },
-  react: {
+  [RUNTIME.REACT]: {
     configuration: {
       javascript: { conditionNames: ['import', 'default'], mainFields: ['module', 'main'] },
       typescript: { conditionNames: ['types', 'browser', 'import', 'default'], mainFields: defaultMainFields },
@@ -38,7 +41,7 @@ const resolverPolicies = {
   },
 } satisfies Readonly<
   Record<
-    string,
+    Runtime,
     ConfigDecision<{
       readonly javascript: Pick<
         NonNullable<Parameters<typeof createTypeScriptImportResolver>[0]>,
@@ -52,7 +55,7 @@ const resolverPolicies = {
   >
 >;
 
-export type Runtime = keyof typeof resolverPolicies;
+export type { Runtime } from '../../architecture/filesystem/index.ts';
 
 function resolutionSettings({
   architecture,

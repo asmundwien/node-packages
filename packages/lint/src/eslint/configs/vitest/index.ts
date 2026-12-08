@@ -1,11 +1,11 @@
 import plugin from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 
-import { snapshotRules } from './snapshot.policy.ts';
-import { typescriptTestRules } from './typescript-test.policy.ts';
-import { vitestRules } from './vitest.policy.ts';
+import { snapshotRules } from './snapshot.ts';
+import { typescriptTestRules } from './typescript-test.ts';
+import { vitestRules } from './vitest.ts';
 
-import type { ConfigDecision } from '../../configuration/materialize-rules.ts';
+import type { ConfigDecision } from '../../materialization/index.ts';
 import type { Linter } from 'eslint';
 
 export const testFiles = [
@@ -68,5 +68,3 @@ export const vitest: Linter.Config[] = defineConfig(
   { ...snapshotConfig, rules: snapshotRules },
   { ...typedTestConfig, rules: typescriptTestRules },
 );
-
-export { vitestRuleOptions } from './policy.options.ts';

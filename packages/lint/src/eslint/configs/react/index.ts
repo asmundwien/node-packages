@@ -3,12 +3,10 @@ import { defineConfig } from 'eslint/config';
 import hooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
-import { reactHookRulesOptions } from './react-hook.options.ts';
-import { reactHookRules } from './react-hook.policy.ts';
-import { reactRulesOptions } from './react.options.ts';
-import { reactRules } from './react.policy.ts';
+import { reactHookRules } from './react-hook.ts';
+import { reactRules } from './react.ts';
 
-import type { ConfigDecision } from '../../configuration/materialize-rules.ts';
+import type { ConfigDecision } from '../../materialization/index.ts';
 import type { Linter } from 'eslint';
 
 const { configuration: reactConfig } = {
@@ -40,8 +38,3 @@ export const react: Linter.Config[] = defineConfig({
     ...reactRules,
   },
 });
-
-export const reactRuleOptions = {
-  ...reactHookRulesOptions,
-  ...reactRulesOptions,
-} as const;

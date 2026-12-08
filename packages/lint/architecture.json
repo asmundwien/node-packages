@@ -1,0 +1,2597 @@
+{
+  "$schema": "https://asmundwien.github.io/node-packages/schemas/architecture.schema.json",
+  "layers": {
+    "architecture-enforcement": {
+      "role": "policy",
+      "intent": "Select protected native ownership, dependency graph and filesystem constraints.",
+      "dependencies": ["declaration"]
+    },
+    "commands": {
+      "role": "orchestration",
+      "intent": "Execute complete native checks and explain effective declared policy.",
+      "dependencies": ["architecture-enforcement", "configuration", "declaration"]
+    },
+    "configuration": {
+      "role": "orchestration",
+      "intent": "Compose native parsers, plugins, scopes and selected policies into ESLint setup.",
+      "dependencies": [
+        "architecture-enforcement",
+        "configuration",
+        "declaration",
+        "rule-implementation",
+        "rule-materialization",
+        "rule-policy"
+      ]
+    },
+    "declaration": {
+      "role": "implementation",
+      "intent": "Validate and normalize architecture identity at the declaration input boundary.",
+      "dependencies": []
+    },
+    "fixtures": {
+      "role": "implementation",
+      "intent": "Supply compiler input data independently of production diagnostics.",
+      "dependencies": []
+    },
+    "protected-entry": {
+      "role": "orchestration",
+      "intent": "Expose reviewed policy composition only through the explicit protected import path.",
+      "dependencies": ["configuration", "rule-materialization"]
+    },
+    "public-entry": {
+      "role": "orchestration",
+      "intent": "Expose ordinary setup without granting rule-policy mutation authority.",
+      "dependencies": ["configuration"]
+    },
+    "rule-implementation": {
+      "role": "implementation",
+      "intent": "Implement custom diagnostics through native syntax, compiler and lexical analysis.",
+      "dependencies": ["rule-implementation", "rule-test-support"]
+    },
+    "rule-materialization": {
+      "role": "implementation",
+      "intent": "Translate explained decisions into native rule entries without selecting behavior.",
+      "dependencies": []
+    },
+    "rule-policy": {
+      "role": "policy",
+      "intent": "Choose baseline rule configurations, canonical options and protected numerical review ceilings.",
+      "dependencies": ["rule-materialization"]
+    },
+    "rule-test-support": {
+      "role": "implementation",
+      "intent": "Adapt upstream test registration and typed fixture discovery.",
+      "dependencies": []
+    }
+  },
+  "source": {
+    "kind": "group",
+    "intent": "Own the lint library tooling contracts, protected rule selection and native diagnostics.",
+    "children": {
+      "architecture": {
+        "kind": "group",
+        "intent": "Own declaration loading and native architecture enforcement.",
+        "children": {
+          "commands": {
+            "kind": "module",
+            "layer": "commands",
+            "intent": "Run complete architecture checks and explain declared ownership with effective protected policy.",
+            "entrypoints": {
+              "commands": "index.ts"
+            },
+            "dependencies": [
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "type",
+                "intent": "Use LoadedArchitecture to explain validated module ownership without a parallel declaration model."
+              },
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "value",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              },
+              {
+                "module": "architecture/dependencies",
+                "entrypoint": "dependencies",
+                "kind": "value",
+                "intent": "Use index.ts to enforce declared owner interfaces, layer and role permissions, and native graph integrity."
+              },
+              {
+                "module": "architecture/filesystem",
+                "entrypoint": "filesystem",
+                "kind": "value",
+                "intent": "Use index.ts to project declared groups and file-only modules into native layout and suffix-budget enforcement."
+              },
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "policy-options",
+                "kind": "type",
+                "intent": "Use policy-options.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              },
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "setup-options",
+                "kind": "type",
+                "intent": "Use setup-options.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              }
+            ],
+            "outside": [
+              {
+                "origin": "core",
+                "source": "node:fs",
+                "internalPath": "promises",
+                "kind": "value",
+                "intent": "Use the native Node fs/promises contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:os",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node os contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:path",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node path contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:util",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node util contract."
+              },
+              {
+                "origin": "external",
+                "source": "minimatch",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported minimatch contract."
+              },
+              {
+                "origin": "external",
+                "source": "vitest",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported vitest contract."
+              }
+            ]
+          },
+          "declaration": {
+            "kind": "module",
+            "layer": "declaration",
+            "intent": "Validate the closed architecture schema and resolve named layers, modules and literal interfaces.",
+            "entrypoints": {
+              "declaration": "index.ts"
+            },
+            "dependencies": [],
+            "outside": [
+              {
+                "origin": "core",
+                "source": "node:fs",
+                "internalPath": "promises",
+                "kind": "value",
+                "intent": "Use asynchronous Node filesystem operations."
+              },
+              {
+                "origin": "core",
+                "source": "node:module",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node module contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:os",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node os contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:path",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node path contract."
+              },
+              {
+                "origin": "external",
+                "source": "@sinclair/typebox",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported @sinclair/typebox contract."
+              },
+              {
+                "origin": "external",
+                "source": "@sinclair/typebox",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported @sinclair/typebox contract."
+              },
+              {
+                "origin": "external",
+                "source": "ajv",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported ajv contract."
+              },
+              {
+                "origin": "external",
+                "source": "ajv-formats",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported ajv-formats contract."
+              },
+              {
+                "origin": "external",
+                "source": "type-fest",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Accept deeply readonly validated declaration values without changing schema-derived types."
+              },
+              {
+                "origin": "external",
+                "source": "vitest",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported vitest contract."
+              }
+            ]
+          },
+          "dependencies": {
+            "kind": "module",
+            "layer": "architecture-enforcement",
+            "intent": "Enforce declared owner interfaces, layer and role permissions, and native graph integrity.",
+            "entrypoints": {
+              "dependencies": "index.ts"
+            },
+            "dependencies": [
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "type",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              },
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "value",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              }
+            ],
+            "outside": [
+              {
+                "origin": "core",
+                "source": "node:fs",
+                "internalPath": "promises",
+                "kind": "value",
+                "intent": "Create and remove native graph fixtures with asynchronous filesystem operations."
+              },
+              {
+                "origin": "core",
+                "source": "node:os",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node os contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:path",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node path contract."
+              },
+              {
+                "origin": "external",
+                "source": "dependency-cruiser",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported dependency-cruiser contract."
+              },
+              {
+                "origin": "external",
+                "source": "dependency-cruiser",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported dependency-cruiser contract."
+              },
+              {
+                "origin": "external",
+                "source": "dependency-cruiser",
+                "internalPath": "config-utl/extract-ts-config",
+                "kind": "value",
+                "intent": "Use the supported dependency-cruiser/config-utl/extract-ts-config contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-plugin-boundaries",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported eslint-plugin-boundaries contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-plugin-boundaries",
+                "internalPath": "config",
+                "kind": "value",
+                "intent": "Use the supported eslint-plugin-boundaries/config contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-plugin-json-schema-validator",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported eslint-plugin-json-schema-validator contract."
+              },
+              {
+                "origin": "external",
+                "source": "jsonc-eslint-parser",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported jsonc-eslint-parser contract."
+              },
+              {
+                "origin": "external",
+                "source": "typescript-eslint",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported typescript-eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "vitest",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported vitest contract."
+              }
+            ]
+          },
+          "filesystem": {
+            "kind": "module",
+            "layer": "architecture-enforcement",
+            "intent": "Project declared groups and file-only modules into native layout and suffix-budget enforcement.",
+            "entrypoints": {
+              "filesystem": "index.ts"
+            },
+            "dependencies": [
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "type",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              },
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "value",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              }
+            ],
+            "outside": [
+              {
+                "origin": "core",
+                "source": "node:child_process",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node child_process contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:fs",
+                "internalPath": "promises",
+                "kind": "value",
+                "intent": "Use the native Node fs/promises contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:os",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node os contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:path",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node path contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:url",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node url contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-plugin-project-structure",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported eslint-plugin-project-structure contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-plugin-project-structure",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported eslint-plugin-project-structure contract."
+              },
+              {
+                "origin": "external",
+                "source": "type-fest",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Accept deeply readonly validated declaration values without changing schema-derived types."
+              },
+              {
+                "origin": "external",
+                "source": "typescript-eslint",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported typescript-eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "vitest",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported vitest contract."
+              }
+            ]
+          }
+        }
+      },
+      "eslint": {
+        "kind": "group",
+        "intent": "Own ESLint policy composition, custom diagnostics and explicit consumer entrypoints.",
+        "children": {
+          "configs": {
+            "kind": "group",
+            "intent": "Organize native runtime configuration and independently owned rule selections.",
+            "children": {
+              "base": {
+                "kind": "group",
+                "intent": "Organize shared JavaScript policy selection and baseline plugin assembly.",
+                "children": {
+                  "assembly": {
+                    "kind": "module",
+                    "layer": "configuration",
+                    "intent": "Register baseline native plugins and compose shared rule selections with canonical option publication.",
+                    "entrypoints": {
+                      "configuration": "index.ts",
+                      "framework-config-options": "framework-config-options.ts",
+                      "options": "options.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/configs/base/core-convention",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose core JavaScript binding, naming, literal and control-flow conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/core-convention",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose core JavaScript binding, naming, literal and control-flow conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/core-safety",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose core correctness and finite review ceilings for JavaScript expressions, execution and state ownership."
+                      },
+                      {
+                        "module": "eslint/configs/base/core-safety",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose core correctness and finite review ceilings for JavaScript expressions, execution and state ownership."
+                      },
+                      {
+                        "module": "eslint/configs/base/imports",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose explicit module contracts and finite dependency coupling with native import analysis."
+                      },
+                      {
+                        "module": "eslint/configs/base/imports",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose explicit module contracts and finite dependency coupling with native import analysis."
+                      },
+                      {
+                        "module": "eslint/configs/base/style",
+                        "entrypoint": "regexp-options",
+                        "kind": "value",
+                        "intent": "Use regexp-options.ts to choose regular-expression diagnostics and statement separation conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/style",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose regular-expression diagnostics and statement separation conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/style",
+                        "entrypoint": "spacing-options",
+                        "kind": "value",
+                        "intent": "Use spacing-options.ts to choose regular-expression diagnostics and statement separation conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/api",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose supported modern JavaScript and Web API spellings."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/api",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose supported modern JavaScript and Web API spellings."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/architecture",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose explicit collection ownership, control flow and resource lifecycle conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/architecture",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose explicit collection ownership, control flow and resource lifecycle conventions."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/convention",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose consistent JavaScript names, functions, layout and value representations."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/convention",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose consistent JavaScript names, functions, layout and value representations."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/idioms",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose concise collection operations and reject redundant expressions and invalid Web API arguments."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/idioms",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose concise collection operations and reject redundant expressions and invalid Web API arguments."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/safety",
+                        "entrypoint": "options",
+                        "kind": "value",
+                        "intent": "Use options.ts to choose asynchronous, collection, value and callable correctness checks."
+                      },
+                      {
+                        "module": "eslint/configs/base/unicorn/safety",
+                        "entrypoint": "rules",
+                        "kind": "value",
+                        "intent": "Use index.ts to choose asynchronous, collection, value and callable correctness checks."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@stylistic/eslint-plugin",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @stylistic/eslint-plugin contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": "config",
+                        "kind": "value",
+                        "intent": "Use the supported eslint/config contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint-plugin-import-x",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported eslint-plugin-import-x contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint-plugin-regexp",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported eslint-plugin-regexp contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint-plugin-unicorn",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported eslint-plugin-unicorn contract."
+                      }
+                    ]
+                  },
+                  "core-convention": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Choose core JavaScript binding, naming, literal and control-flow conventions.",
+                    "entrypoints": {
+                      "options": "options.ts",
+                      "rules": "index.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported eslint contract."
+                      }
+                    ]
+                  },
+                  "core-safety": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Choose core correctness and finite review ceilings for JavaScript expressions, execution and state ownership.",
+                    "entrypoints": {
+                      "options": "options.ts",
+                      "rules": "index.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported eslint contract."
+                      }
+                    ]
+                  },
+                  "imports": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Choose explicit module contracts and finite dependency coupling with native import analysis.",
+                    "entrypoints": {
+                      "options": "options.ts",
+                      "rules": "index.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported eslint contract."
+                      }
+                    ]
+                  },
+                  "style": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Choose regular-expression diagnostics and statement separation conventions.",
+                    "entrypoints": {
+                      "regexp-options": "regexp-options.ts",
+                      "rules": "index.ts",
+                      "spacing-options": "spacing-options.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@stylistic/eslint-plugin",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @stylistic/eslint-plugin contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript-eslint",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript-eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "vitest",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported vitest contract."
+                      }
+                    ]
+                  },
+                  "unicorn": {
+                    "kind": "group",
+                    "intent": "Separate Unicorn API, ownership, correctness and convention policy responsibilities.",
+                    "children": {
+                      "api": {
+                        "kind": "module",
+                        "layer": "rule-policy",
+                        "intent": "Choose supported modern JavaScript and Web API spellings.",
+                        "entrypoints": {
+                          "options": "options.ts",
+                          "rules": "index.ts"
+                        },
+                        "dependencies": [
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "type",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          },
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "value",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          }
+                        ],
+                        "outside": [
+                          {
+                            "origin": "external",
+                            "source": "eslint",
+                            "internalPath": null,
+                            "kind": "type",
+                            "intent": "Use the supported eslint contract."
+                          }
+                        ]
+                      },
+                      "architecture": {
+                        "kind": "module",
+                        "layer": "rule-policy",
+                        "intent": "Choose explicit collection ownership, control flow and resource lifecycle conventions.",
+                        "entrypoints": {
+                          "options": "options.ts",
+                          "rules": "index.ts"
+                        },
+                        "dependencies": [
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "type",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          },
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "value",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          }
+                        ],
+                        "outside": [
+                          {
+                            "origin": "external",
+                            "source": "eslint",
+                            "internalPath": null,
+                            "kind": "type",
+                            "intent": "Use the supported eslint contract."
+                          }
+                        ]
+                      },
+                      "convention": {
+                        "kind": "module",
+                        "layer": "rule-policy",
+                        "intent": "Choose consistent JavaScript names, functions, layout and value representations.",
+                        "entrypoints": {
+                          "options": "options.ts",
+                          "rules": "index.ts"
+                        },
+                        "dependencies": [
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "type",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          },
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "value",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          }
+                        ],
+                        "outside": [
+                          {
+                            "origin": "external",
+                            "source": "eslint",
+                            "internalPath": null,
+                            "kind": "type",
+                            "intent": "Use the supported eslint contract."
+                          }
+                        ]
+                      },
+                      "idioms": {
+                        "kind": "module",
+                        "layer": "rule-policy",
+                        "intent": "Choose concise collection operations and reject redundant expressions and invalid Web API arguments.",
+                        "entrypoints": {
+                          "options": "options.ts",
+                          "rules": "index.ts"
+                        },
+                        "dependencies": [
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "type",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          },
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "value",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          }
+                        ],
+                        "outside": [
+                          {
+                            "origin": "external",
+                            "source": "eslint",
+                            "internalPath": null,
+                            "kind": "type",
+                            "intent": "Use the supported eslint contract."
+                          }
+                        ]
+                      },
+                      "safety": {
+                        "kind": "module",
+                        "layer": "rule-policy",
+                        "intent": "Choose asynchronous, collection, value and callable correctness checks.",
+                        "entrypoints": {
+                          "options": "options.ts",
+                          "rules": "index.ts"
+                        },
+                        "dependencies": [
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "type",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          },
+                          {
+                            "module": "eslint/materialization",
+                            "entrypoint": "materialization",
+                            "kind": "value",
+                            "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                          }
+                        ],
+                        "outside": [
+                          {
+                            "origin": "external",
+                            "source": "eslint",
+                            "internalPath": null,
+                            "kind": "type",
+                            "intent": "Use the supported eslint contract."
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "effect": {
+                "kind": "module",
+                "layer": "configuration",
+                "intent": "Compose opt-in Effect diagnostics with distinct runtime, test-directory and test-suffix policies.",
+                "entrypoints": {
+                  "configuration": "index.ts",
+                  "effect-options": "effect-options.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/configs/base/assembly",
+                    "entrypoint": "configuration",
+                    "kind": "value",
+                    "intent": "Use index.ts to register baseline native plugins and compose shared rule selections with canonical option publication."
+                  },
+                  {
+                    "module": "eslint/configs/base/core-safety",
+                    "entrypoint": "options",
+                    "kind": "value",
+                    "intent": "Use options.ts to choose core correctness and finite review ceilings for JavaScript expressions, execution and state ownership."
+                  },
+                  {
+                    "module": "eslint/configs/vitest",
+                    "entrypoint": "configuration",
+                    "kind": "value",
+                    "intent": "Use index.ts to compose test collection, assertion, double and finite snapshot policies for exact runner scopes."
+                  },
+                  {
+                    "module": "eslint/configs/vitest",
+                    "entrypoint": "vitest-options",
+                    "kind": "value",
+                    "intent": "Use vitest-options.ts to compose test collection, assertion, double and finite snapshot policies for exact runner scopes."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "type",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "value",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/plugins/registry",
+                    "entrypoint": "effect",
+                    "kind": "value",
+                    "intent": "Use effect.ts to register explicit custom rule implementations under native plugin rule names."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "typescript-eslint",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported typescript-eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "vitest",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported vitest contract."
+                  }
+                ]
+              },
+              "local": {
+                "kind": "module",
+                "layer": "configuration",
+                "intent": "Compose syntax and compiler-backed custom rule selections for their supported source extensions.",
+                "entrypoints": {
+                  "configuration": "index.ts",
+                  "local-options": "local-options.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "type",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "value",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/plugins/registry",
+                    "entrypoint": "local",
+                    "kind": "value",
+                    "intent": "Use local.ts to register explicit custom rule implementations under native plugin rule names."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported eslint contract."
+                  }
+                ]
+              },
+              "node": {
+                "kind": "module",
+                "layer": "configuration",
+                "intent": "Compose Node 26 ESM globals, plugin registration and runtime API correctness rules.",
+                "entrypoints": {
+                  "configuration": "index.ts",
+                  "node-options": "node-options.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "type",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "value",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": "config",
+                    "kind": "value",
+                    "intent": "Use the supported eslint/config contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint-plugin-n",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported eslint-plugin-n contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "globals",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported globals contract."
+                  }
+                ]
+              },
+              "react": {
+                "kind": "module",
+                "layer": "configuration",
+                "intent": "Compose React 19 browser, JSX, component, lifecycle and hook policies.",
+                "entrypoints": {
+                  "configuration": "index.ts",
+                  "react-hook-options": "react-hook-options.ts",
+                  "react-options": "react-options.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "type",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "value",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "@eslint-react/eslint-plugin",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported @eslint-react/eslint-plugin contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": "config",
+                    "kind": "value",
+                    "intent": "Use the supported eslint/config contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint-plugin-react-hooks",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported eslint-plugin-react-hooks contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "globals",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported globals contract."
+                  }
+                ]
+              },
+              "typescript": {
+                "kind": "group",
+                "intent": "Separate typed compiler delegation, safety, conventions and parser assembly.",
+                "children": {
+                  "assembly": {
+                    "kind": "module",
+                    "layer": "configuration",
+                    "intent": "Compose typed parser services, compiler delegations and TypeScript rule selections.",
+                    "entrypoints": {
+                      "configuration": "index.ts",
+                      "options": "options.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/configs/typescript/compiler",
+                        "entrypoint": "compiler-delegation",
+                        "kind": "value",
+                        "intent": "Use compiler-delegation.ts to delegate compiler-owned diagnostics and replace core rules with their typed equivalents."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/compiler",
+                        "entrypoint": "compiler-delegation-options",
+                        "kind": "value",
+                        "intent": "Use compiler-delegation-options.ts to delegate compiler-owned diagnostics and replace core rules with their typed equivalents."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/compiler",
+                        "entrypoint": "core-replacement",
+                        "kind": "value",
+                        "intent": "Use core-replacement.ts to delegate compiler-owned diagnostics and replace core rules with their typed equivalents."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/compiler",
+                        "entrypoint": "core-replacement-options",
+                        "kind": "value",
+                        "intent": "Use core-replacement-options.ts to delegate compiler-owned diagnostics and replace core rules with their typed equivalents."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/convention",
+                        "entrypoint": "class-convention",
+                        "kind": "value",
+                        "intent": "Use class-convention.ts to choose declaration, expression, class and simplification conventions with canonical typed options."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/convention",
+                        "entrypoint": "class-convention-options",
+                        "kind": "value",
+                        "intent": "Use class-convention-options.ts to choose declaration, expression, class and simplification conventions with canonical typed options."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/convention",
+                        "entrypoint": "convention",
+                        "kind": "value",
+                        "intent": "Use convention.ts to choose declaration, expression, class and simplification conventions with canonical typed options."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/convention",
+                        "entrypoint": "convention-options",
+                        "kind": "value",
+                        "intent": "Use convention-options.ts to choose declaration, expression, class and simplification conventions with canonical typed options."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/safety",
+                        "entrypoint": "safety",
+                        "kind": "value",
+                        "intent": "Use safety.ts to choose compiler-backed callable, boundary and value correctness rules."
+                      },
+                      {
+                        "module": "eslint/configs/typescript/safety",
+                        "entrypoint": "safety-options",
+                        "kind": "value",
+                        "intent": "Use safety-options.ts to choose compiler-backed callable, boundary and value correctness rules."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": "config",
+                        "kind": "value",
+                        "intent": "Use the supported eslint/config contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "eslint-plugin-unicorn",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported eslint-plugin-unicorn contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript-eslint",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript-eslint contract."
+                      }
+                    ]
+                  },
+                  "compiler": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Delegate compiler-owned diagnostics and replace core rules with their typed equivalents.",
+                    "entrypoints": {
+                      "compiler-delegation": "compiler-delegation.ts",
+                      "compiler-delegation-options": "compiler-delegation-options.ts",
+                      "core-replacement": "core-replacement.ts",
+                      "core-replacement-options": "core-replacement-options.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": []
+                  },
+                  "convention": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Choose declaration, expression, class and simplification conventions with canonical typed options.",
+                    "entrypoints": {
+                      "class-convention": "class-convention.ts",
+                      "class-convention-options": "class-convention-options.ts",
+                      "convention": "convention.ts",
+                      "convention-options": "convention-options.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "eslint",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript-eslint",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript-eslint contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "vitest",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported vitest contract."
+                      }
+                    ]
+                  },
+                  "safety": {
+                    "kind": "module",
+                    "layer": "rule-policy",
+                    "intent": "Choose compiler-backed callable, boundary and value correctness rules.",
+                    "entrypoints": {
+                      "safety": "safety.ts",
+                      "safety-options": "safety-options.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "type",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      },
+                      {
+                        "module": "eslint/materialization",
+                        "entrypoint": "materialization",
+                        "kind": "value",
+                        "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                      }
+                    ],
+                    "outside": []
+                  }
+                }
+              },
+              "vitest": {
+                "kind": "module",
+                "layer": "configuration",
+                "intent": "Compose test collection, assertion, double and finite snapshot policies for exact runner scopes.",
+                "entrypoints": {
+                  "configuration": "index.ts",
+                  "policy-options": "policy-options.ts",
+                  "vitest-options": "vitest-options.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/configs/base/core-safety",
+                    "entrypoint": "options",
+                    "kind": "value",
+                    "intent": "Use options.ts to choose core correctness and finite review ceilings for JavaScript expressions, execution and state ownership."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "type",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  },
+                  {
+                    "module": "eslint/materialization",
+                    "entrypoint": "materialization",
+                    "kind": "value",
+                    "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "@vitest/eslint-plugin",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported @vitest/eslint-plugin contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "eslint",
+                    "internalPath": "config",
+                    "kind": "value",
+                    "intent": "Use the supported eslint/config contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "typescript-eslint",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported typescript-eslint contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "vitest",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported vitest contract."
+                  }
+                ]
+              }
+            }
+          },
+          "configuration": {
+            "kind": "module",
+            "layer": "configuration",
+            "intent": "Assemble code and architecture enforcement with package-owned protected policy in its defined order.",
+            "entrypoints": {
+              "policy-options": "policy-options.ts",
+              "rule-options": "rule-options.ts",
+              "setup": "setup.ts",
+              "setup-options": "setup-options.ts"
+            },
+            "dependencies": [
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "type",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              },
+              {
+                "module": "architecture/declaration",
+                "entrypoint": "declaration",
+                "kind": "value",
+                "intent": "Use index.ts to validate the closed architecture schema and resolve named layers, modules and literal interfaces."
+              },
+              {
+                "module": "architecture/dependencies",
+                "entrypoint": "dependencies",
+                "kind": "value",
+                "intent": "Use index.ts to enforce declared owner interfaces, layer and role permissions, and native graph integrity."
+              },
+              {
+                "module": "architecture/filesystem",
+                "entrypoint": "filesystem",
+                "kind": "type",
+                "intent": "Use the canonical Runtime type to keep resolver policy aligned with protected filename recipes."
+              },
+              {
+                "module": "architecture/filesystem",
+                "entrypoint": "filesystem",
+                "kind": "value",
+                "intent": "Use canonical RUNTIME values to select native import resolver conditions without duplicating runtime identities."
+              },
+              {
+                "module": "eslint/configs/base/assembly",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to register baseline native plugins and compose shared rule selections with canonical option publication."
+              },
+              {
+                "module": "eslint/configs/base/assembly",
+                "entrypoint": "framework-config-options",
+                "kind": "value",
+                "intent": "Use framework-config-options.ts to register baseline native plugins and compose shared rule selections with canonical option publication."
+              },
+              {
+                "module": "eslint/configs/base/assembly",
+                "entrypoint": "options",
+                "kind": "value",
+                "intent": "Use options.ts to register baseline native plugins and compose shared rule selections with canonical option publication."
+              },
+              {
+                "module": "eslint/configs/effect",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to compose opt-in Effect diagnostics with distinct runtime, test-directory and test-suffix policies."
+              },
+              {
+                "module": "eslint/configs/effect",
+                "entrypoint": "effect-options",
+                "kind": "value",
+                "intent": "Use effect-options.ts to compose opt-in Effect diagnostics with distinct runtime, test-directory and test-suffix policies."
+              },
+              {
+                "module": "eslint/configs/local",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to compose syntax and compiler-backed custom rule selections for their supported source extensions."
+              },
+              {
+                "module": "eslint/configs/local",
+                "entrypoint": "local-options",
+                "kind": "value",
+                "intent": "Use local-options.ts to compose syntax and compiler-backed custom rule selections for their supported source extensions."
+              },
+              {
+                "module": "eslint/configs/node",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to compose Node 26 ESM globals, plugin registration and runtime API correctness rules."
+              },
+              {
+                "module": "eslint/configs/node",
+                "entrypoint": "node-options",
+                "kind": "value",
+                "intent": "Use node-options.ts to compose Node 26 ESM globals, plugin registration and runtime API correctness rules."
+              },
+              {
+                "module": "eslint/configs/react",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to compose React 19 browser, JSX, component, lifecycle and hook policies."
+              },
+              {
+                "module": "eslint/configs/react",
+                "entrypoint": "react-hook-options",
+                "kind": "value",
+                "intent": "Use react-hook-options.ts to compose React 19 browser, JSX, component, lifecycle and hook policies."
+              },
+              {
+                "module": "eslint/configs/react",
+                "entrypoint": "react-options",
+                "kind": "value",
+                "intent": "Use react-options.ts to compose React 19 browser, JSX, component, lifecycle and hook policies."
+              },
+              {
+                "module": "eslint/configs/typescript/assembly",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to compose typed parser services, compiler delegations and TypeScript rule selections."
+              },
+              {
+                "module": "eslint/configs/typescript/assembly",
+                "entrypoint": "options",
+                "kind": "value",
+                "intent": "Use options.ts to compose typed parser services, compiler delegations and TypeScript rule selections."
+              },
+              {
+                "module": "eslint/configs/vitest",
+                "entrypoint": "configuration",
+                "kind": "value",
+                "intent": "Use index.ts to compose test collection, assertion, double and finite snapshot policies for exact runner scopes."
+              },
+              {
+                "module": "eslint/configs/vitest",
+                "entrypoint": "policy-options",
+                "kind": "value",
+                "intent": "Use policy-options.ts to compose test collection, assertion, double and finite snapshot policies for exact runner scopes."
+              },
+              {
+                "module": "eslint/materialization",
+                "entrypoint": "materialization",
+                "kind": "type",
+                "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+              },
+              {
+                "module": "eslint/materialization",
+                "entrypoint": "materialization",
+                "kind": "value",
+                "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+              }
+            ],
+            "outside": [
+              {
+                "origin": "core",
+                "source": "node:module",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node module contract."
+              },
+              {
+                "origin": "core",
+                "source": "node:path",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the native Node path contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Exercise emitted protected policy configurations through native ESLint acceptance cases."
+              },
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": "config",
+                "kind": "value",
+                "intent": "Use the supported eslint/config contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-config-prettier",
+                "internalPath": "flat",
+                "kind": "value",
+                "intent": "Use the supported eslint-config-prettier/flat contract."
+              },
+              {
+                "origin": "external",
+                "source": "eslint-import-resolver-typescript",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported eslint-import-resolver-typescript contract."
+              },
+              {
+                "origin": "external",
+                "source": "minimatch",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported minimatch contract."
+              },
+              {
+                "origin": "external",
+                "source": "vitest",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Register consumer acceptance cases for emitted native protected policy configurations."
+              }
+            ]
+          },
+          "entry": {
+            "kind": "module",
+            "layer": "public-entry",
+            "intent": "Expose governed setup and explicitly code-only setup to package consumers.",
+            "entrypoints": {
+              "eslint": "index.ts"
+            },
+            "dependencies": [
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "setup",
+                "kind": "value",
+                "intent": "Use setup.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              },
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "setup-options",
+                "kind": "type",
+                "intent": "Use setup-options.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              }
+            ],
+            "outside": []
+          },
+          "materialization": {
+            "kind": "module",
+            "layer": "rule-materialization",
+            "intent": "Translate explained rule decisions into native ESLint configurations without choosing policy.",
+            "entrypoints": {
+              "materialization": "index.ts"
+            },
+            "dependencies": [],
+            "outside": [
+              {
+                "origin": "external",
+                "source": "eslint",
+                "internalPath": null,
+                "kind": "type",
+                "intent": "Use the supported eslint contract."
+              },
+              {
+                "origin": "external",
+                "source": "vitest",
+                "internalPath": null,
+                "kind": "value",
+                "intent": "Use the supported vitest contract."
+              }
+            ]
+          },
+          "plugins": {
+            "kind": "group",
+            "intent": "Organize custom rule implementations, explicit registration and native test support.",
+            "children": {
+              "effect": {
+                "kind": "module",
+                "layer": "rule-implementation",
+                "intent": "Diagnose manual Effect tagged-value construction and chained literal ternaries.",
+                "entrypoints": {
+                  "no-manual-tagged-construction": "no-manual-tagged-construction.ts",
+                  "prefer-effect-match": "prefer-effect-match.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/plugins/local/runtime",
+                    "entrypoint": "resolve-variable",
+                    "kind": "value",
+                    "intent": "Use resolve-variable.ts to diagnose runtime typeof checks and module mocking through syntax and lexical analysis."
+                  },
+                  {
+                    "module": "eslint/plugins/shared",
+                    "entrypoint": "types",
+                    "kind": "type",
+                    "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                  },
+                  {
+                    "module": "eslint/plugins/test/support",
+                    "entrypoint": "rule-tester",
+                    "kind": "value",
+                    "intent": "Use rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "@typescript-eslint/utils",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported @typescript-eslint/utils contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "@typescript-eslint/utils",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported @typescript-eslint/utils contract."
+                  }
+                ]
+              },
+              "local": {
+                "kind": "group",
+                "intent": "Separate custom diagnostics by the source contract each rule checks.",
+                "children": {
+                  "assertions": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose unsupported type assertions and loss of existing compiler type evidence.",
+                    "entrypoints": {
+                      "no-chained-type-assertions": "no-chained-type-assertions.ts",
+                      "no-known-value-widening": "no-known-value-widening.ts",
+                      "no-widen-then-assert": "no-widen-then-assert.ts",
+                      "require-safety-comment-for-type-assertion": "require-safety-comment-for-type-assertion.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/local/dictionaries",
+                        "entrypoint": "classify-unsafe-dictionary",
+                        "kind": "value",
+                        "intent": "Use classify-unsafe-dictionary.ts to diagnose open unsafe dictionaries and noncanonical finite string domains using compiler analysis."
+                      },
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "create-rule",
+                        "kind": "value",
+                        "intent": "Use create-rule.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "types",
+                        "kind": "type",
+                        "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "rule-tester",
+                        "kind": "value",
+                        "intent": "Use rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "typed-rule-tester",
+                        "kind": "value",
+                        "intent": "Use typed-rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/type-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/type-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "ts-api-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported ts-api-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported typescript contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript contract."
+                      }
+                    ]
+                  },
+                  "collections": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose avoidable array transformations and copied reducer accumulators.",
+                    "entrypoints": {
+                      "no-array-filter-map": "no-array-filter-map.ts",
+                      "no-reduce-accumulator-copy": "no-reduce-accumulator-copy.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "create-rule",
+                        "kind": "value",
+                        "intent": "Use create-rule.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "types",
+                        "kind": "type",
+                        "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "reduce-accumulator-input",
+                        "kind": "value",
+                        "intent": "Use reduce-accumulator-input.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "typed-rule-tester",
+                        "kind": "value",
+                        "intent": "Use typed-rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/type-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/type-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "ts-api-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported ts-api-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported typescript contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript contract."
+                      }
+                    ]
+                  },
+                  "contracts": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose unknown callable contracts and unnecessary object parameter coupling.",
+                    "entrypoints": {
+                      "no-object-parameters": "no-object-parameters.ts",
+                      "no-unknown-parameters": "no-unknown-parameters.ts",
+                      "no-unknown-returns": "no-unknown-returns.ts",
+                      "no-unknown-type-aliases": "no-unknown-type-aliases.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "create-rule",
+                        "kind": "value",
+                        "intent": "Use create-rule.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "typed-rule-tester",
+                        "kind": "value",
+                        "intent": "Use typed-rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/type-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/type-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "ts-api-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported ts-api-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported typescript contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript contract."
+                      }
+                    ]
+                  },
+                  "dictionaries": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose open unsafe dictionaries and noncanonical finite string domains using compiler analysis.",
+                    "entrypoints": {
+                      "classify-unsafe-dictionary": "classify-unsafe-dictionary.ts",
+                      "no-unsafe-dictionary-type": "no-unsafe-dictionary-type.ts",
+                      "require-canonical-string-domain": "require-canonical-string-domain.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/local/runtime",
+                        "entrypoint": "resolve-variable",
+                        "kind": "value",
+                        "intent": "Use resolve-variable.ts to diagnose runtime typeof checks and module mocking through syntax and lexical analysis."
+                      },
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "create-rule",
+                        "kind": "value",
+                        "intent": "Use create-rule.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "types",
+                        "kind": "type",
+                        "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "typed-rule-tester",
+                        "kind": "value",
+                        "intent": "Use typed-rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/rule-tester",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/rule-tester contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/type-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/type-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "ts-api-utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported ts-api-utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported typescript contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "typescript",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported typescript contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "vitest",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported vitest contract."
+                      }
+                    ]
+                  },
+                  "exports": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose unclear named exports and missing colocated unit tests.",
+                    "entrypoints": {
+                      "filename-matches-export": "filename-matches-export.ts",
+                      "prefer-direct-named-exports": "prefer-direct-named-exports.ts",
+                      "require-colocated-unit-tests": "require-colocated-unit-tests.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "types",
+                        "kind": "type",
+                        "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "rule-tester",
+                        "kind": "value",
+                        "intent": "Use rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "core",
+                        "source": "node:crypto",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the native Node crypto contract."
+                      },
+                      {
+                        "origin": "core",
+                        "source": "node:fs",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the native Node fs contract."
+                      },
+                      {
+                        "origin": "core",
+                        "source": "node:fs",
+                        "internalPath": "promises",
+                        "kind": "value",
+                        "intent": "Use the native Node fs/promises contract."
+                      },
+                      {
+                        "origin": "core",
+                        "source": "node:os",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the native Node os contract."
+                      },
+                      {
+                        "origin": "core",
+                        "source": "node:path",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the native Node path contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "vitest",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported vitest contract."
+                      }
+                    ]
+                  },
+                  "reflection": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose Reflect calls that obscure statically expressible property access and invocation.",
+                    "entrypoints": {
+                      "no-reflect-apply": "no-reflect-apply.ts",
+                      "no-reflect-get": "no-reflect-get.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/local/runtime",
+                        "entrypoint": "resolve-variable",
+                        "kind": "value",
+                        "intent": "Use resolve-variable.ts to diagnose runtime typeof checks and module mocking through syntax and lexical analysis."
+                      },
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "types",
+                        "kind": "type",
+                        "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "rule-tester",
+                        "kind": "value",
+                        "intent": "Use rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      }
+                    ]
+                  },
+                  "runtime": {
+                    "kind": "module",
+                    "layer": "rule-implementation",
+                    "intent": "Diagnose runtime typeof checks and module mocking through syntax and lexical analysis.",
+                    "entrypoints": {
+                      "no-module-mocking": "no-module-mocking.ts",
+                      "no-runtime-typeof": "no-runtime-typeof.ts",
+                      "resolve-variable": "resolve-variable.ts"
+                    },
+                    "dependencies": [
+                      {
+                        "module": "eslint/plugins/shared",
+                        "entrypoint": "types",
+                        "kind": "type",
+                        "intent": "Use types.ts to adapt native rule creation and share upstream syntax types."
+                      },
+                      {
+                        "module": "eslint/plugins/test/support",
+                        "entrypoint": "rule-tester",
+                        "kind": "value",
+                        "intent": "Use rule-tester.ts to adapt native RuleTester registration and typed compiler fixtures for custom rule tests."
+                      }
+                    ],
+                    "outside": [
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "type",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/utils",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/utils contract."
+                      }
+                    ]
+                  }
+                }
+              },
+              "registry": {
+                "kind": "module",
+                "layer": "rule-implementation",
+                "intent": "Register explicit custom rule implementations under native plugin rule names.",
+                "entrypoints": {
+                  "effect": "effect.ts",
+                  "local": "local.ts"
+                },
+                "dependencies": [
+                  {
+                    "module": "eslint/plugins/effect",
+                    "entrypoint": "no-manual-tagged-construction",
+                    "kind": "value",
+                    "intent": "Use no-manual-tagged-construction.ts to diagnose manual Effect tagged-value construction and chained literal ternaries."
+                  },
+                  {
+                    "module": "eslint/plugins/effect",
+                    "entrypoint": "prefer-effect-match",
+                    "kind": "value",
+                    "intent": "Use prefer-effect-match.ts to diagnose manual Effect tagged-value construction and chained literal ternaries."
+                  },
+                  {
+                    "module": "eslint/plugins/local/assertions",
+                    "entrypoint": "no-chained-type-assertions",
+                    "kind": "value",
+                    "intent": "Use no-chained-type-assertions.ts to diagnose unsupported type assertions and loss of existing compiler type evidence."
+                  },
+                  {
+                    "module": "eslint/plugins/local/assertions",
+                    "entrypoint": "no-known-value-widening",
+                    "kind": "value",
+                    "intent": "Use no-known-value-widening.ts to diagnose unsupported type assertions and loss of existing compiler type evidence."
+                  },
+                  {
+                    "module": "eslint/plugins/local/assertions",
+                    "entrypoint": "no-widen-then-assert",
+                    "kind": "value",
+                    "intent": "Use no-widen-then-assert.ts to diagnose unsupported type assertions and loss of existing compiler type evidence."
+                  },
+                  {
+                    "module": "eslint/plugins/local/assertions",
+                    "entrypoint": "require-safety-comment-for-type-assertion",
+                    "kind": "value",
+                    "intent": "Use require-safety-comment-for-type-assertion.ts to diagnose unsupported type assertions and loss of existing compiler type evidence."
+                  },
+                  {
+                    "module": "eslint/plugins/local/collections",
+                    "entrypoint": "no-array-filter-map",
+                    "kind": "value",
+                    "intent": "Use no-array-filter-map.ts to diagnose avoidable array transformations and copied reducer accumulators."
+                  },
+                  {
+                    "module": "eslint/plugins/local/collections",
+                    "entrypoint": "no-reduce-accumulator-copy",
+                    "kind": "value",
+                    "intent": "Use no-reduce-accumulator-copy.ts to diagnose avoidable array transformations and copied reducer accumulators."
+                  },
+                  {
+                    "module": "eslint/plugins/local/contracts",
+                    "entrypoint": "no-object-parameters",
+                    "kind": "value",
+                    "intent": "Use no-object-parameters.ts to diagnose unknown callable contracts and unnecessary object parameter coupling."
+                  },
+                  {
+                    "module": "eslint/plugins/local/contracts",
+                    "entrypoint": "no-unknown-parameters",
+                    "kind": "value",
+                    "intent": "Use no-unknown-parameters.ts to diagnose unknown callable contracts and unnecessary object parameter coupling."
+                  },
+                  {
+                    "module": "eslint/plugins/local/contracts",
+                    "entrypoint": "no-unknown-returns",
+                    "kind": "value",
+                    "intent": "Use no-unknown-returns.ts to diagnose unknown callable contracts and unnecessary object parameter coupling."
+                  },
+                  {
+                    "module": "eslint/plugins/local/contracts",
+                    "entrypoint": "no-unknown-type-aliases",
+                    "kind": "value",
+                    "intent": "Use no-unknown-type-aliases.ts to diagnose unknown callable contracts and unnecessary object parameter coupling."
+                  },
+                  {
+                    "module": "eslint/plugins/local/dictionaries",
+                    "entrypoint": "no-unsafe-dictionary-type",
+                    "kind": "value",
+                    "intent": "Use no-unsafe-dictionary-type.ts to diagnose open unsafe dictionaries and noncanonical finite string domains using compiler analysis."
+                  },
+                  {
+                    "module": "eslint/plugins/local/dictionaries",
+                    "entrypoint": "require-canonical-string-domain",
+                    "kind": "value",
+                    "intent": "Use require-canonical-string-domain.ts to diagnose open unsafe dictionaries and noncanonical finite string domains using compiler analysis."
+                  },
+                  {
+                    "module": "eslint/plugins/local/exports",
+                    "entrypoint": "filename-matches-export",
+                    "kind": "value",
+                    "intent": "Use filename-matches-export.ts to diagnose unclear named exports and missing colocated unit tests."
+                  },
+                  {
+                    "module": "eslint/plugins/local/exports",
+                    "entrypoint": "prefer-direct-named-exports",
+                    "kind": "value",
+                    "intent": "Use prefer-direct-named-exports.ts to diagnose unclear named exports and missing colocated unit tests."
+                  },
+                  {
+                    "module": "eslint/plugins/local/exports",
+                    "entrypoint": "require-colocated-unit-tests",
+                    "kind": "value",
+                    "intent": "Use require-colocated-unit-tests.ts to diagnose unclear named exports and missing colocated unit tests."
+                  },
+                  {
+                    "module": "eslint/plugins/local/reflection",
+                    "entrypoint": "no-reflect-apply",
+                    "kind": "value",
+                    "intent": "Use no-reflect-apply.ts to diagnose Reflect calls that obscure statically expressible property access and invocation."
+                  },
+                  {
+                    "module": "eslint/plugins/local/reflection",
+                    "entrypoint": "no-reflect-get",
+                    "kind": "value",
+                    "intent": "Use no-reflect-get.ts to diagnose Reflect calls that obscure statically expressible property access and invocation."
+                  },
+                  {
+                    "module": "eslint/plugins/local/runtime",
+                    "entrypoint": "no-module-mocking",
+                    "kind": "value",
+                    "intent": "Use no-module-mocking.ts to diagnose runtime typeof checks and module mocking through syntax and lexical analysis."
+                  },
+                  {
+                    "module": "eslint/plugins/local/runtime",
+                    "entrypoint": "no-runtime-typeof",
+                    "kind": "value",
+                    "intent": "Use no-runtime-typeof.ts to diagnose runtime typeof checks and module mocking through syntax and lexical analysis."
+                  }
+                ],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "@typescript-eslint/utils",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported @typescript-eslint/utils contract."
+                  }
+                ]
+              },
+              "shared": {
+                "kind": "module",
+                "layer": "rule-implementation",
+                "intent": "Adapt native rule creation and share upstream syntax types.",
+                "entrypoints": {
+                  "create-rule": "create-rule.ts",
+                  "types": "types.ts"
+                },
+                "dependencies": [],
+                "outside": [
+                  {
+                    "origin": "external",
+                    "source": "@typescript-eslint/utils",
+                    "internalPath": null,
+                    "kind": "type",
+                    "intent": "Use the supported @typescript-eslint/utils contract."
+                  },
+                  {
+                    "origin": "external",
+                    "source": "@typescript-eslint/utils",
+                    "internalPath": null,
+                    "kind": "value",
+                    "intent": "Use the supported @typescript-eslint/utils contract."
+                  }
+                ]
+              },
+              "test": {
+                "kind": "group",
+                "intent": "Keep native test adapters separate from deliberately invalid compiler inputs.",
+                "children": {
+                  "fixtures": {
+                    "kind": "module",
+                    "layer": "fixtures",
+                    "intent": "Provide deliberately invalid compiler input data for typed rule acceptance cases.",
+                    "entrypoints": {
+                      "contracts": "contracts.ts"
+                    },
+                    "dependencies": [],
+                    "outside": []
+                  },
+                  "support": {
+                    "kind": "module",
+                    "layer": "rule-test-support",
+                    "intent": "Adapt native RuleTester registration and typed compiler fixtures for custom rule tests.",
+                    "entrypoints": {
+                      "reduce-accumulator-input": "reduce-accumulator-input.ts",
+                      "rule-tester": "rule-tester.ts",
+                      "typed-rule-tester": "typed-rule-tester.ts"
+                    },
+                    "dependencies": [],
+                    "outside": [
+                      {
+                        "origin": "core",
+                        "source": "node:path",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the native Node path contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "@typescript-eslint/rule-tester",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported @typescript-eslint/rule-tester contract."
+                      },
+                      {
+                        "origin": "external",
+                        "source": "vitest",
+                        "internalPath": null,
+                        "kind": "value",
+                        "intent": "Use the supported vitest contract."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "policy": {
+            "kind": "module",
+            "layer": "protected-entry",
+            "intent": "Expose package-owned protected rule options and reviewed setup separately from ordinary consumer setup.",
+            "entrypoints": {
+              "policy": "index.ts"
+            },
+            "dependencies": [
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "policy-options",
+                "kind": "type",
+                "intent": "Use policy-options.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              },
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "rule-options",
+                "kind": "value",
+                "intent": "Use rule-options.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              },
+              {
+                "module": "eslint/configuration",
+                "entrypoint": "setup",
+                "kind": "value",
+                "intent": "Use setup.ts to assemble code and architecture enforcement with package-owned protected policy in its defined order."
+              },
+              {
+                "module": "eslint/materialization",
+                "entrypoint": "materialization",
+                "kind": "type",
+                "intent": "Use index.ts to translate explained rule decisions into native ESLint configurations without choosing policy."
+              }
+            ],
+            "outside": []
+          }
+        }
+      }
+    }
+  }
+}

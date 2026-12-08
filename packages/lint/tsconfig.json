@@ -4,5 +4,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["eslint.config.ts", "eslint/**/*.ts", "src/**/*"]
+  "include": ["eslint.config.ts", "architecture.ts", "tooling.ts", "policy.ts", "policy.test.ts", "eslint/**/*.ts", "src/**/*"]
 }

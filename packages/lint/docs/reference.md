@@ -24,106 +24,36 @@ Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inli
 
 ESLint, Prettier, and Vitest configuration entry points matching `**/{eslint,prettier,vitest}.config.{js,mjs,cjs,ts,mts,cts}` may use the default exports their loaders require.
 
-## Separation layers and file-specific overrides
+## Architecture and policy authority
 
-Export `setup(options)` directly from the project's ESLint configuration. Fix code before relaxing policy. Put justified adjustments inside `setup`, following the [configuration policy](../../../docs/configuration-policy.md) for rationale and approval.
+Export `setup(options)` directly for a governed package. Its ordinary options select runtime, compiler root, optional Effect rules, and a required architecture declaration path. `setupCode` applies only code policy to packages not enrolled in architecture governance. The lint package's [tooling instruction](../tooling.ts) is shared by its ESLint entrypoint and architecture commands.
 
-`setup` applies global `ignores`, the shared/runtime/test policies, architecture enforcement, shared `adjustments`, exact-file `exceptions`, then Prettier compatibility. Adjustments use declaration order. Exceptions follow adjustments regardless of where their input property appears. Do not append native configurations that bypass this ordering.
+The declaration describes named layers, source groups, file-only modules, literal named interfaces, module dependencies, and exact external or core targets. Module references are relative to the protected source root. Layer permissions and protected role permissions intersect with module ownership permissions. An allowed owner edge cannot authorize another module's private file or a forbidden layer or role edge. Tests retain these restrictions. External and core targets require an exact source and internal path; `internalPath: null` means the root, not all subpaths.
 
-### Rule decisions
+Read [the authoritative schema](../src/architecture/declaration/schema.ts) for declaration fields and [filesystem policy](../src/architecture/filesystem/index.ts) for effective filename and growth limits. Loading validates against the library's schema, regardless of the document's editor `$schema` hint. Unknown properties and unknown module, layer, or interface references fail. A rationale records responsibility; its presence does not prove cohesion.
 
-Each rule-map key identifies one supported rule. Each value carries a nonempty `purposes` tuple and an `explanation`. Purposes and relaxation reasons are defined by the [configuration policy](../../../docs/configuration-policy.md#decision-rationale).
+`lint:check` runs code rules, declaration diagnostics, and independent Boundaries ownership, layer, and role rules. `architecture:check` runs fresh complete project-structure, ls-lint, and dependency-cruiser checks over the protected source root. Run both. Editor and changed-file lint are not authoritative filesystem checks. The structural parser runs separately and does not replace TypeScript parsing.
 
-- `kind: 'enforce'` requires an error-level `configuration` and has no relaxation reason.
-- `kind: 'relax'` requires a native ESLint `configuration` and a `reason`. Severity may remain `error` when options relax a requirement. Use an explicit `off` configuration to disable a rule.
-- Internal `RuleDecisions` also accepts `kind: 'omit'`, with a `reason` and no `configuration`. Materialization emits no rule entry, so omission does not disable an earlier selection. Consumer `RuleAdjustments` excludes this variant and restricts keys to the supported rule IDs derived from `ruleOptions`.
-
-ESLint validates native rule option schemas. TypeScript validates decision variants, required metadata and supported consumer rule names, not the truth of rationale or every upstream option value.
-
-Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/configuration/rule-options.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`. Preserve unaffected options when replacing a configuration. ESLint does not deep-merge options or naming selectors.
-
-### Shared adjustments and exact-file exceptions
-
-`adjustments` is a record keyed by descriptive name. Each entry has `intent`, `scope`, optional native ESLint `ignores`, and `rules`. Choose one scope:
-
-- `{ kind: 'pattern', files: 'positive/project-relative/pattern' }` selects one pattern.
-- `{ kind: 'layers', layers: ['declared-layer'] }` reuses one or more architecture patterns. References must name declared layers.
-
-An adjustment may contain several independently justified rule decisions. A shared violation alone does not establish a shared responsibility. Keep options inline and reuse the public baseline tuples instead of defining project rule bundles.
-
-`exceptions` maps one exact project-relative file path to its rule decisions. Keep paths sorted in source. Paths are literal, including brackets and other glob characters. They are not file patterns, and new files do not inherit their permissions.
-
-```ts
-import { setup } from '@asmundwien/lint/eslint';
-
-export default setup({
-  runtime: 'node',
-  tsconfigRootDir: import.meta.dirname,
-  adjustments: {
-    'native-rule-tests': {
-      intent: 'Express RuleTester no-fix expectations using its required null value.',
-      scope: { kind: 'pattern', files: 'src/**/*.test.ts' },
-      rules: {
-        'unicorn/no-null': {
-          kind: 'relax',
-          configuration: 'off',
-          purposes: ['standardization'],
-          reason: 'compatibility',
-          explanation:
-            'RuleTester requires null for no-fix expectations; production sentinel conventions remain unchanged.',
-        },
-      },
-    },
-  },
-});
+```sh
+pnpm --filter @asmundwien/lint architecture:check
+pnpm --filter @asmundwien/lint architecture:explain -- src/eslint/configuration/setup.ts
 ```
 
-### Architecture layers
+Explain reports declared ownership, responsibility, interfaces, permitted dependencies, effective limits, and applicable protected adjustments and exceptions. It can explain a not-yet-created file inside a declared module. A path outside declared ownership reports `ownership: "undeclared"` and no owner.
 
-`architecture.files` is one positive analysis pattern, independent of the named layer patterns. Keeping it broad enough to include new source files lets `boundaries/no-unknown-files` detect unclassified sources.
+Use declaration-level `import type` and `export type` for type-only permission. Native classification does not split mixed declarations into separate specifier edges. Computed import and require targets are prohibited because static engines cannot resolve them. Graph checks include pre-compilation type dependencies and reject cycles and unresolved or undeclared package dependencies. Alternate ESLint configuration loading must preserve root alignment with `tsconfigRootDir`.
 
-`architecture.layers` is a record keyed by a plain, glob-free identifier. Each entry has one positive `files` pattern, its responsibility in `intent`, and required `dependencies`. `dependencies.layers` lists allowed local target categories, including the layer itself if same-layer imports are permitted. An empty list grants no local dependencies. Optional `dependencies.allow` contains native [Boundaries dependency permissions](https://www.jsboundaries.dev/docs/rules/dependencies/), including package, core-module and type-only selectors. `NativePermission` derives from the upstream policy type rather than a separate permission language.
+Native checks do not report every unused declared permission. Review dependency rationale and remove grants when their callers disappear.
 
-```ts
-import { setup } from '@asmundwien/lint/eslint';
+### Protected policy
 
-export default setup({
-  runtime: 'node',
-  tsconfigRootDir: import.meta.dirname,
-  architecture: {
-    files: 'src/**/*.ts',
-    layers: {
-      core: {
-        files: 'src/core/**/*.ts',
-        intent: 'Compute domain decisions without application or runtime dependencies.',
-        dependencies: { layers: ['core'] },
-      },
-      application: {
-        files: 'src/application/**/*.ts',
-        intent: 'Compose domain decisions with explicit Node runtime operations.',
-        dependencies: {
-          layers: ['core', 'application'],
-          allow: [{ to: { module: { origin: 'core', source: 'node:fs', internalPath: 'promises' } } }],
-        },
-      },
-    },
-  },
-});
-```
+The separate `@asmundwien/lint/eslint/policy` interface exports `setupWithPolicy`, canonical `ruleOptions`, and decision types. The lint package's [protected policy](../policy.ts) retains reviewed adjustments, lint-only fixture exclusions, and exact-file exceptions. `setupWithPolicy` applies protected adjustments before independent architecture enforcement, then formatting compatibility. This separation identifies authority; it is not a technical human-approval gate.
 
-The adapter registers Boundaries, aligns its root with `tsconfigRootDir`, and uses default-deny policies. It checks local, external and core dependencies, unknown local targets, and internal dependencies. Unknown source files, unknown dependency files and plugin-ignored dependencies are errors. Global ESLint ignores skip source linting; they do not exempt imported targets from these checks. Runtime-specific resolver conditions and root tsconfig aliases come from the shared resolver policy.
+Each rule decision has nonempty `purposes` and an `explanation`. `enforce` requires error severity; `relax` requires native configuration and a relaxation reason. Internal `omit` decisions emit no rule setting. Protected adjustments select supported rule IDs derived from the canonical option maps and cannot omit rules. ESLint validates native option schemas. Metadata does not prove approval or truthful rationale.
 
-Categories accumulate when patterns overlap. Layer policies follow declaration order and the last matching effect wins. Their permissions do not intersect automatically. ESLint separately applies every matching adjustment, with later rule values taking precedence. An adjustment's `ignores` changes only that adjustment, not architectural membership. Layer references reuse declared patterns under ESLint matching; they are not queries against runtime Boundaries categories.
+Shared protected adjustments use literal files, positive file patterns, or declared layer references. Their optional ignores affect only that adjustment. Exact-file exceptions use literal project-relative paths; new files do not inherit them. Lint-only fixture exclusions do not remove fixtures from structural or graph checks. Follow the [configuration policy](../../../docs/configuration-policy.md) for approval and rationale.
 
-Use positive root-relative patterns with ordinary directories, filename suffixes, `*`, `**`, and simple brace alternatives. Do not use negation, re-inclusion, matcher-specific syntax, or glob syntax in layer names. Prefer disjoint responsibility patterns where practical. ESLint uses minimatch; Boundaries uses picomatch-backed matching. The adapter does not prove arbitrary patterns equivalent, disjoint or exhaustive across the filesystem. Align the ESLint configuration directory with `tsconfigRootDir`; alternate `--config` invocations must preserve that root alignment.
-
-Use declaration-level `import type` and `export type` when permissions depend on type-only status. Native dependency classification does not split mixed declarations into independent specifier edges. Runtime-computed imports are outside static dependency analysis. Unresolved nonrelative imports can classify as external, so retain resolver and compiler checks. See [Boundaries classification](https://www.jsboundaries.dev/docs/classification/files/) and [TypeScript support](https://www.jsboundaries.dev/docs/guides/typescript-support/).
-
-### Global exclusions and verification
-
-`ignores` maps descriptive names to `{ files, purposes, reason, explanation }`. Each entry emits a global ESLint ignore, not an ordinary scoped adjustment. Explain the accepted loss of lint coverage, for example when compiler fixtures are input data rather than executable source.
-
-Include the ESLint configuration in a compiler project. ESLint loads TypeScript configuration but does not type-check it. Keep unit tests for policy calculations. Verify assembled enforcement by temporarily introducing a forbidden dependency or code pattern and observing the expected diagnostic, then remove the violation. When changing scopes or overrides, inspect `pnpm exec eslint --flag unstable_native_nodejs_ts_config --print-config path/to/file.ts` for representative included and excluded files and run scoped lint and compiler checks.
+When changing governed code or responding to an architectural failure, use the local [working-with-declared-architecture skill](../../../skills/working-with-declared-architecture/SKILL.md). The [configuration policy](../../../docs/configuration-policy.md#architecture-changes) defines authority for this repository.
 
 ## Syntax restrictions
 

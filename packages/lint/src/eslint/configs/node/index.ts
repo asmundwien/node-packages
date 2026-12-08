@@ -2,9 +2,9 @@ import { defineConfig } from 'eslint/config';
 import n from 'eslint-plugin-n';
 import globals from 'globals';
 
-import { nodeRules } from './node.policy.ts';
+import { nodeRules } from './node.ts';
 
-import type { ConfigDecision } from '../../configuration/materialize-rules.ts';
+import type { ConfigDecision } from '../../materialization/index.ts';
 import type { Linter } from 'eslint';
 
 const { configuration: nodeConfig } = {
@@ -36,5 +36,3 @@ export const node: Linter.Config[] = defineConfig({
   ...nodeConfig,
   rules: nodeRules,
 });
-
-export { nodeRulesOptions } from './node.options.ts';

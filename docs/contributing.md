@@ -10,6 +10,7 @@ Run from the repository root:
 pnpm format:check
 pnpm lint:check
 pnpm typecheck
+pnpm architecture:check
 pnpm test
 pnpm knip
 pnpm package-manifests:check
