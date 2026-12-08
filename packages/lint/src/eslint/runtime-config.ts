@@ -3,15 +3,20 @@ import path from "node:path";
 import { createTypeScriptImportResolver, defaultMainFields } from "eslint-import-resolver-typescript";
 import { createNodeResolver } from "eslint-plugin-import-x";
 
+import { node } from "./node/index.ts";
+import { react } from "./react/index.ts";
+
 import type { Linter } from "eslint";
 
-const resolverPolicies = {
+const runtimePolicies = {
   generic: {
+    configs: [],
     // [correctness] Use runtime-neutral ESM export conditions and bundler entry priorities so shared code resolves without Node-specific or browser-specific condition selection.
     javascript: { conditionNames: ["import", "default"], mainFields: ["module", "main"] },
     typescript: { conditionNames: ["types", "import", "default"], mainFields: defaultMainFields },
   },
   node: {
+    configs: node,
     // [correctness] Match Node's ESM conditions and main entry, with declaration fields taking priority for TypeScript.
     javascript: { conditionNames: ["node", "node-addons", "module-sync", "import", "default"], mainFields: ["main"] },
     typescript: {
@@ -20,24 +25,26 @@ const resolverPolicies = {
     },
   },
   react: {
+    configs: react,
     // [correctness] Preserve runtime-neutral JavaScript tooling resolution and browser-aware TypeScript resolution with bundler entry priorities.
     javascript: { conditionNames: ["import", "default"], mainFields: ["module", "main"] },
     typescript: { conditionNames: ["types", "browser", "import", "default"], mainFields: defaultMainFields },
   },
 };
 
-export type Runtime = keyof typeof resolverPolicies;
+export type Runtime = keyof typeof runtimePolicies;
 
-export function importResolution({
+export function runtimeConfig({
   runtime,
   tsconfigRootDir,
 }: {
   readonly runtime: Runtime;
   readonly tsconfigRootDir: string;
 }): Linter.Config[] {
-  const policy = resolverPolicies[runtime];
+  const policy = runtimePolicies[runtime];
 
   return [
+    ...policy.configs,
     {
       files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
       name: "@asmundwien/lint/import-resolution/javascript",
