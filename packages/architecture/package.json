@@ -1,7 +1,7 @@
 {
   "name": "@asmundwien/architecture",
   "version": "0.0.0",
-  "description": "Example native dependency-cruiser configuration",
+  "description": "Scoped module architecture builder for dependency-cruiser",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -19,18 +19,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "main": "./src/dependency-cruiser.config.mjs",
+  "main": "./src/index.mjs",
   "exports": {
-    ".": "./src/dependency-cruiser.config.mjs"
+    ".": "./src/index.mjs"
   },
   "files": [
     "src/",
+    "!src/**/*.test.*",
+    "!src/test/**",
     "LICENSE"
   ],
   "scripts": {
-    "architecture:check": "dependency-cruiser --config src/dependency-cruiser.config.mjs --output-type err-long src",
+    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.mjs --output-type err-long src",
     "lint": "eslint . --fix --max-warnings=0",
     "lint:check": "eslint . --max-warnings=0",
+    "test": "vitest run",
     "typecheck": "tsc"
   },
   "peerDependencies": {
@@ -40,12 +43,9 @@
     "@asmundwien/lint": "workspace:*",
     "@asmundwien/tsconfig": "workspace:*",
     "@types/node": "26.6.6",
-    "@types/picomatch": "4.0.3",
     "dependency-cruiser": "18.9.0",
     "eslint": "10.15.0",
-    "typescript": "6.0.3"
-  },
-  "dependencies": {
-    "picomatch": "4.0.7"
+    "typescript": "6.0.3",
+    "vitest": "4.1.0"
   }
 }

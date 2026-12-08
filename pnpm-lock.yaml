@@ -204,10 +204,6 @@ importers:
         version: 6.0.3
 
   packages/architecture:
-    dependencies:
-      picomatch:
-        specifier: 4.0.7
-        version: 4.0.7
     devDependencies:
       '@asmundwien/lint':
         specifier: workspace:*
@@ -218,9 +214,6 @@ importers:
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
-      '@types/picomatch':
-        specifier: 4.0.3
-        version: 4.0.3
       dependency-cruiser:
         specifier: 18.9.0
         version: 18.9.0
@@ -230,6 +223,9 @@ importers:
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+      vitest:
+        specifier: 4.1.0
+        version: 4.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/formatting:
     devDependencies:
@@ -300,6 +296,9 @@ importers:
         specifier: 8.74.0
         version: 8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
     devDependencies:
+      '@asmundwien/architecture':
+        specifier: workspace:*
+        version: link:../architecture
       '@asmundwien/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -309,6 +308,9 @@ importers:
       '@typescript-eslint/rule-tester':
         specifier: 8.74.0
         version: 8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      dependency-cruiser:
+        specifier: 18.9.0
+        version: 18.9.0
       eslint:
         specifier: 10.15.0
         version: 10.15.0(jiti@2.7.0)(supports-color@7.2.0)
@@ -1101,9 +1103,6 @@ packages:
 
   '@types/node@26.6.6':
     resolution: {integrity: sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==}
-
-  '@types/picomatch@4.0.3':
-    resolution: {integrity: sha512-iG0T6+nYJ9FAPmx9SsUlnwcq1ZVRuCXcVEvWnntoPlrOpwtSTKNDC9uVAxTsC3PUvJ+99n4RpAcNgBbHX3JSnQ==}
 
   '@typescript-eslint/eslint-plugin@8.74.0':
     resolution: {integrity: sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==}
@@ -3899,8 +3898,6 @@ snapshots:
   '@types/node@26.6.6':
     dependencies:
       undici-types: 8.9.0
-
-  '@types/picomatch@4.0.3': {}
 
   '@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:

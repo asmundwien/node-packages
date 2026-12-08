@@ -14,6 +14,13 @@ const config = defineConfig(
     tsconfigRootDir: import.meta.dirname,
   }),
   {
+    files: ["dependency-cruiser.config.mjs"],
+    name: "lint/dependency-cruiser-config",
+    rules: {
+      "import-x/no-default-export": "off",
+    },
+  },
+  {
     files: ["**/*.{ts,tsx,mts,cts}"],
     name: "lint/project-naming",
     // [standardization] Off (compatibility): This package defines external rule and settings dictionaries throughout its source; quote-required property keys retain their spelling while ordinary identifiers keep baseline naming checks.
