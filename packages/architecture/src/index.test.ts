@@ -137,7 +137,27 @@ const ownershipCases = [
   },
 ];
 
+async function testPrivateLeafOwnership(name: string): Promise<(boolean | undefined)[]> {
+  const config = architecture().privateModules("first", "second").publicModule("other").build();
+  const to = `src/${name}/index.mjs`;
+  const sources = ["src/index.mjs", "src/other/index.mjs"];
+
+  const validities = await Promise.all(
+    sources.map(async (from) => {
+      const result = await cruiseFiles(config, importingFiles(from, to));
+
+      return dependencyOf(result, { from, to })?.valid;
+    }),
+  );
+
+  return validities;
+}
+
 describe("architecture builder", () => {
+  test.each(["first", "second"])("bulk private leaf %s permits only its parent owner", async (name) => {
+    await expect(testPrivateLeafOwnership(name)).resolves.toStrictEqual([true, false]);
+  });
+
   test.each(ownershipCases)("$name", async ({ from, isAllowed, to }) => {
     const result = await cruiseFiles(declaredArchitecture(), importingFiles(from, to));
     const dependency = dependencyOf(result, { from, to });
@@ -167,15 +187,18 @@ describe("architecture builder", () => {
   });
 
   test.each(invalidNames)("rejects an invalid directory segment %j", (name) => {
-    expect(() => architecture().module(name)).toThrow(Error);
+    expect(() => architecture().publicModule(name)).toThrow(Error);
     expect(() => architecture().privateModule(name)).toThrow(Error);
+    expect(() => architecture().privateModules("valid", name)).toThrow(Error);
   });
 
   test("rejects duplicate sibling names across visibilities", () => {
-    const publicFirst = architecture().module("feature");
+    const publicFirst = architecture().publicModule("feature");
     const privateFirst = architecture().privateModule("feature");
 
     expect(() => publicFirst.privateModule("feature")).toThrow(Error);
-    expect(() => privateFirst.module("feature")).toThrow(Error);
+    expect(() => privateFirst.publicModule("feature")).toThrow(Error);
+    expect(() => publicFirst.privateModules("feature")).toThrow(Error);
+    expect(() => architecture().privateModules("feature", "feature")).toThrow(Error);
   });
 });

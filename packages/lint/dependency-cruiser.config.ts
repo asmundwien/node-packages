@@ -1,33 +1,28 @@
 import { architecture } from "@asmundwien/architecture";
 
 const config = architecture()
-  .module("eslint", (eslint) => {
-    eslint.module("base", (base) => {
+  .publicModule("eslint", (eslint) => {
+    eslint.publicModule("base", (base) => {
       base
-        .privateModule("core-safety")
-        .privateModule("core-conventions")
-        .privateModule("imports")
-        .privateModule("regexp")
-        .privateModule("spacing")
-        .privateModule("framework-config")
+        .privateModules("core-safety", "core-conventions", "imports", "regexp", "spacing", "framework-config")
         .privateModule("unicorn", (unicorn) => {
-          unicorn
-            .privateModule("api")
-            .privateModule("architecture")
-            .privateModule("collection-api")
-            .privateModule("conventions")
-            .privateModule("redundancy")
-            .privateModule("safety")
-            .privateModule("simplification")
-            .privateModule("web-safety");
+          unicorn.privateModules(
+            "api",
+            "architecture",
+            "collection-api",
+            "conventions",
+            "redundancy",
+            "safety",
+            "simplification",
+            "web-safety",
+          );
         });
     });
-    eslint.module("local", (local) => {
+    eslint.publicModule("local", (local) => {
       local
-        .privateModule("syntax")
-        .privateModule("type-safety")
-        .module("test")
-        .module("effect", (effect) => {
+        .privateModules("syntax", "type-safety")
+        .publicModule("test")
+        .publicModule("effect", (effect) => {
           effect.privateModule("policy");
         });
     });
@@ -35,18 +30,19 @@ const config = architecture()
       node.privateModule("rules");
     });
     eslint.privateModule("react", (react) => {
-      react.privateModule("rules").privateModule("hooks");
+      react.privateModules("rules", "hooks");
     });
     eslint.privateModule("typescript", (typescript) => {
-      typescript
-        .privateModule("compiler-delegation")
-        .privateModule("core-replacement")
-        .privateModule("type-class-conventions")
-        .privateModule("type-conventions")
-        .privateModule("type-safety");
+      typescript.privateModules(
+        "compiler-delegation",
+        "core-replacement",
+        "type-class-conventions",
+        "type-conventions",
+        "type-safety",
+      );
     });
-    eslint.module("vitest", (vitest) => {
-      vitest.privateModule("rules").privateModule("snapshots").privateModule("typescript-test");
+    eslint.publicModule("vitest", (vitest) => {
+      vitest.privateModules("rules", "snapshots", "typescript-test");
     });
   })
   .build();

@@ -20,7 +20,7 @@ class ModuleScope {
    * @param configure Synchronously declares the child's structure.
    * @returns This scope for sibling declarations.
    */
-  public module(name: string, configure?: ConfigureModule): this {
+  public publicModule(name: string, configure?: ConfigureModule): this {
     this.#addModule(name, "public", configure);
 
     return this;
@@ -34,6 +34,19 @@ class ModuleScope {
    */
   public privateModule(name: string, configure?: ConfigureModule): this {
     this.#addModule(name, "private", configure);
+
+    return this;
+  }
+
+  /**
+   * Declares private sibling leaves with the same visibility as privateModule.
+   * @param names Literal child directory names, relative to this module.
+   * @returns This scope for sibling declarations.
+   */
+  public privateModules(...names: string[]): this {
+    for (const name of names) {
+      this.privateModule(name);
+    }
 
     return this;
   }

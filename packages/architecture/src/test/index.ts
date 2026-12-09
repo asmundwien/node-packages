@@ -78,16 +78,16 @@ export function dependencyOf(
 
 export function declaredArchitecture(): IConfiguration {
   const builder = architecture();
-  builder.module("feature", (feature) => {
+  builder.publicModule("feature", (feature) => {
     feature.privateModule("child", (child) => {
       child.privateModule("grandchild");
-      child.module("public-grandchild");
+      child.publicModule("public-grandchild");
     });
     feature.privateModule("sibling");
-    feature.module("public-child");
+    feature.publicModule("public-child");
   });
-  builder.module("other", (other) => {
-    other.module("nested");
+  builder.publicModule("other", (other) => {
+    other.publicModule("nested");
   });
   builder.privateModule("root-private");
 
