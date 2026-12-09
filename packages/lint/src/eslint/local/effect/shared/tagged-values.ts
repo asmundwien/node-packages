@@ -1,8 +1,8 @@
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "../../shared/resolve-variable.ts";
+import { resolveVariable } from "../../index.ts";
 
-import type { ESTree, SourceCode } from "../../types.ts";
+import type { ESTree, SourceCode } from "../../index.ts";
 
 export function isStringLiteral(node: ESTree.Node | null | undefined): node is ESTree.StringLiteral {
   return node?.type === AST_NODE_TYPES.Literal && typeof node.value === "string";

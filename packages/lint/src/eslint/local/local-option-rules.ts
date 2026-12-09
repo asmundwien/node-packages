@@ -1,21 +1,7 @@
+import { localRulesOptions as syntaxOptions } from "./syntax/index.ts";
+import { localRulesOptions as typeSafetyOptions } from "./type-safety/index.ts";
+
 export const localRulesOptions = {
-  "local/filename-matches-export": [],
-  "local/no-array-filter-map": [],
-  "local/no-chained-type-assertions": [],
-  "local/no-known-value-widening": [],
-  "local/no-module-mocking": [],
-  "local/no-object-parameters": [],
-  "local/no-reduce-accumulator-copy": [],
-  "local/no-reflect-apply": [],
-  "local/no-reflect-get": [],
-  "local/no-runtime-typeof": [],
-  "local/no-unknown-parameters": [],
-  "local/no-unknown-returns": [],
-  "local/no-unknown-type-aliases": [],
-  "local/no-unsafe-dictionary-type": [],
-  "local/no-widen-then-assert": [],
-  "local/prefer-direct-named-exports": [],
-  "local/require-canonical-string-domain": [],
-  "local/require-colocated-unit-tests": [],
-  "local/require-safety-comment-for-type-assertion": [],
+  ...syntaxOptions,
+  ...typeSafetyOptions,
 } as const;

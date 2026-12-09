@@ -6,5 +6,3 @@ export const typedRuleTesterConfig = {
     },
   },
 };
-
-export { RuleTester } from "./rule-tester.ts";

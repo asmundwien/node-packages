@@ -1,6 +1,6 @@
 import { describe } from "vitest";
 
-import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
+import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
 
 import { requireCanonicalStringDomainRule } from "./require-canonical-string-domain.ts";
 

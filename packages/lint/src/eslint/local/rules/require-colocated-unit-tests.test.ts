@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { afterAll, beforeAll, describe } from "vitest";
 
-import { RuleTester } from "../test/rule-tester.ts";
+import { RuleTester } from "../test/index.ts";
 
 import { requireColocatedUnitTestsRule } from "./require-colocated-unit-tests.ts";
 

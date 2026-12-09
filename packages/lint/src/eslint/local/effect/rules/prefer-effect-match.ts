@@ -3,7 +3,7 @@ Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62
 */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { ESTree } from "../../types.ts";
+import type { ESTree } from "../../index.ts";
 import type { TSESLint } from "@typescript-eslint/utils";
 
 const equalityOperators = new Set(["!=", "!==", "==", "==="]);

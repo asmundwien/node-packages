@@ -1,9 +1,9 @@
 import plugin from "@vitest/eslint-plugin";
 import { defineConfig } from "eslint/config";
 
-import { snapshotRules } from "./snapshot-rules.ts";
-import { typescriptTestRules } from "./typescript-test-rules.ts";
-import { vitestRules } from "./vitest-rules.ts";
+import { vitestRules } from "./rules/index.ts";
+import { snapshotRules } from "./snapshots/index.ts";
+import { typescriptTestRules } from "./typescript-test/index.ts";
 
 import type { Linter } from "eslint";
 
@@ -56,3 +56,5 @@ export const vitest: Linter.Config[] = defineConfig(
 );
 
 export { vitestRuleOptions } from "./policy-option-rules.ts";
+
+export { vitestRulesOptions } from "./rules/index.ts";

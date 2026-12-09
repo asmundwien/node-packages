@@ -2,7 +2,7 @@ import { defineConfig } from "eslint/config";
 import n from "eslint-plugin-n";
 import globals from "globals";
 
-import { nodeRules } from "./node-rules.ts";
+import { nodeRules } from "./rules/index.ts";
 
 import type { Linter } from "eslint";
 
@@ -27,4 +27,4 @@ export const node: Linter.Config[] = defineConfig({
   },
 });
 
-export { nodeRulesOptions } from "./node-option-rules.ts";
+export { nodeRulesOptions } from "./rules/index.ts";

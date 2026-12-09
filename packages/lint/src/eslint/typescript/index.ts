@@ -2,11 +2,11 @@ import { defineConfig } from "eslint/config";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import { parser, plugin } from "typescript-eslint";
 
-import { compilerDelegations } from "./compiler-delegation-rules.ts";
-import { coreRuleReplacements } from "./core-replacement-rules.ts";
-import { typeClassConventions } from "./type-class-convention-rules.ts";
-import { typeConventions } from "./type-convention-rules.ts";
-import { typeSafety } from "./type-safety-rules.ts";
+import { compilerDelegations } from "./compiler-delegation/index.ts";
+import { coreRuleReplacements } from "./core-replacement/index.ts";
+import { typeClassConventions } from "./type-class-conventions/index.ts";
+import { typeConventions } from "./type-conventions/index.ts";
+import { typeSafety } from "./type-safety/index.ts";
 
 import type { Linter } from "eslint";
 

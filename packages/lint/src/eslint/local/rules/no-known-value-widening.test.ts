@@ -1,4 +1,4 @@
-import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
+import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
 
 import { noKnownValueWideningRule } from "./no-known-value-widening.ts";
 

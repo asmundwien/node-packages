@@ -1,6 +1,6 @@
 import { localRegistry } from "./local-registry.ts";
-import { localRules } from "./local-rules.ts";
-import { typedLocalRules } from "./typed-local-rules.ts";
+import { localRules } from "./syntax/index.ts";
+import { typedLocalRules } from "./type-safety/index.ts";
 
 import type { ESLint, Linter } from "eslint";
 
@@ -21,3 +21,7 @@ export const local: Linter.Config[] = [
 ];
 
 export { localRulesOptions } from "./local-option-rules.ts";
+
+export { resolveVariable } from "./shared/resolve-variable.ts";
+
+export type { ESTree, SourceCode } from "./types.ts";

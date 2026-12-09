@@ -1,6 +1,6 @@
 import { describe } from "vitest";
 
-import { RuleTester } from "../test/rule-tester.ts";
+import { RuleTester } from "../test/index.ts";
 
 import { filenameMatchesExportRule } from "./filename-matches-export.ts";
 

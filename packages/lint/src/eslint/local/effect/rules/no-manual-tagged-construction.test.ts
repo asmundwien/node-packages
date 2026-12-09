@@ -1,4 +1,4 @@
-import { RuleTester } from "../../test/rule-tester.ts";
+import { RuleTester } from "../../test/index.ts";
 
 import { noManualTaggedConstructionRule } from "./no-manual-tagged-construction.ts";
 

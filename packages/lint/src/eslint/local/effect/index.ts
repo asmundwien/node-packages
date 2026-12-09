@@ -1,12 +1,12 @@
 import { runnerConfigFiles, testFiles } from "../../vitest/index.ts";
 
+import { effectRegistry } from "./effect-registry.ts";
 import {
+  effectRules,
   effectRunnerTestSuffixRulesOptions,
   effectTestRulesOptions,
   effectTestSuffixRulesOptions,
-} from "./effect-option-rules.ts";
-import { effectRegistry } from "./effect-registry.ts";
-import { effectRules } from "./effect-rules.ts";
+} from "./policy/index.ts";
 
 import type { ESLint, Linter } from "eslint";
 
@@ -45,4 +45,4 @@ export {
   effectRunnerTestSuffixRulesOptions,
   effectTestRulesOptions,
   effectTestSuffixRulesOptions,
-} from "./effect-option-rules.ts";
+} from "./policy/index.ts";

@@ -47,7 +47,7 @@ const config = defineConfig(
   },
 
   {
-    files: ["src/eslint/local/test/rule-tester.ts"],
+    files: ["src/eslint/local/test/index.ts"],
     name: "lint/local/rule-tester",
     rules: {
       // [architectural-prevention] Off (compatibility): registerTests registers RuleTester cases during describe collection; other setup still requires hooks.

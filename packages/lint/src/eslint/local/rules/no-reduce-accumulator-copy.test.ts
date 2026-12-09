@@ -1,5 +1,4 @@
-import { withAccumulatorTypes as withTypes } from "../test/reduce-accumulator-input.ts";
-import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
+import { RuleTester, typedRuleTesterConfig, withAccumulatorTypes as withTypes } from "../test/index.ts";
 
 import { noReduceAccumulatorCopyRule } from "./no-reduce-accumulator-copy.ts";
 

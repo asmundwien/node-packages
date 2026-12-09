@@ -1,4 +1,4 @@
-import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
+import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
 
 import { noWidenThenAssertRule } from "./no-widen-then-assert.ts";
 

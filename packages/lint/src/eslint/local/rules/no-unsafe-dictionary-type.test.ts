@@ -1,4 +1,4 @@
-import { RuleTester, typedRuleTesterConfig } from "../test/typed-rule-tester.ts";
+import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
 
 import { noUnsafeDictionaryTypeRule } from "./no-unsafe-dictionary-type.ts";
 
