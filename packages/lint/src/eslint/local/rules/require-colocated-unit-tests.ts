@@ -1,6 +1,6 @@
 /**
-Require .test files to have a sibling source file with the same basename.
-*/
+ * Require .test files to have a sibling source file with the same basename.
+ */
 import { statSync } from "node:fs";
 
 import type { TSESLint } from "@typescript-eslint/utils";

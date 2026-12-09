@@ -1,6 +1,7 @@
-/** Ban explicit return annotations whose awaited result is unknown.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-returns.ts
-*/
+/**
+ * Ban explicit return annotations whose awaited result is unknown.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-returns.ts
+ */
 import { isTypeUnknownType } from "@typescript-eslint/type-utils";
 import { ESLintUtils } from "@typescript-eslint/utils";
 import { isIntrinsicErrorType } from "ts-api-utils";

@@ -6,8 +6,10 @@ import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils
 import type { TypeChecker } from "typescript";
 
 /**
-Unwrap syntax-only wrappers when inspecting array methods and accumulator references.
-*/
+ * Unwrap syntax-only wrappers when inspecting array methods and accumulator references.
+ * @param node - Expression to inspect beneath optional chaining and TypeScript wrappers.
+ * @returns The first node that is not a supported wrapper.
+ */
 export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
   let current = node;
 
@@ -25,8 +27,10 @@ export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
 }
 
 /**
-Read method names from identifiers or statically constant computed keys.
-*/
+ * Read method names from identifiers or statically constant computed keys.
+ * @param node - Potential member access, optionally enclosed in supported wrappers.
+ * @returns The static member name and receiver, or null when either the member access or its name cannot be resolved.
+ */
 export function arrayMethodTarget(node: ESTree.Node): { readonly name: string; readonly object: ESTree.Node } | null {
   const current = unwrapArrayExpression(node);
 

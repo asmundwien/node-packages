@@ -1,6 +1,7 @@
-/** Ban named aliases that merely conceal TypeScript's unknown top type.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-type-aliases.ts
-*/
+/**
+ * Ban named aliases that merely conceal TypeScript's unknown top type.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-unknown-type-aliases.ts
+ */
 import { isTypeUnknownType } from "@typescript-eslint/type-utils";
 import { ESLintUtils } from "@typescript-eslint/utils";
 import { isIntrinsicErrorType } from "ts-api-utils";

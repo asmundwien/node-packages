@@ -1,6 +1,7 @@
-/** Require Effect Match for chained literal ternaries over the same value.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/effect/rules/prefer-effect-match.ts
-*/
+/**
+ * Require Effect Match for chained literal ternaries over the same value.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/effect/rules/prefer-effect-match.ts
+ */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import type { ESTree } from "../../index.ts";

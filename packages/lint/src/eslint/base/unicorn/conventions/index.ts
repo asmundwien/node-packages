@@ -120,11 +120,8 @@ export const unicornConventionRules = {
     ...unicornConventionRulesOptions["unicorn/no-array-method-this-argument"],
   ],
 
-  // [standardization] Omit decorative asterisk prefixes and shared comment indentation so generated prose follows one multiline layout.
-  "unicorn/no-asterisk-prefix-in-documentation-comments": [
-    "error",
-    ...unicornConventionRulesOptions["unicorn/no-asterisk-prefix-in-documentation-comments"],
-  ],
+  // [standardization] Off (compatibility): Preserve conventional JSDoc asterisk prefixes required by jsdoc/require-asterisk-prefix in TypeScript.
+  "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
 
   // [standardization] Separate awaited values from member access so reviewers can distinguish promise settlement from subsequent property evaluation.
   "unicorn/no-await-expression-member": [

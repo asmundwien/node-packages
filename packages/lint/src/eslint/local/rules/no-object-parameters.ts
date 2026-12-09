@@ -1,6 +1,7 @@
-/** Ban the broad object type on function inputs, including resolved aliases.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-object-parameters.ts
-*/
+/**
+ * Ban the broad object type on function inputs, including resolved aliases.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-object-parameters.ts
+ */
 import { ESLintUtils } from "@typescript-eslint/utils";
 import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType } from "ts-api-utils";
 import { isIdentifier } from "typescript";

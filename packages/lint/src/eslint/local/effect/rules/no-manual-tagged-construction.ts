@@ -1,6 +1,7 @@
-/** Require existing Effect constructors instead of literal tagged objects.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/effect/rules/no-manual-tagged-construction.ts
-*/
+/**
+ * Require existing Effect constructors instead of literal tagged objects.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/effect/rules/no-manual-tagged-construction.ts
+ */
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
 import { isMatchPatternObject, isStringLiteral } from "../shared/tagged-values.ts";

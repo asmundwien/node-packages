@@ -15,8 +15,12 @@ function isGlobalReflect(sourceCode: SourceCode, expression: ESTree.Expression):
 }
 
 /**
-Reports whether a call target names one method on the global Reflect object.
-*/
+ * Reports whether a call target names one method on the global Reflect object.
+ * @param sourceCode - Source and scope information used to detect shadowed bindings.
+ * @param callee - Call target to inspect.
+ * @param methodName - Required static Reflect member name.
+ * @returns Whether the target accesses the named method on an unshadowed global Reflect object.
+ */
 export function isGlobalReflectMethodCall(
   sourceCode: SourceCode,
   callee: ESTree.Expression,

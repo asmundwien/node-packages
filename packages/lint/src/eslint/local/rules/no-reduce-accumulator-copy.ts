@@ -1,6 +1,7 @@
-/** Reject copies of growing reducer accumulators, including array and object spreads.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-reduce-accumulator-copy.ts
-*/
+/**
+ * Reject copies of growing reducer accumulators, including array and object spreads.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-reduce-accumulator-copy.ts
+ */
 import { isSymbolFromDefaultLibrary } from "@typescript-eslint/type-utils";
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { isNodeFlagSet } from "ts-api-utils";
