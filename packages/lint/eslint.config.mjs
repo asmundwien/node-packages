@@ -14,7 +14,7 @@ const config = defineConfig(
     tsconfigRootDir: import.meta.dirname,
   }),
   {
-    files: ["dependency-cruiser.config.mjs"],
+    files: ["dependency-cruiser.config.ts"],
     name: "lint/dependency-cruiser-config",
     rules: {
       "import-x/no-default-export": "off",

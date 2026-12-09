@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import { moduleSelectors } from "./index.mjs";
+import { moduleSelectors } from "./index.ts";
+
+import type { ModuleSelectors } from "./index.ts";
 
 const literalCases = [
   { collision: "featureXv1legacy", name: "feature.v1+(legacy)$" },
@@ -30,11 +32,10 @@ const nonEntries = [
   "nested/index.mjs",
 ];
 
-/**
-@param {ReturnType<typeof moduleSelectors>} selectors
-@param {string} file
-*/
-function matches(selectors, file) {
+function matches(
+  selectors: ModuleSelectors,
+  file: string,
+): { entry: boolean; implementation: boolean; owner: boolean } {
   const entryPattern = new RegExp(selectors.entry, "u");
   const implementationPattern = new RegExp(selectors.implementation, "u");
   const ownerPattern = new RegExp(selectors.owner, "u");
@@ -50,7 +51,7 @@ const entry = { entry: true, implementation: false, owner: true };
 const implementation = { entry: false, implementation: true, owner: true };
 const excluded = { entry: false, implementation: false, owner: false };
 
-describe("moduleSelectors", () => {
+describe(moduleSelectors, () => {
   test.each(literalCases)("matches literal module punctuation in $name", ({ collision, name }) => {
     const selectors = moduleSelectors({ children: [], path: `src/${name}` });
 

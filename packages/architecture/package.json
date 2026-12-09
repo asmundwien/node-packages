@@ -19,9 +19,12 @@
   "publishConfig": {
     "access": "public"
   },
-  "main": "./src/index.mjs",
+  "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.mjs"
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
   },
   "files": [
     "src/",
@@ -30,7 +33,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.mjs --output-type err-long src",
+    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.ts --output-type err-long src",
     "lint": "eslint . --fix --max-warnings=0",
     "lint:check": "eslint . --max-warnings=0",
     "test": "vitest run",

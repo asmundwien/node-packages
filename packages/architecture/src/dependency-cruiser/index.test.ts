@@ -6,16 +6,16 @@ import { cruise } from "dependency-cruiser";
 import extractDepcruiseOptions from "dependency-cruiser/config-utl/extract-depcruise-options";
 import { describe, expect, test } from "vitest";
 
-import { compileArchitecture } from "./index.mjs";
+import { compileArchitecture } from "./index.ts";
 
-/**
-@typedef {{ children: Declaration[], path: string, visibility: 'public' | 'private' }} Declaration
-*/
+import type { ModuleDeclaration } from "./index.ts";
+import type { IConfiguration, ICruiseResult, IDependency } from "dependency-cruiser";
 
-/**
-@type {Declaration}
-*/
-const declarationTree = {
+interface Declaration extends Omit<ModuleDeclaration, "children"> {
+  children: Declaration[];
+}
+
+const declarationTree: Declaration = {
   children: [
     {
       children: [
@@ -104,60 +104,50 @@ const cyclicFiles = {
   "src/index.mjs": "import { value } from './dependency.mjs'; export const root = value;",
 };
 
-/**
-@param {string} directory
-@param {string} name
-@param {string} contents
-@returns {Promise<void>}
-*/
-async function writeSource(directory, name, contents) {
+async function writeSource(directory: string, name: string, contents: string): Promise<void> {
   const filename = path.join(directory, name);
   await mkdir(path.dirname(filename), { recursive: true });
   await writeFile(filename, contents);
 }
 
-/**
-@param {string} directory
-@param {import('dependency-cruiser').IConfiguration} config
-@param {Readonly<Record<string, string>>} files
-@returns {Promise<string>}
-*/
-async function writeFixture(directory, config, files) {
+async function writeFixture(
+  directory: string,
+  config: IConfiguration,
+  files: Readonly<Record<string, string>>,
+): Promise<string> {
   await symlink(new URL("../../node_modules", import.meta.url), path.join(directory, "node_modules"), "dir");
   await writeSource(directory, "package.json", JSON.stringify({ type: "module" }));
-  await Promise.all(Object.entries(files).map(([name, contents]) => writeSource(directory, name, contents)));
+  await Promise.all(
+    Object.entries(files).map(async ([name, contents]) => {
+      await writeSource(directory, name, contents);
+    }),
+  );
   const configPath = path.join(directory, ".dependency-cruiser.json");
   await writeFile(configPath, JSON.stringify(config));
 
   return configPath;
 }
 
-/**
-@param {import('dependency-cruiser').IConfiguration} config
-@param {Readonly<Record<string, string>>} files
-@returns {Promise<import('dependency-cruiser').ICruiseResult>}
-*/
-async function cruiseFiles(config, files) {
+async function cruiseFiles(config: IConfiguration, files: Readonly<Record<string, string>>): Promise<ICruiseResult> {
   const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "architecture-compiler-"));
   const directory = await realpath(temporaryDirectory);
 
   try {
     const configPath = await writeFixture(directory, config, files);
     const options = await extractDepcruiseOptions(configPath);
-    const { output } = await cruise(["src"], { ...options, baseDir: directory, outputType: "json" });
+    const { output } = await cruise(["src"], { ...options, baseDir: directory });
 
-    return JSON.parse(String(output));
+    if (typeof output === "string") {
+      throw new TypeError("Expected dependency-cruiser to return a structured result.");
+    }
+
+    return output;
   } finally {
     await rm(directory, { force: true, recursive: true });
   }
 }
 
-/**
-@param {string} from
-@param {string} to
-@returns {Record<string, string>}
-*/
-function importingFiles(from, to) {
+function importingFiles(from: string, to: string): Record<string, string> {
   const relative = path.posix.relative(path.posix.dirname(from), to);
   const specifier = relative.startsWith(".") ? relative : `./${relative}`;
 
@@ -167,24 +157,20 @@ function importingFiles(from, to) {
   };
 }
 
-/**
-@param {import('dependency-cruiser').ICruiseResult} result
-@param {string} from
-@param {string} to
-@returns {import('dependency-cruiser').IDependency | undefined}
-*/
-function dependencyOf(result, from, to) {
+function dependencyOf(result: ICruiseResult, from: string, to: string): IDependency | undefined {
   const source = result.modules.find((module) => module.source === from);
 
   return source?.dependencies.find((dependency) => dependency.resolved === to);
 }
 
-describe("compileArchitecture", () => {
+describe(compileArchitecture, () => {
   test.each([...boundaryCases, ...sourceTestCases])("$name", async ({ from, isAllowed, rule, to }) => {
     const result = await cruiseFiles(compileArchitecture(declarationTree), importingFiles(from, to));
 
     expect(dependencyOf(result, from, to)).toMatchObject({ couldNotResolve: false, resolved: to, valid: isAllowed });
-    expect(result.summary.violations.map((violation) => violation.rule.name)).toStrictEqual(rule ? [rule] : []);
+    expect(result.summary.violations.map((violation) => violation.rule.name)).toStrictEqual(
+      rule === undefined ? [] : [rule],
+    );
   });
 
   test("excludes imports outside src from the validated graph", async () => {
@@ -197,9 +183,10 @@ describe("compileArchitecture", () => {
 
   test("retains recommended-strict validation", async () => {
     const result = await cruiseFiles(compileArchitecture(declarationTree), cyclicFiles);
-    const expectedRule = expect.objectContaining({ name: "no-circular", severity: "error" });
 
-    expect(result.summary.violations.map(({ rule }) => rule)).toContainEqual(expectedRule);
+    expect(result.summary.violations.map(({ rule }) => rule)).toContainEqual(
+      expect.objectContaining({ name: "no-circular", severity: "error" }),
+    );
   });
 
   test("does not mutate declarations or retain them in compiled rules", async () => {

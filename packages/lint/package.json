@@ -35,7 +35,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.mjs --output-type err-long src",
+    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.ts --output-type err-long src",
     "lint": "eslint . --fix --max-warnings=0",
     "lint:check": "eslint . --max-warnings=0",
     "test": "vitest run",

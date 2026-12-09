@@ -1,23 +1,33 @@
-import { moduleSelectors } from "./selectors/index.mjs";
+import { moduleSelectors } from "./selectors/index.ts";
 
-/**
-@typedef {{
-  readonly children: readonly ModuleDeclaration[],
-  readonly path: string,
-  readonly visibility: 'public' | 'private'
-}} ModuleDeclaration
-*/
+import type { IConfiguration, IRegularForbiddenRuleType } from "dependency-cruiser";
+
+export const MODULE_VISIBILITY = {
+  PRIVATE: "private",
+  PUBLIC: "public",
+} as const;
+
+export type ModuleVisibility = (typeof MODULE_VISIBILITY)[keyof typeof MODULE_VISIBILITY];
+
+export interface ModuleDeclaration {
+  readonly children: readonly ModuleDeclaration[];
+  readonly path: string;
+  readonly visibility: ModuleVisibility;
+}
 
 const sourceFiles = "^src/";
 
 /**
-Append privacy rules for a module and its descendants to the owned rule array.
-@param {import('dependency-cruiser').IRegularForbiddenRuleType[]} forbidden
-@param {ModuleDeclaration} declaration
-@param {string} [parentOwner]
-@returns {void}
-*/
-function addModuleRules(forbidden, declaration, parentOwner) {
+ * Append privacy rules for a module and its descendants to the owned rule array.
+ * @param forbidden The compiler-owned rule buffer.
+ * @param declaration The module subtree to compile.
+ * @param parentOwner The direct parent's ownership pattern.
+ */
+function addModuleRules(
+  forbidden: IRegularForbiddenRuleType[],
+  declaration: ModuleDeclaration,
+  parentOwner?: string,
+): void {
   const selectors = moduleSelectors(declaration);
 
   forbidden.push({
@@ -47,17 +57,14 @@ function addModuleRules(forbidden, declaration, parentOwner) {
 }
 
 /**
-Compile the public `src` root and its declared modules without modifying them.
-@param {ModuleDeclaration} root
-@returns {import('dependency-cruiser').IConfiguration}
-*/
-export function compileArchitecture(root) {
+ * Compile the public `src` root and its declared modules without modifying them.
+ * @param root The public source root.
+ * @returns The dependency-cruiser configuration.
+ */
+export function compileArchitecture(root: ModuleDeclaration): IConfiguration {
   const testFiles = String.raw`^src/.*\.test\.[^/]+$`;
 
-  /**
-  @type {import('dependency-cruiser').IRegularForbiddenRuleType[]}
-  */
-  const forbidden = [
+  const forbidden: IRegularForbiddenRuleType[] = [
     {
       comment: "Non-test modules must not depend on test modules.",
       from: { path: sourceFiles, pathNot: testFiles },

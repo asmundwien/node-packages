@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { architecture } from "./index.mjs";
-import { cruiseFiles, declaredArchitecture, dependencyOf, importingFiles } from "./test/index.mjs";
+import { architecture } from "./index.ts";
+import { cruiseFiles, declaredArchitecture, dependencyOf, importingFiles } from "./test/index.ts";
 
 const invalidNames = ["", ".", "..", "parent/child", String.raw`parent\child`, "nul\0name"];
 const snapshotEdge = { from: "src/index.mjs", to: "src/feature/implementation.mjs" };
@@ -160,7 +160,7 @@ describe("architecture builder", () => {
     builder.privateModule("feature");
     const configs = [beforeDeclaration, builder.build(), architecture().build()];
     const files = importingFiles(snapshotEdge.from, snapshotEdge.to);
-    const results = await Promise.all(configs.map((config) => cruiseFiles(config, files)));
+    const results = await Promise.all(configs.map(async (config) => await cruiseFiles(config, files)));
     const validities = results.map((result) => dependencyOf(result, snapshotEdge)?.valid);
 
     expect(validities).toStrictEqual([true, false, true]);

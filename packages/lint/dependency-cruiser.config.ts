@@ -27,10 +27,16 @@ const config = architecture()
         .privateModule("syntax")
         .privateModule("type-safety")
         .module("test")
-        .module("effect", (effect) => effect.privateModule("policy"));
+        .module("effect", (effect) => {
+          effect.privateModule("policy");
+        });
     });
-    eslint.privateModule("node", (node) => node.privateModule("rules"));
-    eslint.privateModule("react", (react) => react.privateModule("rules").privateModule("hooks"));
+    eslint.privateModule("node", (node) => {
+      node.privateModule("rules");
+    });
+    eslint.privateModule("react", (react) => {
+      react.privateModule("rules").privateModule("hooks");
+    });
     eslint.privateModule("typescript", (typescript) => {
       typescript
         .privateModule("compiler-delegation")

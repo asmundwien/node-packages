@@ -5,43 +5,39 @@ import path from "node:path";
 import { cruise } from "dependency-cruiser";
 import extractDepcruiseOptions from "dependency-cruiser/config-utl/extract-depcruise-options";
 
-import { architecture } from "../index.mjs";
+import { architecture } from "../index.ts";
 
-/**
-@param {string} directory
-@param {string} name
-@param {string} contents
-@returns {Promise<void>}
-*/
-async function writeSource(directory, name, contents) {
+import type { IConfiguration, ICruiseResult, IDependency } from "dependency-cruiser";
+
+async function writeSource(directory: string, name: string, contents: string): Promise<void> {
   const filename = path.join(directory, name);
   await mkdir(path.dirname(filename), { recursive: true });
   await writeFile(filename, contents);
 }
 
-/**
-@param {string} directory
-@param {{ readonly config: import('dependency-cruiser').IConfiguration, readonly files: Readonly<Record<string, string>> }} fixture
-@returns {Promise<string>}
-*/
-async function writeFixture(directory, { config, files }) {
+async function writeFixture(
+  directory: string,
+  { config, files }: { readonly config: IConfiguration; readonly files: Readonly<Record<string, string>> },
+): Promise<string> {
   const dependencies = new URL("../../node_modules", import.meta.url);
   await symlink(dependencies, path.join(directory, "node_modules"), "dir");
   await writeSource(directory, "package.json", JSON.stringify({ type: "module" }));
   const entries = Object.entries(files);
-  await Promise.all(entries.map(([name, contents]) => writeSource(directory, name, contents)));
+  await Promise.all(
+    entries.map(async ([name, contents]) => {
+      await writeSource(directory, name, contents);
+    }),
+  );
   const configPath = path.join(directory, ".dependency-cruiser.json");
   await writeFile(configPath, JSON.stringify(config));
 
   return configPath;
 }
 
-/**
-@param {import('dependency-cruiser').IConfiguration} config
-@param {Readonly<Record<string, string>>} files
-@returns {Promise<import('dependency-cruiser').ICruiseResult>}
-*/
-export async function cruiseFiles(config, files) {
+export async function cruiseFiles(
+  config: IConfiguration,
+  files: Readonly<Record<string, string>>,
+): Promise<ICruiseResult> {
   const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "architecture-"));
   // Enhanced-resolve canonicalizes symlinks before computing source-relative paths.
   const directory = await realpath(temporaryDirectory);
@@ -49,20 +45,19 @@ export async function cruiseFiles(config, files) {
   try {
     const configPath = await writeFixture(directory, { config, files });
     const options = await extractDepcruiseOptions(configPath);
-    const { output } = await cruise(["src"], { ...options, baseDir: directory, outputType: "json" });
+    const { output } = await cruise(["src"], { ...options, baseDir: directory });
 
-    return JSON.parse(String(output));
+    if (typeof output === "string") {
+      throw new TypeError("Expected dependency-cruiser to return a structured result.");
+    }
+
+    return output;
   } finally {
     await rm(directory, { force: true, recursive: true });
   }
 }
 
-/**
-@param {string} from
-@param {string} to
-@returns {Record<string, string>}
-*/
-export function importingFiles(from, to) {
+export function importingFiles(from: string, to: string): Record<string, string> {
   const relative = path.posix.relative(path.posix.dirname(from), to);
   const specifier = relative.startsWith(".") ? relative : `./${relative}`;
 
@@ -72,21 +67,16 @@ export function importingFiles(from, to) {
   };
 }
 
-/**
-@param {import('dependency-cruiser').ICruiseResult} result
-@param {{ readonly from: string, readonly to: string }} edge
-@returns {import('dependency-cruiser').IDependency | undefined}
-*/
-export function dependencyOf(result, { from, to }) {
+export function dependencyOf(
+  result: ICruiseResult,
+  { from, to }: { readonly from: string; readonly to: string },
+): IDependency | undefined {
   const source = result.modules.find((module) => module.source === from);
 
   return source?.dependencies.find((entry) => entry.resolved === to);
 }
 
-/**
-@returns {import('dependency-cruiser').IConfiguration}
-*/
-export function declaredArchitecture() {
+export function declaredArchitecture(): IConfiguration {
   const builder = architecture();
   builder.module("feature", (feature) => {
     feature.privateModule("child", (child) => {
