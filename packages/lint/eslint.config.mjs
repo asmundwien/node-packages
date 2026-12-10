@@ -46,15 +46,6 @@ const config = defineConfig(
     },
   },
 
-  {
-    files: ["src/eslint/local/test/index.ts"],
-    name: "lint/local/rule-tester",
-    rules: {
-      // [architectural-prevention] Off (compatibility): registerTests registers RuleTester cases during describe collection; other setup still requires hooks.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["registerTests"] }],
-    },
-  },
-
   // [layer] Implement source diagnostics; covers syntax and compiler-backed ESLint visitors; excludes tests, shared analysis and settings.
   {
     files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts"],

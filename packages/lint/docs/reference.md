@@ -53,7 +53,7 @@ Rejects the case-insensitive substring `shape` in symbol names. Noncomputed memb
 
 ## Vitest policy
 
-Applies to `*.test.*`, `*.spec.*`, and source files under `test`, `tests`, or `__tests__`. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
+Applies to `*.test.*` files. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
 
 See the [Vitest configuration](../src/eslint/vitest/index.ts) for selected rules and options.
 
@@ -125,7 +125,7 @@ Requires finite string unions and tuple-derived domains to use a module-level UP
 
 ### local/require-colocated-unit-tests
 
-Requires `.test.*` files to have a sibling source file with the same basename in every directory. Rejects `.spec.*` test files.
+Requires a single `.test` suffix and a sibling source file with the same basename. Source and test extensions may differ, so `card.test.ts` may test `card.tsx`. Rejects `.spec.*`, repeated test suffixes, and files under `test`, `tests`, or `__tests__`. Test-only helpers belong inside the owning `.test.*` file. Imports and re-exports of test files or test directories are forbidden, including literal dynamic imports. Test framework imports and global registration calls are restricted to colocated tests; Vitest configuration files may import the framework.
 
 ### local/require-safety-comment-for-type-assertion
 
@@ -147,7 +147,7 @@ Rejects object literals with a string-literal `_tag`. Use the owning Schema `.ma
 
 ### Service imports
 
-Rejects relative named imports matching `make` followed by an uppercase letter, even when renamed. Only `*.test.*` and `*.spec.*` filenames are exempt, not entire test directories. Runtime consumers import the owning Layer and yield the contextual service; focused tests may import constructors.
+Rejects relative named imports matching `make` followed by an uppercase letter, even when renamed. Only `*.test.*` filenames are exempt. Runtime consumers import the owning Layer and yield the contextual service; focused tests may import constructors.
 
 ### local-effect/prefer-effect-match
 

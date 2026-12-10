@@ -1,16 +1,11 @@
 import { runnerConfigFiles, testFiles } from "../../vitest/index.ts";
 
 import { effectRegistry } from "./effect-registry.ts";
-import {
-  effectRules,
-  effectRunnerTestSuffixRulesOptions,
-  effectTestRulesOptions,
-  effectTestSuffixRulesOptions,
-} from "./policy/index.ts";
+import { effectRules, effectRunnerTestSuffixRulesOptions, effectTestSuffixRulesOptions } from "./policy/index.ts";
 
 import type { ESLint, Linter } from "eslint";
 
-const testSuffixFiles = ["**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
+const testSuffixFiles = testFiles;
 
 export const effect: Linter.Config[] = [
   {
@@ -25,12 +20,6 @@ export const effect: Linter.Config[] = [
     files: testSuffixFiles,
     name: "@asmundwien/lint/local-effect/runner-test-suffix",
     rules: { "no-restricted-syntax": ["error", ...effectRunnerTestSuffixRulesOptions["no-restricted-syntax"]] },
-  },
-  {
-    files: testFiles,
-    ignores: [...runnerConfigFiles, ...testSuffixFiles],
-    name: "@asmundwien/lint/local-effect/test",
-    rules: { "no-restricted-syntax": ["error", ...effectTestRulesOptions["no-restricted-syntax"]] },
   },
   {
     files: testSuffixFiles,

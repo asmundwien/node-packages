@@ -7,12 +7,9 @@ import { typescriptTestRules } from "./typescript-test/index.ts";
 
 import type { Linter } from "eslint";
 
-export const testFiles = [
-  "**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
-  "**/{test,tests,__tests__}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
-];
+export const testFiles = ["**/*.test.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 
-const typedTestFiles = ["**/*.{test,spec}.{ts,tsx,mts,cts}", "**/{test,tests,__tests__}/**/*.{ts,tsx,mts,cts}"];
+const typedTestFiles = ["**/*.test.{ts,tsx,mts,cts}"];
 
 // Runner configuration remains configuration even when it lives beside test files.
 export const runnerConfigFiles = [

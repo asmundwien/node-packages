@@ -102,7 +102,7 @@ const constructorCases = [
     return ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"].map((extension) => {
       return {
         code: constructorImport,
-        count: 0,
+        count: suffix === "test" ? 0 : 1,
         filename: `src/value.${suffix}.${extension}`,
       };
     });
@@ -139,7 +139,7 @@ describe("native Effect configuration", () => {
 
     test("preserves scoped Vitest conditional-registration restrictions", () => {
       const messages = linter.verify('if (condition) test("case", callback);', configs, { filename });
-      const isVitest = filename !== "src/runtime.ts" && !filename.includes("vitest.config.");
+      const isVitest = filename === "src/value.test.ts";
 
       expect(messages).toHaveLength(isVitest ? 1 : 0);
     });
