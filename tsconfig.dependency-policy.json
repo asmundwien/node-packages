@@ -1,12 +1,9 @@
 {
-  // [standardization] Apply the shared Node compiler policy to repository tooling rather than weakening package source projects.
   "extends": "@asmundwien/tsconfig/node.json",
   "compilerOptions": {
-    // [correctness] Check tooling without emitting files that could shadow source-loaded configurations.
     "noEmit": true,
-    // [correctness] Resolve source exports exactly as the Node TypeScript runtime loads them.
     "allowImportingTsExtensions": true
   },
-  // [enforcement-integrity] Include every package policy because dynamic loading otherwise hides declarations from compiler project discovery.
+  // Dynamic loading does not add package policies to the compiler project automatically.
   "include": ["dependency-policy.config.ts", "packages/*/dependency-policy.config.ts"]
 }

@@ -26,7 +26,7 @@ ESLint, Prettier, and Vitest configuration entry points matching `**/{eslint,pre
 
 ## Separation layers and file-specific overrides
 
-Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](../../../docs/configuration-policy.md) for approval and rationale.
+Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](./configuration-policy.md) for approval and rationale.
 
 - Order entries as `setup(options)`, responsibility-based layers, then one implementation exception per adjusted file, sorted by path. Each exception uses one literal project-relative path in `files`.
 - Layers select a shared responsibility by stable directory or filename conventions. A shared violation alone does not justify a layer. Matching entries compose; use `ignores` to exclude nonmembers.
@@ -35,7 +35,7 @@ Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put just
 
 Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/policy-rules.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`.
 
-Immediately precede each layer with `// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.` Keep the comment consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](../../../docs/configuration-policy.md#decision-rationale).
+Immediately precede each layer with `// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.` Keep the comment consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](./configuration-policy.md#decision-rationale).
 
 When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` for representative members and excluded files, then run the linter and compiler checks.
 

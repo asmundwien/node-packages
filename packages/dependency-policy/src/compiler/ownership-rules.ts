@@ -17,7 +17,6 @@ function areaRules(context: AreaContext): IRegularForbiddenRuleType[] {
   const ownFiles = ownedPattern({ areas: declaration.areas, path });
 
   const rules: IRegularForbiddenRuleType[] = [
-    // [architectural-prevention] Keep each area's implementation files available only to the deepest declared owner.
     {
       comment: "Other owners must use the area's index entry rather than its implementation files.",
       from: { path: checkedSources, pathNot: ownFiles },
@@ -28,7 +27,6 @@ function areaRules(context: AreaContext): IRegularForbiddenRuleType[] {
   ];
 
   if (declaration.visibility === VISIBILITY.PRIVATE) {
-    // [architectural-prevention] Exclude sibling and descendant owners from a private area's entry without granting inherited access.
     rules.push({
       comment: "Only an area's own files and its immediate declaring owner's files may import a private entry.",
       from: { path: checkedSources, pathNot: alternatives([ownFiles, parentOwned]) },
@@ -56,7 +54,6 @@ export function ownershipRules(options: {
   const rules: IRegularForbiddenRuleType[] = [];
 
   if (source.areas.length > 0) {
-    // [architectural-prevention] Prevent descendants from bypassing their source root's entry through imports of root-owned implementation.
     rules.push({
       comment:
         "Declared descendants must use their source root's index entry instead of importing root implementation files.",

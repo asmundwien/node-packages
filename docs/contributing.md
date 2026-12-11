@@ -27,6 +27,6 @@ pnpm github-actions:check
 
 Write source, scripts, and tests in TypeScript ESM. Limit JavaScript to small tool configuration entry points or explicit interoperability requirements.
 
-Workspace exports must resolve to source without a build. Run type checking separately from execution and include it in CI. Follow the [configuration policy](./configuration-policy.md) for shared rules and exceptions.
+Workspace exports must resolve to source without a build. Run type checking separately from execution and include it in CI.
 
 Declare checked packages in the root `dependency-policy.config.ts` and source ownership in each package's file of the same name. The root owns the tooling dependencies and loads package declarations asynchronously. See the [dependency-policy README](../packages/dependency-policy/README.md) for public/private area rules and graph limits.

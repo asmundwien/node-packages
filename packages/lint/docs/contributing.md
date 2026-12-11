@@ -1,6 +1,6 @@
 # Contributing to @asmundwien/lint
 
-Follow the [repository contributing guide](../../../docs/contributing.md) and [configuration policy](../../../docs/configuration-policy.md).
+Follow the [repository contributing guide](../../../docs/contributing.md) and [configuration policy](./configuration-policy.md).
 
 - Select rules explicitly rather than adopting upstream presets. Remove duplicate enforcement, not checks for distinct requirements.
 - Keep unit tests beside their implementations. Import [`RuleTester`](https://typescript-eslint.io/packages/rule-tester/) directly from `@typescript-eslint/rule-tester`; the package's Vitest configuration supplies its test hooks through globals. Keep compiler-backed Project Service options and test-only helpers in the owning `.test.ts` file. Cover accepted cases, diagnostics, and fixes.

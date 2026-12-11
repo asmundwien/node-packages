@@ -1,12 +1,8 @@
 {
-  // [standardization] Inherit the workspace's strict Node source contract instead of duplicating compiler policy.
   "extends": "@asmundwien/tsconfig/node.json",
   "compilerOptions": {
-    // [correctness] Check directly exported TypeScript without generating unused JavaScript alongside source.
     "noEmit": true,
-    // [correctness] Preserve explicit TypeScript extensions required by Node's native type stripping.
     "allowImportingTsExtensions": true
   },
-  // [correctness] Limit this project to package source and colocated tests; the root project owns repository tooling.
   "include": ["src/**/*"]
 }

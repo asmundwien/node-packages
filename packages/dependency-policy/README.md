@@ -12,7 +12,6 @@ Name both the root configuration and each registered package configuration `depe
 // dependency-policy.config.ts
 import { projectPolicy } from "@asmundwien/dependency-policy";
 
-// [correctness] Resolve package configurations against this root rather than the caller's working directory.
 export default await projectPolicy({ root: import.meta.dirname })
   .package("packages/example")
   .build();
@@ -22,13 +21,9 @@ export default await projectPolicy({ root: import.meta.dirname })
 // packages/example/dependency-policy.config.ts
 import { packagePolicy } from "@asmundwien/dependency-policy";
 
-// [architectural-prevention] Restrict imports to declared area entries rather than their implementation files.
-export default packagePolicy()
-  // [architectural-prevention] Expose the API entry to other checked sources without exposing its implementation.
-  .area({ path: "api", visibility: "public" }, (api) => {
-    // [architectural-prevention] Keep storage private to the API owner rather than sibling areas.
-    api.area({ path: "storage", visibility: "private" });
-  });
+export default packagePolicy().area({ path: "api", visibility: "public" }, (api) => {
+  api.area({ path: "storage", visibility: "private" });
+});
 ```
 
 The root must be an explicit absolute directory. Register package directories relative to that root. Only registered packages load. Each must default-export a `packagePolicy()` declaration. `build()` is asynchronous and loads and executes those package configurations. Missing files, invalid exports, and import failures fail the build with configuration context.

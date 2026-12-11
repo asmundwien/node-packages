@@ -1,10 +1,10 @@
 # Configuration policy
 
-The lint, compiler, and formatting packages constrain agent-generated code to reduce human review burden. Require a concrete risk or deliberate convention, not a prior incident. Fix the underlying concern rather than evade a check.
+The lint package constrains agent-generated code to reduce human review burden. This policy governs configuration decisions in `packages/lint` and consumer adjustments to its ESLint policy. Require a concrete risk or deliberate convention, not a prior incident. Fix the underlying concern rather than evade a check.
 
 ## Decision rationale
 
-Put exactly one single-line rationale comment immediately before each configuration decision, including overrides. State the protected outcome or chosen convention and the concrete risk, cost or conflicting contract. Include tradeoffs, prerequisites and scope when they affect the decision. Use applicable purposes in this order:
+In `packages/lint`, put exactly one single-line rationale comment immediately before each configuration decision, including overrides. State the protected outcome or chosen convention and the concrete risk, cost or conflicting contract. Include tradeoffs, prerequisites and scope when they affect the decision. Use applicable purposes in this order:
 
 | Purpose                    | Intent                                                                        |
 | -------------------------- | ----------------------------------------------------------------------------- |
