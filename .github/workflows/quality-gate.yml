@@ -47,6 +47,9 @@ jobs:
       - name: 🔍 Check types
         run: pnpm typecheck
 
+      - name: Check dependency policy
+        run: pnpm dependency-policy:check
+
       - name: Run unit tests
         run: pnpm test
 

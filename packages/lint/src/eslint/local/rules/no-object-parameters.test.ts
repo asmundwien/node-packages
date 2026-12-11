@@ -1,8 +1,16 @@
-import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { noObjectParametersRule } from "./no-object-parameters.ts";
 
-const tester = new RuleTester(typedRuleTesterConfig);
+const tester = new RuleTester({
+  languageOptions: {
+    parserOptions: {
+      projectService: { allowDefaultProject: ["*.ts", "*.tsx", "*.mts", "*.cts"] },
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+});
+
 const error = { messageId: "objectParameter" as const };
 
 tester.run("no-object-parameters", noObjectParametersRule, {

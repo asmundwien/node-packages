@@ -1,12 +1,19 @@
+import { RuleTester } from "@typescript-eslint/rule-tester";
 import { describe } from "vitest";
-
-import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
 
 import { requireCanonicalStringDomainRule } from "./require-canonical-string-domain.ts";
 
 import type { RunTests } from "@typescript-eslint/rule-tester";
 
-const tester = new RuleTester(typedRuleTesterConfig);
+const tester = new RuleTester({
+  languageOptions: {
+    parserOptions: {
+      projectService: { allowDefaultProject: ["*.ts", "*.tsx", "*.mts", "*.cts"] },
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+});
+
 const pair = "type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS];";
 
 const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.messages, []> = {

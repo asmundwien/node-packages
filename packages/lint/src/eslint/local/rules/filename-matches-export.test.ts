@@ -1,6 +1,5 @@
+import { RuleTester } from "@typescript-eslint/rule-tester";
 import { describe } from "vitest";
-
-import { RuleTester } from "../test/index.ts";
 
 import { filenameMatchesExportRule } from "./filename-matches-export.ts";
 

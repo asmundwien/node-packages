@@ -1,4 +1,4 @@
-import { RuleTester } from "../test/index.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { requireSafetyCommentForTypeAssertionRule } from "./require-safety-comment-for-type-assertion.ts";
 

@@ -1,9 +1,17 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   "workspaces": {
+    "packages/dependency-policy": {
+      // [enforcement-integrity] Analyze the dynamically loaded policy; package exports remain the production source entries.
+      "entry": ["dependency-policy.config.ts"],
+    },
+    "packages/formatting": {
+      // [enforcement-integrity] Analyze the dynamically loaded policy; package exports remain the formatting source entries.
+      "entry": ["dependency-policy.config.ts"],
+    },
     "packages/lint": {
-      // [correctness] Analyze the compiler fixture loaded through RuleTester code strings without requiring a runtime import.
-      "entry": ["src/eslint/local/test/fixtures/contracts.ts"],
+      // [correctness] Analyze the dynamically loaded policy and compiler fixture loaded through RuleTester code strings without treating production implementation files as entries.
+      "entry": ["dependency-policy.config.ts", "src/eslint/local/test/fixtures/contracts.ts"],
     },
   },
 }

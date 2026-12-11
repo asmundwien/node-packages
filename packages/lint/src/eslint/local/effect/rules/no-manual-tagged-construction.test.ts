@@ -1,4 +1,4 @@
-import { RuleTester } from "../../test/index.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { noManualTaggedConstructionRule } from "./no-manual-tagged-construction.ts";
 

@@ -35,7 +35,6 @@
     "LICENSE"
   ],
   "scripts": {
-    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.ts --output-type err-long src",
     "lint": "eslint . --fix --max-warnings=0",
     "lint:check": "eslint . --max-warnings=0",
     "test": "vitest run",
@@ -64,11 +63,9 @@
     "typescript": "6.0.3"
   },
   "devDependencies": {
-    "@asmundwien/architecture": "workspace:*",
     "@asmundwien/tsconfig": "workspace:*",
     "@types/node": "26.6.6",
     "@typescript-eslint/rule-tester": "8.74.0",
-    "dependency-cruiser": "18.9.0",
     "eslint": "10.15.0",
     "typescript": "6.0.3",
     "vitest": "4.1.0"

@@ -1,7 +1,7 @@
 {
-  "name": "@asmundwien/architecture",
+  "name": "@asmundwien/dependency-policy",
   "version": "0.0.0",
-  "description": "Scoped module architecture builder for dependency-cruiser",
+  "description": "Package ownership declarations compiled to native dependency-cruiser policies",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -10,16 +10,15 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/asmundwien/node-packages.git",
-    "directory": "packages/architecture"
+    "directory": "packages/dependency-policy"
   },
-  "homepage": "https://github.com/asmundwien/node-packages/tree/main/packages/architecture",
+  "homepage": "https://github.com/asmundwien/node-packages/tree/main/packages/dependency-policy#readme",
   "bugs": {
     "url": "https://github.com/asmundwien/node-packages/issues"
   },
   "publishConfig": {
     "access": "public"
   },
-  "main": "./src/index.ts",
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -29,15 +28,19 @@
   "files": [
     "src/",
     "!src/**/*.test.*",
-    "!src/test/**",
+    "!src/**/*.spec.*",
+    "!src/**/{test,tests,__tests__}/**",
+    "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "architecture:check": "dependency-cruiser --config dependency-cruiser.config.ts --output-type err-long src",
     "lint": "eslint . --fix --max-warnings=0",
     "lint:check": "eslint . --max-warnings=0",
     "test": "vitest run",
     "typecheck": "tsc"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "dependency-cruiser": "18.9.0"

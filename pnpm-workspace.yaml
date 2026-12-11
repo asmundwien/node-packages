@@ -1,4 +1,6 @@
 saveExact: true
+disallowWorkspaceCycles: true
 minimumReleaseAge: 1440
+
 packages:
   - packages/*

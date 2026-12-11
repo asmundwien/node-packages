@@ -1,8 +1,16 @@
-import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { noUnknownReturnsRule } from "./no-unknown-returns.ts";
 
-const tester = new RuleTester(typedRuleTesterConfig);
+const tester = new RuleTester({
+  languageOptions: {
+    parserOptions: {
+      projectService: { allowDefaultProject: ["*.ts", "*.tsx", "*.mts", "*.cts"] },
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+});
+
 const error = { messageId: "unknownReturn" as const };
 
 tester.run("no-unknown-returns", noUnknownReturnsRule, {

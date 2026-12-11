@@ -8,18 +8,13 @@ const compactVisitorLineLimit = 75;
 
 const config = defineConfig(
   // [layer] Treat compiler fixtures as test input; covers only typed-rule contract fixtures; excludes executable tests and production code.
-  { ignores: ["src/eslint/local/test/fixtures/**"], name: "lint/typed-rule-fixtures" },
+  { ignores: ["src/eslint/local/rules/fixtures/**"], name: "lint/typed-rule-fixtures" },
+  // [architectural-prevention] Exclude root-owned policy declarations from package-source linting; tsconfig.dependency-policy.json checks their types.
+  { ignores: ["dependency-policy.config.ts"], name: "lint/root-owned-dependency-policy" },
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
   }),
-  {
-    files: ["dependency-cruiser.config.ts"],
-    name: "lint/dependency-cruiser-config",
-    rules: {
-      "import-x/no-default-export": "off",
-    },
-  },
   {
     files: ["**/*.{ts,tsx,mts,cts}"],
     name: "lint/project-naming",

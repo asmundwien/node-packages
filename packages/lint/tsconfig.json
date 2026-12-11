@@ -4,5 +4,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["dependency-cruiser.config.ts", "src/**/*"]
+  "include": ["src/**/*"],
+  "exclude": ["dependency-policy.config.ts"]
 }

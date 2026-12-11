@@ -1,4 +1,4 @@
-import { RuleTester } from "../test/index.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { noReflectGetRule } from "./no-reflect-get.ts";
 

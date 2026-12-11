@@ -1,8 +1,16 @@
-import { RuleTester, typedRuleTesterConfig } from "../test/index.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { noArrayFilterMapRule } from "./no-array-filter-map.ts";
 
-const tester = new RuleTester(typedRuleTesterConfig);
+const tester = new RuleTester({
+  languageOptions: {
+    parserOptions: {
+      projectService: { allowDefaultProject: ["*.ts", "*.tsx", "*.mts", "*.cts"] },
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+});
+
 const error = { messageId: "arrayFilterMap" } as const;
 
 function withTypes(code: string): string {

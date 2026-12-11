@@ -1,8 +1,0 @@
-{
-  "extends": "@asmundwien/tsconfig/node.json",
-  "compilerOptions": {
-    "allowImportingTsExtensions": true,
-    "noEmit": true
-  },
-  "include": ["dependency-cruiser.config.ts", "src/**/*"]
-}

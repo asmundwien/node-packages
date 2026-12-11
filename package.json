@@ -1,6 +1,7 @@
 {
   "name": "@asmundwien/node-packages",
   "private": true,
+  "type": "module",
   "engines": {
     "node": "26.x"
   },
@@ -18,18 +19,25 @@
     "lint:check": "turbo run lint:check",
     "knip": "knip",
     "knip:check": "knip",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "tsc --project tsconfig.dependency-policy.json && turbo run typecheck",
     "test": "turbo run test",
     "package-manifests": "sherif --fix",
     "package-manifests:check": "sherif",
     "github-actions:check": "github-actionlint .github/workflows/*.yml",
+    "dependency-policy:check": "dependency-cruiser --config dependency-policy.config.ts --output-type err-long packages",
     "rulesync:install": "rulesync install",
     "rulesync:update": "rulesync install --update",
     "rulesync:preview": "rulesync generate --dry-run",
     "rulesync:apply": "rulesync generate"
   },
   "devDependencies": {
+    "@asmundwien/dependency-policy": "workspace:*",
     "@asmundwien/formatting": "workspace:*",
+    "@asmundwien/lint": "workspace:*",
+    "@asmundwien/tsconfig": "workspace:*",
+    "@types/node": "26.6.6",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.15.0",
     "github-actionlint": "1.7.12",
     "knip": "6.45.1",
     "prettier": "3.10.1",
