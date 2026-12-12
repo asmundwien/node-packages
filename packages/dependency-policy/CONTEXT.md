@@ -1,43 +1,35 @@
 # Dependency policy
 
-Dependency policy describes which source files own implementation details and which entries other owners may import.
+Required source structure and import permissions between owners.
 
 ## Language
 
-**Project policy**:
-The set of explicitly registered packages checked together.
-_Avoid_: Package discovery
+**Project policy**
+The packages explicitly registered for joint dependency checking.
 
-**Package policy**:
-A package's declaration of areas within its implicit `src` source root.
+**Package policy**
+A package's required file and module declarations within its source root.
 
-**Source root**:
-A package's `src` directory, which establishes ownership of source files.
+**Source root**
+A package's `src` container.
 
-**Area**:
-A named child directory with public or private visibility inside a package's `src` directory or another area.
-_Avoid_: Module
+**Module**
+A declared child directory with its own owner and visibility.
 
-**Owner**:
-The deepest declared area containing a file, or its source root when no area contains it. Undeclared directories do not introduce owners.
+**Closed inventory**
+The permitted source paths, determined by declarations and optional colocated tests.
 
-**Declaring owner**:
-The source root or area that directly contains an area's declaration.
+**Owner**
+The deepest declared module containing a file, or its source root when no module contains it. File subdirectories do not introduce owners.
 
-**Entry**:
-An area's JavaScript or TypeScript `index` file, through which another permitted owner may import that area.
+**Declaring owner**
+The module or source root that directly declares a child module.
 
-**Implementation file**:
-A file that other owners cannot import directly. An area's entry is the exception when its visibility permits the import.
+**Entry**
+An owner's index file.
 
-**Public**:
-Visibility that permits any checked source to import an area's entry, without granting access to its implementation files.
+**Implementation file**
+An owner's non-entry source file.
 
-**Private**:
-Visibility that permits only an area's own files and files owned by its immediate declaring owner to import its entry. Siblings and other descendants of that declaring owner do not receive access.
-
-**Cross-package folder cycle**:
-A directed cycle between source folders that crosses registered package boundaries. Opposing imports between packages do not form a folder cycle when they connect unrelated folders.
-
-**Workspace manifest cycle**:
-A directed cycle between workspace packages through their declared manifest dependencies, distinct from a cycle in source imports.
+**Visibility**
+Public or private access to a module's entry. See the [access rules](./README.md#ownership-and-imports).

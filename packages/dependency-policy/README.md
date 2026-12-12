@@ -1,12 +1,10 @@
 # @asmundwien/dependency-policy
 
-Declare package ownership and public/private areas, then compile one native [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) configuration for the project.
+Declare source structure and ownership as a native [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) configuration. Loading validates the source inventory; dependency-cruiser checks imports.
 
-## Configure
+## Configure a project
 
-Use Node.js 26 or newer. The repository root owns the dependency-policy and dependency-cruiser tooling dependencies. Package-local policy files do not need separate tooling dependencies.
-
-Name both the root configuration and each registered package configuration `dependency-policy.config.ts`.
+Requires Node.js 26 or newer and the [dependency-cruiser peer](./package.json). Name root and package configurations `dependency-policy.config.ts`.
 
 ```ts
 // dependency-policy.config.ts
@@ -17,31 +15,41 @@ export default await projectPolicy({ root: import.meta.dirname })
   .build();
 ```
 
+`root` must be absolute. Package paths are relative to it, must remain inside it after symlink resolution, and cannot duplicate or overlap. Only registered package configurations execute; each must default-export a `packagePolicy()` declaration.
+
 ```ts
 // packages/example/dependency-policy.config.ts
 import { packagePolicy } from "@asmundwien/dependency-policy";
 
-export default packagePolicy().area({ path: "api", visibility: "public" }, (api) => {
-  api.area({ path: "storage", visibility: "private" });
-});
+const serviceFiles = ["service.ts", "types.ts"] as const;
+
+export default packagePolicy()
+  .files("index.ts", "setup.ts")
+  .publicModule("api", ["request.ts"], (api) => {
+    api.module("storage", ["client.ts"]);
+  })
+  .module(["primary", "secondary"], serviceFiles);
 ```
 
-The root must be an explicit absolute directory. Register package directories relative to that root. Only registered packages load. Each must default-export a `packagePolicy()` declaration. `build()` is asynchronous and loads and executes those package configurations. Missing files, invalid exports, and import failures fail the build with configuration context.
+## Declarations
 
-Package declarations have no `build()` method. Every registered package has an implicit `src` source root; it is not configurable. Use `packagePolicy()` without areas when a package needs no area declarations. The source root does not require an `index` file or restrict the package's exported entry points. For example, the formatting package can export `src/prettier.config.mjs` directly.
+- `.files(...)` declares required files. A module's file-list argument is equivalent.
+- `.module(...)` declares private children; `.publicModule(...)` declares public children.
+- Both module methods return the parent, so chaining creates siblings. Name arrays apply the same contract independently to each child; callbacks configure nested scopes.
 
-Top-level area paths are relative to the package's `src` directory. Nested area paths are relative to their enclosing area. Callback nesting declares ownership. Paths must stay inside their owner. Package registrations cannot duplicate or overlap; sibling areas cannot overlap either.
+Paths are literal and relative to `src`, or to the enclosing module. Traversal, globs, overlapping module directories, and files assigned to child modules are rejected.
 
-## Import rules
+Every module requires `index.ts`; `src` itself does not. Required files must exist even when unimported.
 
-- The deepest declared area owns a file. Undeclared directories belong to their enclosing owner.
-- A public area's `index` entry accepts imports from any checked source.
-- A private area's `index` entry accepts imports only from files owned by that area or its immediate declaring owner. Sibling areas and other descendants cannot import it.
-- Files owned by another source or area cannot import an owner's implementation files, including implementation files at a source root.
-- Entry rules cover JavaScript and TypeScript index variants and type-only imports.
-- Production source cannot import `.test` files.
+Inventory validation rejects undeclared files and directories, including empty directories, and source symlinks. Ancestors of declared paths are permitted. Colocated JavaScript and TypeScript `.test.*` files are optional and need no declaration. [ESLint](../lint/docs/reference.md#localrequire-colocated-unit-tests) validates test naming and imports.
 
-See the [domain glossary](./CONTEXT.md) for ownership terms.
+## Ownership and imports
+
+An [owner](./CONTEXT.md#language) may import its own implementation files. Imports between owners must use the destination's index entry, including across packages.
+
+Private entries are accessible only to their own owner and direct declaring owner. Public entries and source-root entries are accessible to any checked source. Public visibility does not expose implementation files or private descendants.
+
+These checks include re-exports, literal dynamic imports, and type-only imports. Registered source cannot depend on unregistered `src` roots.
 
 ## Run and compose
 
@@ -51,10 +59,8 @@ Run the repository check from its root:
 pnpm dependency-policy:check
 ```
 
-For another project, pass the root configuration to dependency-cruiser and select the source paths to cruise. `build()` returns its native `IConfiguration`; compose native options with normal object spread when needed. Resolution options apply to the whole graph, not separate package TypeScript projects.
+For other projects, pass the root configuration to dependency-cruiser and cruise the registered source directories. `build()` returns native `IConfiguration` for composition with other rules and options.
 
-The configuration includes every registered package's `src` directory in one graph and resolves workspace symlinks to their real paths. Workspace dependencies remain traversable regardless of npm dependency classification. Native dependency-cruiser rules reject source file cycles and actual folder cycles that cross registered package boundaries. A folder cycle does not require a file cycle, but these checks do not aggregate arbitrary source imports into a complete package-level dependency graph. Opposing imports between packages can involve unrelated folders and need not form a native folder cycle.
+Defaults resolve workspace symlinks and follow workspace imports but stop at `node_modules`. Resolution options apply to the whole graph, not separate package TypeScript projects.
 
-pnpm's `disallowWorkspaceCycles: true` rejects cycles in workspace package manifests. That guard checks declared workspace dependencies, not cycles in source imports.
-
-Checks cover the selected graph, not every file in the repository. Unregistered packages, excluded files, and dependencies outside the included source roots are not a complete architecture audit. Native dependency-cruiser resolution and traversal options still determine which dependencies enter that graph.
+Rules reject file cycles, including type-only cycles, and cross-package folder cycles. These use dependency-cruiser's file and folder graphs. pnpm's [`disallowWorkspaceCycles`](../../pnpm-workspace.yaml) separately checks workspace manifest dependencies.

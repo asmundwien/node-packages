@@ -1,34 +1,91 @@
+import { z } from "zod";
+
+import { VISIBILITY } from "./domain.ts";
 import { assertDisjoint, directoryPath } from "./paths.ts";
-import { areaOptionsSchema } from "./schemas.ts";
+import { snapshotDeclaration } from "./snapshot-declaration.ts";
 
-import type { AreaScope } from "./model.ts";
-import type { AreaDeclaration, AreaOptions } from "./schemas.ts";
+import type { Visibility } from "./domain.ts";
+import type { ModuleScope } from "./model.ts";
+import type { ModuleDeclaration, PackageDeclaration } from "./schemas.ts";
 
-function copyArea(area: AreaDeclaration): AreaDeclaration {
-  return { ...area, areas: area.areas.map((child) => copyArea(child)) };
+type Configure = (scope: Readonly<ModuleScope>) => void;
+
+const namesSchema = z.union([z.string().transform((name) => [name]), z.array(z.string())]);
+
+interface DeclarationOptions {
+  readonly names: string | readonly string[];
+  readonly visibility: Visibility;
+  readonly filesOrConfigure: readonly string[] | Configure | undefined;
+  readonly configure: Configure | undefined;
 }
 
-export class DeclarationScope implements AreaScope {
-  readonly #areas: AreaDeclaration[] = [];
+const configureSchema = z.function({ input: z.tuple([z.unknown()]), output: z.unknown() });
 
-  public area(options: AreaOptions, configure?: (scope: AreaScope) => void): this {
-    const parsedOptions = areaOptionsSchema.parse(options);
-    const path = directoryPath(parsedOptions.path);
+const configSchema = z.union([
+  z.array(z.string()).transform((files) => ({ configure: undefined, files })),
+  configureSchema.transform((configure) => ({ configure, files: [] })),
+  z.undefined().transform(() => ({ configure: undefined, files: [] })),
+]);
 
-    assertDisjoint(
-      this.#areas.map((area) => area.path),
-      path,
-    );
+export class DeclarationScope implements ModuleScope {
+  readonly #modules: ModuleDeclaration[] = [];
+  readonly #files: string[] = [];
 
+  static #configuredModule(path: string, options: DeclarationOptions): ModuleDeclaration {
     const scope = new DeclarationScope();
-
+    const parsed = configSchema.parse(options.filesOrConfigure);
+    const configure = parsed.configure ?? options.configure;
+    scope.files(...parsed.files);
     configure?.(scope);
-    this.#areas.push({ areas: scope.snapshot(), path, visibility: parsedOptions.visibility });
+
+    return { ...scope.snapshot(), path, visibility: options.visibility };
+  }
+
+  public files(...paths: readonly string[]): this {
+    const files = paths.map((file) => directoryPath(file));
+    const unique = new Set([...this.#files, ...files]);
+
+    if (unique.size !== this.#files.length + files.length) throw new TypeError("Duplicate required file declaration");
+    this.#files.push(...files);
 
     return this;
   }
 
-  public snapshot(): readonly AreaDeclaration[] {
-    return this.#areas.map((area) => copyArea(area));
+  public module(names: string | readonly string[], configure?: Configure): this;
+  public module(names: string | readonly string[], files: readonly string[], configure?: Configure): this;
+  public module(
+    names: string | readonly string[],
+    filesOrConfigure?: readonly string[] | Configure,
+    configure?: Configure,
+  ): this {
+    return this.#declare({ configure, filesOrConfigure, names, visibility: VISIBILITY.PRIVATE });
+  }
+
+  public publicModule(names: string | readonly string[], configure?: Configure): this;
+  public publicModule(names: string | readonly string[], files: readonly string[], configure?: Configure): this;
+  public publicModule(
+    names: string | readonly string[],
+    filesOrConfigure?: readonly string[] | Configure,
+    configure?: Configure,
+  ): this {
+    return this.#declare({ configure, filesOrConfigure, names, visibility: VISIBILITY.PUBLIC });
+  }
+
+  public snapshot(): PackageDeclaration {
+    return snapshotDeclaration({ files: this.#files, modules: this.#modules });
+  }
+
+  #declare(options: DeclarationOptions): this {
+    const paths = namesSchema.parse(options.names).map((name) => directoryPath(name));
+    const existing = this.#modules.map((module) => module.path);
+
+    for (const path of paths) {
+      assertDisjoint(existing, path);
+      existing.push(path);
+    }
+
+    this.#modules.push(...paths.map((path) => DeclarationScope.#configuredModule(path, options)));
+
+    return this;
   }
 }

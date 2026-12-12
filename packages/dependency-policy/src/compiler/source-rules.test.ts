@@ -6,7 +6,6 @@ import { cruise } from "dependency-cruiser";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
-import { compilationOptions } from "./compilation-options.ts";
 import { sourceRules } from "./source-rules.ts";
 
 const checkedSources = "^packages/example/src/";
@@ -26,8 +25,9 @@ async function inspectSources(files: readonly (readonly [string, string])[]) {
   const config = { forbidden: sourceRules(checkedSources) };
 
   const result = await cruise(["packages/example/src"], {
-    ...compilationOptions({ checkedSources, root: fixture.root }),
+    baseDir: fixture.root,
     ruleSet: config,
+    tsPreCompilationDeps: true,
     validate: true,
   });
 
@@ -44,23 +44,6 @@ describe(sourceRules, () => {
   afterEach(async () => {
     await rm(fixture.root, { force: true, recursive: true });
   });
-
-  describe.each(["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"])(
-    "test imports with .%s targets",
-    (extension) => {
-      test.each([
-        { from: "main.ts", violations: ["no-production-test-imports"] },
-        { from: "other.test.ts", violations: [] },
-      ])("checks dependencies from $from", async ({ from, violations }) => {
-        const names = await inspectSources([
-          [from, `import "./value.test.${extension}";`],
-          [`value.test.${extension}`, "export {};"],
-        ]);
-
-        expect(names).toStrictEqual(violations);
-      });
-    },
-  );
 
   test("rejects a file cycle with type-only edges", async () => {
     const names = await inspectSources([

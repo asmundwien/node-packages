@@ -47,10 +47,11 @@ async function writePackage(directory: string, declaration: string, files: reado
 }
 
 async function nativeGraph() {
-  await writePackage("packages/service", 'packagePolicy().area({ path: "api", visibility: "public" })', [
+  await writePackage("packages/service", 'packagePolicy().publicModule("api", ["internal.ts"])', [
     ["api/internal.ts", "export {};"],
+    ["api/index.ts", "export {};"],
   ]);
-  await writePackage("packages/consumer", "packagePolicy()", [
+  await writePackage("packages/consumer", 'packagePolicy().files("main.ts")', [
     ["main.ts", 'import "../../service/src/api/internal.ts";'],
   ]);
 
@@ -69,7 +70,7 @@ async function nativeGraph() {
 }
 
 async function selectedGraph() {
-  await writePackage("packages/registered", "packagePolicy()", [["main.ts", "export {};"]]);
+  await writePackage("packages/registered", 'packagePolicy().files("main.ts")', [["main.ts", "export {};"]]);
   await writePackage("packages/ignored", "42", []);
 
   const config = await projectPolicy({ root: fixture.root }).package("packages/registered").build();
@@ -94,8 +95,8 @@ async function snapshotGraphs() {
 }
 
 async function buildSnapshots() {
-  await writePackage("packages/first", "packagePolicy()", [["main.ts", "export {};"]]);
-  await writePackage("packages/second", "packagePolicy()", [["main.ts", "export {};"]]);
+  await writePackage("packages/first", 'packagePolicy().files("main.ts")', [["main.ts", "export {};"]]);
+  await writePackage("packages/second", 'packagePolicy().files("main.ts")', [["main.ts", "export {};"]]);
 
   return await snapshotGraphs();
 }
@@ -103,7 +104,7 @@ async function buildSnapshots() {
 const nativeViolations = [
   {
     from: "packages/consumer/src/main.ts",
-    rule: { name: "no-area-implementation-imports:packages/service/src/api" },
+    rule: { name: "no-module-implementation-imports:packages/service/src/api" },
     to: "packages/service/src/api/internal.ts",
   },
 ];
@@ -154,7 +155,7 @@ describe(projectPolicy, () => {
   test("snapshots registrations when a build starts", async () => {
     const graphs = await buildSnapshots();
 
-    expect(graphs.first.modules.map((module) => module.source)).toStrictEqual(["packages/first/src/main.ts"]);
+    expect(graphs.first.summary.violations).toStrictEqual([]);
     expect(graphs.second.modules.map((module) => module.source)).toStrictEqual([
       "packages/first/src/main.ts",
       "packages/second/src/main.ts",

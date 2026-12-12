@@ -1,23 +1,25 @@
 import { describe, expect, test } from "vitest";
 
 import { DeclarationScope } from "./declaration-scope.ts";
-import { VISIBILITY } from "./domain.ts";
 
-import type { AreaScope } from "./model.ts";
-import type { AreaDeclaration } from "./schemas.ts";
+type ModuleScope = Parameters<DeclarationScope["module"]>[2] extends ((scope: infer Scope) => void) | undefined
+  ? Scope
+  : never;
+
+type ModuleDeclaration = ReturnType<DeclarationScope["snapshot"]>["modules"][number];
 
 function missingConfig(): never {
   throw new Error("configuration callback did not run");
 }
 
-function changeSnapshotPaths(snapshot: readonly AreaDeclaration[]): void {
-  for (const area of snapshot) {
-    Object.assign(area, { path: "changed" });
+function changeSnapshotPaths(snapshot: readonly ModuleDeclaration[]): void {
+  for (const module of snapshot) {
+    Object.assign(module, { path: "changed" });
 
-    for (const child of area.areas) {
+    for (const child of module.modules) {
       Object.assign(child, { path: "changed-child" });
 
-      for (const grandchild of child.areas) {
+      for (const grandchild of child.modules) {
         Object.assign(grandchild, { path: "changed-leaf" });
       }
     }
@@ -27,36 +29,41 @@ function changeSnapshotPaths(snapshot: readonly AreaDeclaration[]): void {
 const OVERLAPPING_SIBLING_CASES = ["src/api", "src//api/", "src\\api", "src", "src/api/nested"] as const;
 
 const CHAIN_EXPECTED = [
-  { areas: [], path: "src/api", visibility: "public" },
-  { areas: [], path: "src/internal", visibility: "private" },
-] satisfies readonly AreaDeclaration[];
+  { files: [], modules: [], path: "src/api", visibility: "public" },
+  { files: [], modules: [], path: "src/internal", visibility: "private" },
+] satisfies readonly ModuleDeclaration[];
 
 const OWNERSHIP_EXPECTED = [
   {
-    areas: [{ areas: [], path: "shared", visibility: "private" }],
+    files: [],
+    modules: [{ files: [], modules: [], path: "shared", visibility: "private" }],
     path: "shared",
     visibility: "public",
   },
   {
-    areas: [{ areas: [], path: "shared", visibility: "public" }],
+    files: [],
+    modules: [{ files: [], modules: [], path: "shared", visibility: "public" }],
     path: "other",
     visibility: "private",
   },
-] satisfies readonly AreaDeclaration[];
+] satisfies readonly ModuleDeclaration[];
 
 const CAPTURED_EXPECTED = [
   {
-    areas: [{ areas: [], path: "initial", visibility: "private" }],
+    files: [],
+    modules: [{ files: [], modules: [], path: "initial", visibility: "private" }],
     path: "src",
     visibility: "public",
   },
-] satisfies readonly AreaDeclaration[];
+] satisfies readonly ModuleDeclaration[];
 
 const MUTATED_EXPECTED = [
   {
-    areas: [
+    files: [],
+    modules: [
       {
-        areas: [{ areas: [], path: "changed-leaf", visibility: "public" }],
+        files: [],
+        modules: [{ files: [], modules: [], path: "changed-leaf", visibility: "public" }],
         path: "changed-child",
         visibility: "private",
       },
@@ -64,16 +71,16 @@ const MUTATED_EXPECTED = [
     path: "changed",
     visibility: "public",
   },
-] satisfies readonly AreaDeclaration[];
+] satisfies readonly ModuleDeclaration[];
 
-function failedConfig(scope: AreaScope): void {
-  scope.area({ path: "discarded", visibility: VISIBILITY.PUBLIC });
+function failedConfig(scope: ModuleScope): void {
+  scope.publicModule("discarded");
   throw new Error("configuration failed");
 }
 
-function overlappingConfig(scope: AreaScope): void {
-  scope.area({ path: "internal", visibility: VISIBILITY.PRIVATE });
-  scope.area({ path: "internal/details", visibility: VISIBILITY.PUBLIC });
+function overlappingConfig(scope: ModuleScope): void {
+  scope.module("internal");
+  scope.publicModule("internal/details");
 }
 
 const FAILED_CONFIG_CASES = [
@@ -81,117 +88,151 @@ const FAILED_CONFIG_CASES = [
   { configure: overlappingConfig, error: "Duplicate or overlapping directories" },
 ] as const;
 
-function chainedAreas(): {
+function chainedModules(): {
   readonly scope: DeclarationScope;
   readonly returned: DeclarationScope;
-  readonly snapshot: readonly AreaDeclaration[];
+  readonly snapshot: readonly ModuleDeclaration[];
 } {
   const scope = new DeclarationScope();
 
-  const returned = scope
-    .area({ path: "src\\api/", visibility: VISIBILITY.PUBLIC })
-    .area({ path: "src/internal", visibility: VISIBILITY.PRIVATE });
+  const returned = scope.publicModule("src\\api/").module("src/internal");
 
-  return { returned, scope, snapshot: scope.snapshot() };
+  return { returned, scope, snapshot: scope.snapshot().modules };
 }
 
-function independentOwnership(): readonly AreaDeclaration[] {
+function independentOwnership(): readonly ModuleDeclaration[] {
   const scope = new DeclarationScope();
 
   scope
-    .area({ path: "shared", visibility: VISIBILITY.PUBLIC }, (child) => {
-      child.area({ path: "shared", visibility: VISIBILITY.PRIVATE });
+    .publicModule("shared", (child) => {
+      child.module("shared");
     })
-    .area({ path: "other", visibility: VISIBILITY.PRIVATE }, (child) => {
-      child.area({ path: "shared", visibility: VISIBILITY.PUBLIC });
+    .module("other", (child) => {
+      child.publicModule("shared");
     });
 
-  return scope.snapshot();
+  return scope.snapshot().modules;
 }
 
-function capturedScope(): readonly AreaDeclaration[] {
-  const options = { path: "src", visibility: VISIBILITY.PUBLIC };
+function capturedScope(): readonly ModuleDeclaration[] {
+  const options = { path: "src", visibility: "public" };
   const scope = new DeclarationScope();
 
   let extend: () => void = missingConfig;
 
-  scope.area(options, (child) => {
-    child.area({ path: "initial", visibility: VISIBILITY.PRIVATE });
+  scope.publicModule(options.path, (child) => {
+    child.module("initial");
     extend = (): void => {
-      child.area({ path: "late", visibility: VISIBILITY.PUBLIC });
+      child.publicModule("late");
     };
   });
   options.path = "changed";
   extend();
 
-  return scope.snapshot();
+  return scope.snapshot().modules;
 }
 
 function isolatedSnapshots(): {
-  readonly original: readonly AreaDeclaration[];
-  readonly current: readonly AreaDeclaration[];
-  readonly mutated: readonly AreaDeclaration[];
+  readonly original: readonly ModuleDeclaration[];
+  readonly current: readonly ModuleDeclaration[];
+  readonly mutated: readonly ModuleDeclaration[];
 } {
   const scope = new DeclarationScope();
 
-  scope.area({ path: "src", visibility: VISIBILITY.PUBLIC }, (child) => {
-    child.area({ path: "internal", visibility: VISIBILITY.PRIVATE }, (grandchild) => {
-      grandchild.area({ path: "leaf", visibility: VISIBILITY.PUBLIC });
+  scope.publicModule("src", (child) => {
+    child.module("internal", (grandchild) => {
+      grandchild.publicModule("leaf");
     });
   });
 
-  const snapshot = scope.snapshot();
+  const snapshot = scope.snapshot().modules;
   const original = structuredClone(snapshot);
 
   changeSnapshotPaths(snapshot);
 
-  return { current: scope.snapshot(), mutated: snapshot, original };
+  return { current: scope.snapshot().modules, mutated: snapshot, original };
 }
 
 function overlappingScope(): DeclarationScope {
   const scope = new DeclarationScope();
 
-  scope.area({ path: "src/api", visibility: VISIBILITY.PUBLIC });
+  scope.publicModule("src/api");
 
   return scope;
 }
 
+const METHOD = { PRIVATE: "module", PUBLIC: "publicModule" } as const;
+
+type Method = (typeof METHOD)[keyof typeof METHOD];
+
+function arrayContract(method: Method) {
+  const scope = new DeclarationScope();
+  const captured: ModuleScope[] = [];
+
+  const returned = scope[method](["one", "two"], ["value.ts"], (child) => {
+    captured.push(child);
+    child.files("other.ts").module("nested");
+  });
+
+  captured[0]?.files("late.ts");
+
+  return { returned, scope, snapshot: scope.snapshot() };
+}
+
+function reusableFiles(): readonly (readonly string[])[] {
+  const files = ["value.ts"];
+  const scope = new DeclarationScope();
+  scope.module(["one", "two"], files);
+  files.push("late.ts");
+
+  return scope.snapshot().modules.map((child) => child.files);
+}
+
+const PRIVATE_SOURCE = [{ files: [], modules: [], path: "src", visibility: "private" }];
+const PUBLIC_API = [{ files: [], modules: [], path: "src/api", visibility: "public" }];
+
+const INDEPENDENT_FILES = [
+  ["value.ts", "other.ts"],
+  ["value.ts", "other.ts"],
+];
+
+const OWNERSHIP_CASES = [
+  { expected: OWNERSHIP_EXPECTED, name: "checks independent sibling ownership", read: independentOwnership },
+  { expected: CAPTURED_EXPECTED, name: "isolates captured callback scope", read: capturedScope },
+];
+
+const ARRAY_CASES = [
+  { method: METHOD.PRIVATE, visibility: ["private", "private"] },
+  { method: METHOD.PUBLIC, visibility: ["public", "public"] },
+] as const;
+
 describe(DeclarationScope, () => {
   test("chains declarations in insertion order with normalized paths", () => {
-    const result = chainedAreas();
+    const result = chainedModules();
 
     expect(result.returned).toBe(result.scope);
     expect(result.snapshot).toStrictEqual(CHAIN_EXPECTED);
   });
 
-  test("checks ownership among siblings rather than across independent scopes", () => {
-    expect(independentOwnership()).toStrictEqual(OWNERSHIP_EXPECTED);
+  test.each(OWNERSHIP_CASES)("$name", ({ expected, read }) => {
+    expect(read()).toStrictEqual(expected);
   });
 
   test.each(OVERLAPPING_SIBLING_CASES)("rejects overlapping sibling %j", (path) => {
     const scope = overlappingScope();
 
-    expect(() => {
-      scope.area({ path, visibility: VISIBILITY.PRIVATE });
-    }).toThrow("Duplicate or overlapping directories");
-    expect(scope.snapshot()).toStrictEqual([{ areas: [], path: "src/api", visibility: "public" }]);
+    expect(() => scope.module(path)).toThrow("Duplicate or overlapping directories");
+    expect(scope.snapshot().modules).toStrictEqual(PUBLIC_API);
   });
 
   test.each(FAILED_CONFIG_CASES)("rolls back failed callback $error", ({ configure, error }) => {
     const scope = new DeclarationScope();
 
-    expect(() => {
-      scope.area({ path: "src", visibility: VISIBILITY.PUBLIC }, configure);
-    }).toThrow(error);
-    expect(scope.snapshot()).toStrictEqual([]);
+    expect(() => scope.publicModule("src", configure)).toThrow(error);
 
-    scope.area({ path: "src", visibility: VISIBILITY.PRIVATE });
+    scope.module("src");
 
-    expect(scope.snapshot()).toStrictEqual([{ areas: [], path: "src", visibility: "private" }]);
-  });
-
-  test("copies options and isolates the captured callback scope", () => {
-    expect(capturedScope()).toStrictEqual(CAPTURED_EXPECTED);
+    expect(scope.snapshot().modules).toStrictEqual(PRIVATE_SOURCE);
   });
 
   test("returns deeply isolated snapshots", () => {
@@ -199,5 +240,17 @@ describe(DeclarationScope, () => {
 
     expect(result.current).toStrictEqual(result.original);
     expect(result.mutated).toStrictEqual(MUTATED_EXPECTED);
+  });
+
+  test.each(ARRAY_CASES)("$method configures independent children", ({ method, visibility }) => {
+    const result = arrayContract(method);
+
+    expect(result.returned).toBe(result.scope);
+    expect(result.snapshot.modules.map((child) => child.files)).toStrictEqual(INDEPENDENT_FILES);
+    expect(result.snapshot.modules.map((child) => child.visibility)).toStrictEqual(visibility);
+  });
+
+  test("copies reusable readonly file contracts", () => {
+    expect(reusableFiles()).toStrictEqual([["value.ts"], ["value.ts"]]);
   });
 });

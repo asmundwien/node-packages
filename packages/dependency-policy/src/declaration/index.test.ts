@@ -1,28 +1,29 @@
 import { describe, expect, test } from "vitest";
 
-import { declarationKey, VISIBILITY } from "./domain.ts";
-import { packagePolicy } from "./package-policy.ts";
-import { declarationModuleSchema } from "./schemas.ts";
+import { declarationKey, declarationModuleSchema, packagePolicy } from "./index.ts";
 
-import type { PackagePolicy } from "./model.ts";
-import type { PackageDeclaration } from "./schemas.ts";
+import type { PackageDeclaration, PackagePolicy } from "./index.ts";
 
 const FLUENT_EXPECTED = {
-  areas: [
+  files: [],
+  modules: [
     {
-      areas: [
+      files: [],
+      modules: [
         {
-          areas: [{ areas: [], path: "details", visibility: "public" }],
+          files: [],
+          modules: [{ files: [], modules: [], path: "details", visibility: "public" }],
           path: "shared",
           visibility: "private",
         },
-        { areas: [], path: "api", visibility: "public" },
+        { files: [], modules: [], path: "api", visibility: "public" },
       ],
       path: "src/public",
       visibility: "public",
     },
     {
-      areas: [{ areas: [], path: "shared", visibility: "public" }],
+      files: [],
+      modules: [{ files: [], modules: [], path: "shared", visibility: "public" }],
       path: "src/private",
       visibility: "private",
     },
@@ -30,20 +31,24 @@ const FLUENT_EXPECTED = {
 } satisfies PackageDeclaration;
 
 const FIRST_EXPECTED = {
-  areas: [
-    { areas: [], path: "src", visibility: "public" },
-    { areas: [], path: "tools", visibility: "private" },
+  files: [],
+  modules: [
+    { files: [], modules: [], path: "src", visibility: "public" },
+    { files: [], modules: [], path: "tools", visibility: "private" },
   ],
 } satisfies PackageDeclaration;
 
 const SECOND_EXPECTED = {
-  areas: [{ areas: [], path: "src", visibility: "private" }],
+  files: [],
+  modules: [{ files: [], modules: [], path: "src", visibility: "private" }],
 } satisfies PackageDeclaration;
 
 const BEFORE_EXPECTED = {
-  areas: [
+  files: [],
+  modules: [
     {
-      areas: [{ areas: [], path: "internal", visibility: "private" }],
+      files: [],
+      modules: [{ files: [], modules: [], path: "internal", visibility: "private" }],
       path: "src",
       visibility: "public",
     },
@@ -51,13 +56,15 @@ const BEFORE_EXPECTED = {
 } satisfies PackageDeclaration;
 
 const AFTER_EXPECTED = {
-  areas: [
+  files: [],
+  modules: [
     {
-      areas: [{ areas: [], path: "internal", visibility: "private" }],
+      files: [],
+      modules: [{ files: [], modules: [], path: "internal", visibility: "private" }],
       path: "src",
       visibility: "public",
     },
-    { areas: [], path: "tools", visibility: "private" },
+    { files: [], modules: [], path: "tools", visibility: "private" },
   ],
 } satisfies PackageDeclaration;
 
@@ -69,15 +76,15 @@ function fluentOwnership(): {
   const policy = packagePolicy();
 
   const chained = policy
-    .area({ path: "src\\public/", visibility: VISIBILITY.PUBLIC }, (scope) => {
+    .publicModule("src\\public/", (scope) => {
       scope
-        .area({ path: "shared", visibility: VISIBILITY.PRIVATE }, (child) => {
-          child.area({ path: "details", visibility: VISIBILITY.PUBLIC });
+        .module("shared", (child) => {
+          child.publicModule("details");
         })
-        .area({ path: "api", visibility: VISIBILITY.PUBLIC });
+        .publicModule("api");
     })
-    .area({ path: "src/private", visibility: VISIBILITY.PRIVATE }, (scope) => {
-      scope.area({ path: "shared", visibility: VISIBILITY.PUBLIC });
+    .module("src/private", (scope) => {
+      scope.publicModule("shared");
     });
 
   const module = declarationModuleSchema.parse({ default: chained });
@@ -86,10 +93,10 @@ function fluentOwnership(): {
 }
 
 function independentBuilders(): { readonly first: PackageDeclaration; readonly second: PackageDeclaration } {
-  const first = packagePolicy().area({ path: "src", visibility: VISIBILITY.PUBLIC });
-  const second = packagePolicy().area({ path: "src", visibility: VISIBILITY.PRIVATE });
+  const first = packagePolicy().publicModule("src");
+  const second = packagePolicy().module("src");
 
-  first.area({ path: "tools", visibility: VISIBILITY.PRIVATE });
+  first.module("tools");
 
   return {
     first: declarationModuleSchema.parse({ default: first }).default[declarationKey],
@@ -98,13 +105,13 @@ function independentBuilders(): { readonly first: PackageDeclaration; readonly s
 }
 
 function freshSnapshots(): { readonly before: PackageDeclaration; readonly after: PackageDeclaration } {
-  const policy = packagePolicy().area({ path: "src", visibility: VISIBILITY.PUBLIC }, (scope) => {
-    scope.area({ path: "internal", visibility: VISIBILITY.PRIVATE });
+  const policy = packagePolicy().publicModule("src", (scope) => {
+    scope.module("internal");
   });
 
   const before = declarationModuleSchema.parse({ default: policy }).default[declarationKey];
 
-  policy.area({ path: "tools", visibility: VISIBILITY.PRIVATE });
+  policy.module("tools");
 
   const after = declarationModuleSchema.parse({ default: policy }).default[declarationKey];
 
@@ -115,10 +122,10 @@ describe(packagePolicy, () => {
   test("exposes an empty declaration to consumers", () => {
     const module = declarationModuleSchema.parse({ default: packagePolicy() });
 
-    expect(module.default[declarationKey]).toStrictEqual({ areas: [] });
+    expect(module.default[declarationKey]).toStrictEqual({ files: [], modules: [] });
   });
 
-  test("chains areas and preserves nested ownership and visibility", () => {
+  test("chains modules and preserves nested ownership and visibility", () => {
     const result = fluentOwnership();
 
     expect(result.chained).toBe(result.policy);

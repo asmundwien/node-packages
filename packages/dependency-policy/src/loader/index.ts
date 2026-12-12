@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { assertDisjoint } from "../declaration/index.ts";
 
+import { assertInventory } from "./assert-inventory.ts";
 import { loadDeclaration } from "./load-declaration.ts";
 
 import type { RegisteredPackage } from "../declaration/index.ts";
@@ -82,7 +83,10 @@ function assertDistinctDirectories(directories: readonly PackageDirectory[]): vo
 }
 
 async function loadPackage(directory: PackageDirectory): Promise<RegisteredPackage> {
-  return { declaration: await loadDeclaration(directory.directory), path: directory.path };
+  const declaration = await loadDeclaration(directory.directory);
+  await assertInventory(directory.directory, declaration);
+
+  return { declaration, path: directory.path };
 }
 
 export async function loadProject(options: {

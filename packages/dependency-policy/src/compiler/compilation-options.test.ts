@@ -50,6 +50,28 @@ async function writeWorkspace() {
   );
 }
 
+async function aliasGraph() {
+  await mkdir(path.join(fixture.root, "packages/consumer/src"), { recursive: true });
+  await mkdir(path.join(fixture.root, "packages/unregistered/src"), { recursive: true });
+  await writeFile(
+    path.join(fixture.root, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        paths: { aliasValue: ["./packages/unregistered/src/index.ts"] },
+      },
+    }),
+  );
+  await writeFile(path.join(fixture.root, "packages/consumer/src/main.ts"), 'import "aliasValue";');
+  await writeFile(path.join(fixture.root, "packages/unregistered/src/index.ts"), "export {};");
+
+  const result = await cruise(["packages/consumer/src"], {
+    ...compilationOptions({ root: fixture.root }),
+    tsConfig: { fileName: path.join(fixture.root, "tsconfig.json") },
+  });
+
+  return resultSchema.parse(result.output);
+}
+
 describe(compilationOptions, () => {
   beforeEach(async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "dependency-policy-resolution-"));
@@ -63,7 +85,7 @@ describe(compilationOptions, () => {
   });
 
   test("resolves workspace type exports to registered sources and filters installed external modules", async () => {
-    const options = compilationOptions({ checkedSources: "^packages/(?:consumer|service)/src/", root: fixture.root });
+    const options = compilationOptions({ root: fixture.root });
     const result = await cruise(["packages/consumer/src"], options);
     const graph = resultSchema.parse(result.output);
     const consumer = graph.modules.find((module) => module.source === "packages/consumer/src/main.ts");
@@ -74,5 +96,17 @@ describe(compilationOptions, () => {
     });
     expect(graph.modules.map((module) => module.source)).toContain("packages/service/src/api/index.d.ts");
     expect(graph.modules.map((module) => module.source)).not.toContain("node_modules/external/internal.js");
+  });
+
+  test("resolves aliases without hiding unregistered source targets", async () => {
+    const graph = await aliasGraph();
+
+    expect(
+      graph.modules.find((module) => module.source === "packages/consumer/src/main.ts")?.dependencies,
+    ).toContainEqual({
+      couldNotResolve: false,
+      resolved: "packages/unregistered/src/index.ts",
+    });
+    expect(graph.modules.map((module) => module.source)).toContain("packages/unregistered/src/index.ts");
   });
 });

@@ -13,6 +13,7 @@ const fixture = { root: "", temporaryDirectory: "" };
 
 async function writePolicy(options: { readonly directory: string; readonly expression: string }): Promise<void> {
   await mkdir(options.directory, { recursive: true });
+  await mkdir(path.join(options.directory, "src"), { recursive: true });
   await writeFile(
     path.join(options.directory, "dependency-policy.config.ts"),
     `import { packagePolicy } from ${JSON.stringify(policyModule)};
@@ -23,18 +24,26 @@ export default ${options.expression};`,
 async function writeRegisteredPolicies(): Promise<void> {
   await writePolicy({
     directory: path.join(fixture.root, "packages/first"),
-    expression: 'packagePolicy().area({ path: "src", visibility: "public" })',
+    expression: 'packagePolicy().publicModule("src")',
   });
+  await mkdir(path.join(fixture.root, "packages/first/src/src"), { recursive: true });
+  await writeFile(path.join(fixture.root, "packages/first/src/src/index.ts"), "export {};");
   await writePolicy({
     directory: path.join(fixture.root, "packages/second"),
-    expression: 'packagePolicy().area({ path: "implementation", visibility: "private" })',
+    expression: 'packagePolicy().module("implementation")',
   });
+}
+
+async function writeImplementationEntry(): Promise<void> {
+  await mkdir(path.join(fixture.root, "packages/second/src/implementation"), { recursive: true });
+  await writeFile(path.join(fixture.root, "packages/second/src/implementation/index.ts"), "export {};");
 }
 
 async function setupRegisteredProject(): Promise<string> {
   const rootAlias = path.join(fixture.temporaryDirectory, "project-alias");
 
   await writeRegisteredPolicies();
+  await writeImplementationEntry();
   await mkdir(path.join(fixture.root, "packages/ignored"));
   await writeFile(
     path.join(fixture.root, "packages/ignored/dependency-policy.config.ts"),
@@ -107,11 +116,14 @@ const validProjects = [
     name: "only registered packages in order with canonical root and real package paths",
     packages: [
       {
-        declaration: { areas: [{ areas: [], path: "implementation", visibility: "private" }] },
+        declaration: {
+          files: [],
+          modules: [{ files: [], modules: [], path: "implementation", visibility: "private" }],
+        },
         path: "packages/second",
       },
       {
-        declaration: { areas: [{ areas: [], path: "src", visibility: "public" }] },
+        declaration: { files: [], modules: [{ files: [], modules: [], path: "src", visibility: "public" }] },
         path: "packages/first",
       },
     ],

@@ -2,8 +2,6 @@ import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 import { describe, expect, test } from "vitest";
 
-import { vitestRulesOptions } from "../../vitest/index.ts";
-
 import { coreSafetyRulesOptions } from "./options.ts";
 
 const cases = [
@@ -39,10 +37,8 @@ const cases = [
 ];
 
 describe("core safety syntax restrictions", () => {
-  describe.each([
-    { name: "base", options: coreSafetyRulesOptions["no-restricted-syntax"] },
-    { name: "Vitest", options: vitestRulesOptions["no-restricted-syntax"] },
-  ])("$name native restrictions", ({ options }) => {
+  describe("base native restrictions", () => {
+    const options = coreSafetyRulesOptions["no-restricted-syntax"];
     const linter = new Linter();
 
     test.each(cases)("$code", ({ code, count }) => {

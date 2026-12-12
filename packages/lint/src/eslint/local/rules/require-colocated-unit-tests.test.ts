@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { Linter } from "eslint";
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { parser } from "typescript-eslint";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
@@ -63,6 +64,17 @@ const testImports = [
   'import("./invoice.test.ts");',
 ];
 
+const productionImports = [
+  'import "SOURCE";',
+  'import type { Invoice } from "SOURCE";',
+  'export * from "SOURCE";',
+  'export { invoice } from "SOURCE";',
+  'export type { Invoice } from "SOURCE";',
+  'import("SOURCE");',
+  'type Invoice = import("SOURCE").Invoice;',
+  'import invoice = require("SOURCE");',
+];
+
 const extensionCases = extensions.flatMap((sourceExtension) =>
   extensions.map((testExtension) => `source-${sourceExtension}.test.${testExtension}`),
 );
@@ -70,6 +82,13 @@ const extensionCases = extensions.flatMap((sourceExtension) =>
 function messages(filename: string, code = "export {};") {
   return linter.verify(code, config, { filename: path.join(directory, filename) }).map((message) => message.messageId);
 }
+
+const aliasPaths = {
+  "@alias/companion": ["./invoice.ts"],
+  "@alias/other": ["./other.ts"],
+  "@alias/test": ["./invoice.test.ts"],
+  "@alias/tests": ["./tests/invoice.ts"],
+};
 
 async function prepareSources() {
   await mkdir(directory);
@@ -88,26 +107,104 @@ async function prepareSources() {
   await writeFile(path.join(directory, "invoice.test.ts"), "export {};");
   await writeFile(path.join(directory, "invoice.spec.ts"), "export {};");
   await mkdir(path.join(directory, "directory.ts"));
+  await writeFile(path.join(directory, "other.ts"), "export {};");
+  await writeFile(path.join(directory, "tsconfig.json"), JSON.stringify({ compilerOptions: { paths: aliasPaths } }));
 }
 
+async function prepareWorkspacePackages() {
+  await mkdir(path.join(directory, "node_modules", "@workspace"), { recursive: true });
+  await mkdir(path.join(directory, "workspace", "companion"), { recursive: true });
+  await mkdir(path.join(directory, "workspace", "other"));
+  await symlink(path.join(directory, "invoice.ts"), path.join(directory, "workspace", "companion", "index.ts"));
+  await writeFile(path.join(directory, "workspace", "other", "index.ts"), "export {};");
+
+  await Promise.all(
+    ["companion", "other"].map(async (name) => {
+      await writeFile(
+        path.join(directory, "workspace", name, "package.json"),
+        JSON.stringify({ exports: "./index.ts", name: `@workspace/${name}`, type: "module" }),
+      );
+      await symlink(path.join(directory, "workspace", name), path.join(directory, "node_modules", "@workspace", name));
+    }),
+  );
+}
+
+async function prepareExternalPackage() {
+  await mkdir(path.join(directory, "node_modules", "external"), { recursive: true });
+  await writeFile(path.join(directory, "node_modules", "external", "index.js"), "export {};");
+  await writeFile(
+    path.join(directory, "node_modules", "external", "package.json"),
+    JSON.stringify({ exports: "./index.js", name: "external", type: "module" }),
+  );
+}
+
+async function prepareResolution() {
+  await prepareSources();
+  await Promise.all([prepareWorkspacePackages(), prepareExternalPackage()]);
+  config.push({
+    settings: {
+      "import-x/resolver-next": [createTypeScriptImportResolver({ project: path.join(directory, "tsconfig.json") })],
+    },
+  });
+}
+
+function checkProductionImport(code: string, source: string, expected: readonly string[]) {
+  const imported = code.replace("SOURCE", () => source);
+
+  expect(messages("invoice.test.ts", imported)).toStrictEqual(expected);
+  expect(messages("invoice.ts", imported)).toStrictEqual(expected.includes("testImport") ? expected : []);
+}
+
+function checkCompanionBoundaries(code: string) {
+  for (const source of ["./invoice.ts", "./invoice.js", "@alias/companion", "@workspace/companion"]) {
+    expect(
+      messages(
+        "invoice.test.ts",
+        code.replace("SOURCE", () => source),
+      ),
+    ).toStrictEqual([]);
+  }
+
+  for (const source of ["./other.ts", "./nested/invoice.ts", "@alias/other", "@workspace/other"]) {
+    checkProductionImport(code, source, ["companionImport"]);
+  }
+
+  for (const source of ["@alias/test", "@alias/tests"]) {
+    checkProductionImport(code, source, ["testImport"]);
+  }
+
+  expect(messages("invoice.test.ts", code.replace("SOURCE", "external"))).toStrictEqual([]);
+  expect(messages("invoice.test.ts", code.replace("SOURCE", "node:fs"))).toStrictEqual([]);
+}
+
+const rejectedFilenames = [
+  ...invalidFilenames.map((filename) => ({ filename, messageId: "colocate" })),
+  ...["test", "tests", "__tests__"].flatMap((name) => {
+    return [
+      { filename: `${name}/invoice.test.ts`, messageId: "testDirectory" },
+      { filename: `${name}/invoice.ts`, messageId: "testDirectory" },
+    ];
+  }),
+];
+
+const computedImports = ["import(source);", "import(`./invoice.ts`);", 'import("./" + name);'];
+
 describe("colocated unit tests", () => {
-  beforeAll(prepareSources);
+  beforeAll(prepareResolution);
 
   afterAll(async () => {
     await rm(directory, { force: true, recursive: true });
   });
 
   test.each(extensionCases)("accepts extension pairing %s", (filename) => {
+    const sourceExtension = filename.slice("source-".length, filename.indexOf(".test."));
+
+    expect(messages(filename, `import "./source-${sourceExtension}.${sourceExtension}";`)).toStrictEqual([]);
     expect(messages(filename, 'test("case", () => {});')).toStrictEqual([]);
   });
 
-  test.each(invalidFilenames)("rejects non-sibling or noncanonical test %s", (filename) => {
-    expect(messages(filename)).toStrictEqual(["colocate"]);
-  });
-
-  test.each(["test", "tests", "__tests__"])("rejects files inside %s even with a matching source", (name) => {
-    expect(messages(`${name}/invoice.test.ts`)).toStrictEqual(["testDirectory"]);
-    expect(messages(`${name}/invoice.ts`)).toStrictEqual(["testDirectory"]);
+  test.each(rejectedFilenames)("rejects invalid filename $filename", ({ filename, messageId }) => {
+    expect(messages(filename)).toStrictEqual([messageId]);
   });
 
   test.each(frameworkCases)("rejects test framework usage outside a test: %s", (code) => {
@@ -124,6 +221,17 @@ describe("colocated unit tests", () => {
     expect(messages("invoice.test.ts", 'import { test } from "vitest";')).toStrictEqual([]);
     expect(messages("invoice.ts", "function test() {} test();")).toStrictEqual([]);
     expect(messages("invoice.ts")).toStrictEqual([]);
+  });
+
+  test.each(productionImports)("resolves companion boundaries for %s", (code) => {
+    expect.hasAssertions();
+
+    checkCompanionBoundaries(code);
+  });
+
+  test.each(computedImports)("rejects computed imports: %s", (code) => {
+    expect(messages("invoice.test.ts", code)).toStrictEqual(["computedImport"]);
+    expect(messages("invoice.ts", code)).toStrictEqual([]);
   });
 
   test.each(["vitest.config.ts", "vitest.workspace.mts"])("allows framework configuration in %s", (filename) => {

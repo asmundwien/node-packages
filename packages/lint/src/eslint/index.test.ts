@@ -2,35 +2,35 @@ import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 import { describe, expect, test } from "vitest";
 
-import { base } from "../../../base/index.ts";
-import { vitest } from "../../../vitest/index.ts";
-import { effect } from "../index.ts";
+import { setup } from "./index.ts";
 
 const configs: Linter.Config[] = [
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     languageOptions: { parser },
   },
-  ...[...base, ...vitest, ...effect].map(({ files, ignores, rules }) => {
-    const config: Linter.Config = {
-      rules:
-        rules?.["no-restricted-syntax"] === undefined
-          ? {}
-          : {
-              "no-restricted-syntax": rules["no-restricted-syntax"],
-            },
-    };
+  ...setup({ effect: true, runtime: "generic", tsconfigRootDir: import.meta.dirname }).map(
+    ({ files, ignores, rules }) => {
+      const config: Linter.Config = {
+        rules:
+          rules?.["no-restricted-syntax"] === undefined
+            ? {}
+            : {
+                "no-restricted-syntax": rules["no-restricted-syntax"],
+              },
+      };
 
-    if (files !== undefined) {
-      config.files = files;
-    }
+      if (files !== undefined) {
+        config.files = files;
+      }
 
-    if (ignores !== undefined) {
-      config.ignores = ignores;
-    }
+      if (ignores !== undefined) {
+        config.ignores = ignores;
+      }
 
-    return config;
-  }),
+      return config;
+    },
+  ),
 ];
 
 const linter = new Linter();

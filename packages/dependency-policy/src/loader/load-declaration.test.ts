@@ -41,50 +41,55 @@ async function removeFixture(): Promise<void> {
 const validDeclarations = [
   {
     declaration: {
-      areas: [
+      files: [],
+      modules: [
         {
-          areas: [
+          files: [],
+          modules: [
             {
-              areas: [{ areas: [], path: "internal", visibility: "private" }],
+              files: [],
+              modules: [{ files: [], modules: [], path: "internal", visibility: "private" }],
               path: "api",
               visibility: "public",
             },
-            { areas: [], path: "implementation", visibility: "private" },
+            { files: [], modules: [], path: "implementation", visibility: "private" },
           ],
           path: "src",
           visibility: "public",
         },
-        { areas: [], path: "scripts", visibility: "private" },
+        { files: [], modules: [], path: "scripts", visibility: "private" },
       ],
     },
     name: "nested public package declarations in declaration order",
     source: policyConfig(`packagePolicy()
-      .area({ path: "src", visibility: "public" }, (scope) => {
-        scope.area({ path: "api", visibility: "public" }, (api) => {
-          api.area({ path: "internal", visibility: "private" });
+      .publicModule("src", (scope) => {
+        scope.publicModule("api", (api) => {
+          api.module("internal");
         });
-        scope.area({ path: "implementation", visibility: "private" });
+        scope.module("implementation");
       })
-      .area({ path: "scripts", visibility: "private" })`),
+      .module("scripts")`),
   },
   {
-    declaration: { areas: [] },
+    declaration: { files: [], modules: [] },
     name: "an empty public package declaration",
     source: policyConfig("packagePolicy()"),
   },
   {
     declaration: {
-      areas: [
+      files: [],
+      modules: [
         {
-          areas: [{ areas: [], path: "api/internal", visibility: "private" }],
+          files: [],
+          modules: [{ files: [], modules: [], path: "api/internal", visibility: "private" }],
           path: "src/components",
           visibility: "public",
         },
       ],
     },
     name: "a recursively normalized declaration snapshot",
-    source: declarationConfig(`{ areas: [{
-      areas: [{ areas: [], path: "api//internal/", visibility: "private" }],
+    source: declarationConfig(`{ files: [], modules: [{
+      files: [], modules: [{ files: [], modules: [], path: "api//internal/", visibility: "private" }],
       path: "src\\\\components//",
       visibility: "public"
     }] }`),
@@ -94,22 +99,28 @@ const validDeclarations = [
 const invalidDeclarations = [
   { cause: { name: "ZodError" }, name: "a missing default export", source: "export const unrelated = true;" },
   { cause: { name: "ZodError" }, name: "a null default export", source: "export default null;" },
-  { cause: { name: "ZodError" }, name: "a missing declaration symbol", source: "export default { areas: [] };" },
   {
     cause: { name: "ZodError" },
-    name: "non-array areas",
-    source: declarationConfig('{ areas: "src" }'),
+    name: "a missing declaration symbol",
+    source: "export default { files: [], modules: [] };",
+  },
+  {
+    cause: { name: "ZodError" },
+    name: "non-array modules",
+    source: declarationConfig('{ files: [], modules: "src" }'),
   },
   {
     cause: { name: "ZodError" },
     name: "invalid visibility",
-    source: declarationConfig('{ areas: [{ areas: [], path: "src", visibility: "protected" }] }'),
+    source: declarationConfig(
+      '{ files: [], modules: [{ files: [], modules: [], path: "src", visibility: "protected" }] }',
+    ),
   },
   {
     cause: { name: "ZodError" },
     name: "a malformed nested declaration",
     source: declarationConfig(
-      '{ areas: [{ areas: [{ areas: [], path: 42, visibility: "private" }], path: "src", visibility: "public" }] }',
+      '{ files: [], modules: [{ files: [], modules: [{ files: [], modules: [], path: 42, visibility: "private" }], path: "src", visibility: "public" }] }',
     ),
   },
   {
@@ -123,14 +134,16 @@ const invalidDeclarations = [
   },
   {
     cause: { message: 'Invalid literal relative directory "../outside"', name: "TypeError" },
-    name: "an escaping snapshot area path",
-    source: declarationConfig('{ areas: [{ areas: [], path: "../outside", visibility: "private" }] }'),
+    name: "an escaping snapshot module path",
+    source: declarationConfig(
+      '{ files: [], modules: [{ files: [], modules: [], path: "../outside", visibility: "private" }] }',
+    ),
   },
   {
     cause: { message: 'Duplicate or overlapping directories "src" and "src/internal"', name: "TypeError" },
-    name: "overlapping normalized snapshot area paths",
+    name: "overlapping normalized snapshot module paths",
     source: declarationConfig(
-      '{ areas: [{ areas: [], path: "src//", visibility: "public" }, { areas: [], path: "src/internal", visibility: "private" }] }',
+      '{ files: [], modules: [{ files: [], modules: [], path: "src//", visibility: "public" }, { files: [], modules: [], path: "src/internal", visibility: "private" }] }',
     ),
   },
 ] as const;

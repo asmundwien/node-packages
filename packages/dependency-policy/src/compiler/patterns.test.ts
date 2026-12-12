@@ -41,10 +41,10 @@ const ownerCases = [
   { file: `prefix/${owner}/main.ts`, matches: false },
 ];
 
-const areas = [
-  { areas: [], path: "api", visibility: "public" },
-  { areas: [], path: "internal.v2+", visibility: "private" },
-] satisfies Parameters<typeof ownedPattern>[0]["areas"];
+const modules = [
+  { files: [], modules: [], path: "api", visibility: "public" },
+  { files: [], modules: [], path: "internal.v2+", visibility: "private" },
+] satisfies Parameters<typeof ownedPattern>[0]["modules"];
 
 describe("compiler path patterns", () => {
   describe(alternatives, () => {
@@ -73,13 +73,13 @@ describe("compiler path patterns", () => {
 
   describe(ownedPattern, () => {
     test.each(ownerCases)("assigns $file to the owner as $matches", ({ file, matches }) => {
-      const pattern = new RegExp(ownedPattern({ areas, path: owner }), "u");
+      const pattern = new RegExp(ownedPattern({ modules, path: owner }), "u");
 
       expect(pattern.test(file)).toBe(matches);
     });
 
-    test("owns all descendants when no child areas are declared", () => {
-      const pattern = new RegExp(ownedPattern({ areas: [], path: owner }), "u");
+    test("assigns declared subdirectories to their enclosing owner", () => {
+      const pattern = new RegExp(ownedPattern({ modules: [], path: owner }), "u");
 
       expect(pattern.test(`${owner}/undeclared/nested/main.ts`)).toBe(true);
     });

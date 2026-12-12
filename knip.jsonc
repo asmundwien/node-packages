@@ -8,7 +8,7 @@
       "entry": ["dependency-policy.config.ts"],
     },
     "packages/lint": {
-      "entry": ["dependency-policy.config.ts", "src/eslint/local/test/fixtures/contracts.ts"],
+      "entry": ["dependency-policy.config.ts", "src/eslint/local/rules/fixtures/contracts.ts"],
     },
   },
 }

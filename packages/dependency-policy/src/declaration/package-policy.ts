@@ -6,7 +6,7 @@ import type { PackageDeclaration } from "./schemas.ts";
 
 class PackageDeclarationBuilder extends DeclarationScope implements PackagePolicy {
   public get [declarationKey](): PackageDeclaration {
-    return { areas: this.snapshot() };
+    return this.snapshot();
   }
 }
 

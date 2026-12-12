@@ -10,6 +10,6 @@ export { snapshotDeclaration } from "./snapshot-declaration.ts";
 
 export type { Visibility } from "./domain.ts";
 
-export type { AreaScope, PackagePolicy, RegisteredPackage } from "./model.ts";
+export type { ModuleScope, PackagePolicy, RegisteredPackage } from "./model.ts";
 
-export type { AreaDeclaration, AreaOptions, PackageDeclaration } from "./schemas.ts";
+export type { ModuleDeclaration, PackageDeclaration } from "./schemas.ts";

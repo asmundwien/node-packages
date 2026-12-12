@@ -34,7 +34,7 @@ export function compilePolicy(project: {
 }): IConfiguration {
   const sources = project.packages.map((registration) => {
     return {
-      areas: registration.declaration.areas,
+      ...registration.declaration,
       path: `${registration.path}/src`,
     };
   });
@@ -47,6 +47,6 @@ export function compilePolicy(project: {
       ...packageFolderRules(project.packages),
       ...sources.flatMap((source) => ownershipRules({ checkedSources, source })),
     ],
-    options: compilationOptions({ checkedSources, root: project.root }),
+    options: compilationOptions({ root: project.root }),
   };
 }

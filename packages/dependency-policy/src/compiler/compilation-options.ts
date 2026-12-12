@@ -1,9 +1,6 @@
 import type { ICruiseOptions } from "dependency-cruiser";
 
-export function compilationOptions(options: {
-  readonly root: string;
-  readonly checkedSources: string;
-}): ICruiseOptions {
+export function compilationOptions(options: { readonly root: string }): ICruiseOptions {
   return {
     baseDir: options.root,
     combinedDependencies: false,
@@ -14,7 +11,6 @@ export function compilationOptions(options: {
       exportsFields: ["exports"],
       mainFields: ["types", "typings", "main"],
     },
-    includeOnly: options.checkedSources,
     // Native folder cycle detection requires dependency-cruiser's metrics.
     metrics: true,
     preserveSymlinks: false,

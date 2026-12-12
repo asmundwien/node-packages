@@ -6,23 +6,24 @@ import { cruise } from "dependency-cruiser";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
-import { compilationOptions } from "./compilation-options.ts";
 import { ownershipRules } from "./ownership-rules.ts";
 
 const checkedSources = "^packages/(?:service|consumer)/src/";
 
 const source = {
-  areas: [
+  files: [],
+  modules: [
     {
-      areas: [
-        { areas: [], path: "cache", visibility: "private" },
-        { areas: [], path: "transport", visibility: "public" },
+      files: [],
+      modules: [
+        { files: [], modules: [], path: "cache", visibility: "private" },
+        { files: [], modules: [], path: "transport", visibility: "public" },
       ],
       path: "api",
       visibility: "public",
     },
-    { areas: [], path: "client", visibility: "public" },
-    { areas: [], path: "storage", visibility: "private" },
+    { files: [], modules: [], path: "client", visibility: "public" },
+    { files: [], modules: [], path: "storage", visibility: "private" },
   ],
   path: "packages/service/src",
 } satisfies Parameters<typeof ownershipRules>[0]["source"];
@@ -40,7 +41,7 @@ const fixture = { root: "" };
 
 const accepted = [
   { from: "packages/consumer/src/main.ts", name: "another package", to: "packages/service/src/api/index.ts" },
-  { from: "packages/service/src/client/main.ts", name: "a sibling area", to: "packages/service/src/api/index.ts" },
+  { from: "packages/service/src/client/main.ts", name: "a sibling module", to: "packages/service/src/api/index.ts" },
   { from: "packages/service/src/api/main.ts", name: "the same owner", to: "packages/service/src/api/internal.ts" },
   {
     from: "packages/service/src/api/helpers/main.ts",
@@ -50,12 +51,12 @@ const accepted = [
   { from: "packages/service/src/main.ts", name: "the source owner", to: "packages/service/src/storage/index.ts" },
   {
     from: "packages/service/src/api/main.ts",
-    name: "the immediate area owner",
+    name: "the immediate module owner",
     to: "packages/service/src/api/cache/index.ts",
   },
   {
     from: "packages/service/src/api/cache/main.ts",
-    name: "the private area itself",
+    name: "the private module itself",
     to: "packages/service/src/api/cache/index.ts",
   },
   {
@@ -68,38 +69,44 @@ const accepted = [
 const rejected = [
   {
     from: "packages/consumer/src/main.ts",
+    name: "another package using source implementation",
+    rule: "no-source-implementation-imports:packages/service/src",
+    to: "packages/service/src/internal.ts",
+  },
+  {
+    from: "packages/consumer/src/main.ts",
     name: "another package",
-    rule: "no-area-implementation-imports:packages/service/src/api",
+    rule: "no-module-implementation-imports:packages/service/src/api",
     to: "packages/service/src/api/internal.ts",
   },
   {
     from: "packages/service/src/main.ts",
     name: "an enclosing owner",
-    rule: "no-area-implementation-imports:packages/service/src/api",
+    rule: "no-module-implementation-imports:packages/service/src/api",
     to: "packages/service/src/api/internal.ts",
   },
   {
     from: "packages/service/src/client/main.ts",
-    name: "a sibling area",
-    rule: "no-private-area-access:packages/service/src/storage",
+    name: "a sibling module",
+    rule: "no-private-module-access:packages/service/src/storage",
     to: "packages/service/src/storage/index.ts",
   },
   {
     from: "packages/consumer/src/main.ts",
     name: "another package using a private entry",
-    rule: "no-private-area-access:packages/service/src/storage",
+    rule: "no-private-module-access:packages/service/src/storage",
     to: "packages/service/src/storage/index.ts",
   },
   {
     from: "packages/service/src/main.ts",
     name: "a grandparent",
-    rule: "no-private-area-access:packages/service/src/api/cache",
+    rule: "no-private-module-access:packages/service/src/api/cache",
     to: "packages/service/src/api/cache/index.ts",
   },
   {
     from: "packages/service/src/api/transport/main.ts",
     name: "a nested sibling",
-    rule: "no-private-area-access:packages/service/src/api/cache",
+    rule: "no-private-module-access:packages/service/src/api/cache",
     to: "packages/service/src/api/cache/index.ts",
   },
   {
@@ -110,11 +117,23 @@ const rejected = [
   },
 ];
 
-async function inspectImport(from: string, to: string, isTypeOnly = false) {
+async function inspectImport(
+  from: string,
+  to: string,
+  options: { readonly isTypeOnly?: boolean; readonly form?: string } = {},
+) {
+  const { isTypeOnly = false, form = "import" } = options;
   const dependency = `./${path.posix.relative(path.posix.dirname(from), to)}`;
 
+  const statement =
+    form === "reexport"
+      ? `export { Value } from ${JSON.stringify(dependency)};`
+      : form === "dynamic"
+        ? `void import(${JSON.stringify(dependency)});`
+        : `import ${isTypeOnly ? "type" : ""} { Value } from ${JSON.stringify(dependency)};`;
+
   const files = [
-    [from, `import ${isTypeOnly ? "type" : ""} { Value } from ${JSON.stringify(dependency)};`],
+    [from, statement],
     [to, "export class Value {}"],
   ] satisfies readonly (readonly [string, string])[];
 
@@ -129,7 +148,7 @@ async function inspectImport(from: string, to: string, isTypeOnly = false) {
 
   const config = {
     forbidden: ownershipRules({ checkedSources, source }),
-    options: compilationOptions({ checkedSources, root: fixture.root }),
+    options: { baseDir: fixture.root, tsPreCompilationDeps: true },
   };
 
   const result = await cruise([from], { ...config.options, ruleSet: config, validate: true });
@@ -159,13 +178,16 @@ describe(ownershipRules, () => {
     expect(graph.summary.violations).toStrictEqual([]);
   });
 
-  describe.each([false, true])("type-only imports: %s", (isTypeOnly) => {
-    test.each(rejected)("rejects an import by $name", async ({ from, rule, to }) => {
-      const graph = await inspectImport(from, to, isTypeOnly);
+  describe.each([{ isTypeOnly: false }, { isTypeOnly: true }, { form: "reexport" }, { form: "dynamic" }])(
+    "dependency form: %j",
+    (options) => {
+      test.each(rejected)("rejects an import by $name", async ({ from, rule, to }) => {
+        const graph = await inspectImport(from, to, options);
 
-      expect(graph.summary.violations).toStrictEqual([{ from, rule: { name: rule }, to }]);
-    });
-  });
+        expect(graph.summary.violations).toStrictEqual([{ from, rule: { name: rule }, to }]);
+      });
+    },
+  );
 
   test.each(["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs", "d.ts", "d.mts", "d.cts"])(
     "recognizes the public index.%s entry",

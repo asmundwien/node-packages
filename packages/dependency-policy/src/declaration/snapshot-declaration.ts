@@ -1,23 +1,33 @@
 import { assertDisjoint, directoryPath } from "./paths.ts";
 
-import type { AreaDeclaration, PackageDeclaration } from "./schemas.ts";
+import type { ModuleDeclaration, PackageDeclaration } from "./schemas.ts";
 
-function snapshotAreas(areas: readonly AreaDeclaration[]): readonly AreaDeclaration[] {
-  const result: AreaDeclaration[] = [];
+function snapshotFiles(files: readonly string[], modules: readonly ModuleDeclaration[]): readonly string[] {
+  const result = files.map((file) => directoryPath(file));
+  const unique = new Set(result);
 
-  for (const area of areas) {
-    const snapshot = { areas: snapshotAreas(area.areas), path: directoryPath(area.path), visibility: area.visibility };
+  if (unique.size !== result.length) throw new TypeError("Duplicate required file declaration");
 
-    assertDisjoint(
-      result.map((entry) => entry.path),
-      snapshot.path,
-    );
-    result.push(snapshot);
+  for (const file of result) {
+    if (modules.some((module) => file === module.path || file.startsWith(`${module.path}/`))) {
+      throw new TypeError(`Required file belongs to a declared child module: ${file}`);
+    }
   }
 
   return result;
 }
 
 export function snapshotDeclaration(declaration: PackageDeclaration): PackageDeclaration {
-  return { areas: snapshotAreas(declaration.areas) };
+  const modules: ModuleDeclaration[] = [];
+
+  for (const module of declaration.modules) {
+    const path = directoryPath(module.path);
+    assertDisjoint(
+      modules.map((entry) => entry.path),
+      path,
+    );
+    modules.push({ ...snapshotDeclaration(module), path, visibility: module.visibility });
+  }
+
+  return { files: snapshotFiles(declaration.files, modules), modules };
 }

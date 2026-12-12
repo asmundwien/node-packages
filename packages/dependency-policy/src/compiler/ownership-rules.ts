@@ -1,26 +1,26 @@
 import { VISIBILITY } from "../declaration/index.ts";
 
-import { alternatives, directoryPattern, entryPattern, ownedPattern } from "./patterns.ts";
+import { alternatives, entryPattern, ownedPattern } from "./patterns.ts";
 
-import type { AreaDeclaration, PackageDeclaration } from "../declaration/index.ts";
+import type { ModuleDeclaration, PackageDeclaration } from "../declaration/index.ts";
 import type { IRegularForbiddenRuleType } from "dependency-cruiser";
 
-interface AreaContext {
+interface ModuleContext {
   readonly path: string;
   readonly parentOwned: string;
   readonly checkedSources: string;
-  readonly declaration: AreaDeclaration;
+  readonly declaration: ModuleDeclaration;
 }
 
-function areaRules(context: AreaContext): IRegularForbiddenRuleType[] {
+function moduleRules(context: ModuleContext): IRegularForbiddenRuleType[] {
   const { path, parentOwned, checkedSources, declaration } = context;
-  const ownFiles = ownedPattern({ areas: declaration.areas, path });
+  const ownFiles = ownedPattern({ modules: declaration.modules, path });
 
   const rules: IRegularForbiddenRuleType[] = [
     {
-      comment: "Other owners must use the area's index entry rather than its implementation files.",
+      comment: "Other owners must use the module's index entry rather than its implementation files.",
       from: { path: checkedSources, pathNot: ownFiles },
-      name: `no-area-implementation-imports:${path}`,
+      name: `no-module-implementation-imports:${path}`,
       severity: "error",
       to: { path: ownFiles, pathNot: entryPattern(path) },
     },
@@ -28,17 +28,17 @@ function areaRules(context: AreaContext): IRegularForbiddenRuleType[] {
 
   if (declaration.visibility === VISIBILITY.PRIVATE) {
     rules.push({
-      comment: "Only an area's own files and its immediate declaring owner's files may import a private entry.",
+      comment: "Only a module's own files and its immediate declaring owner's files may import a private entry.",
       from: { path: checkedSources, pathNot: alternatives([ownFiles, parentOwned]) },
-      name: `no-private-area-access:${path}`,
+      name: `no-private-module-access:${path}`,
       severity: "error",
       to: { path: entryPattern(path) },
     });
   }
 
-  for (const area of declaration.areas) {
+  for (const module of declaration.modules) {
     rules.push(
-      ...areaRules({ checkedSources, declaration: area, parentOwned: ownFiles, path: `${path}/${area.path}` }),
+      ...moduleRules({ checkedSources, declaration: module, parentOwned: ownFiles, path: `${path}/${module.path}` }),
     );
   }
 
@@ -51,22 +51,26 @@ export function ownershipRules(options: {
 }): IRegularForbiddenRuleType[] {
   const { source, checkedSources } = options;
   const rootOwned = ownedPattern(source);
-  const rules: IRegularForbiddenRuleType[] = [];
 
-  if (source.areas.length > 0) {
-    rules.push({
+  const rules: IRegularForbiddenRuleType[] = [
+    {
       comment:
         "Declared descendants must use their source root's index entry instead of importing root implementation files.",
-      from: { path: alternatives(source.areas.map((area) => directoryPattern(`${source.path}/${area.path}`))) },
+      from: { path: checkedSources, pathNot: rootOwned },
       name: `no-source-implementation-imports:${source.path}`,
       severity: "error",
       to: { path: rootOwned, pathNot: entryPattern(source.path) },
-    });
-  }
+    },
+  ];
 
-  for (const declaration of source.areas) {
+  for (const declaration of source.modules) {
     rules.push(
-      ...areaRules({ checkedSources, declaration, parentOwned: rootOwned, path: `${source.path}/${declaration.path}` }),
+      ...moduleRules({
+        checkedSources,
+        declaration,
+        parentOwned: rootOwned,
+        path: `${source.path}/${declaration.path}`,
+      }),
     );
   }
 

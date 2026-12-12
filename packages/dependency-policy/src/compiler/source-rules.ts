@@ -1,8 +1,6 @@
 import type { IRegularForbiddenRuleType } from "dependency-cruiser";
 
 export function sourceRules(checkedSources: string): IRegularForbiddenRuleType[] {
-  const testFiles = "\\.test\\.(?:[cm]?[jt]s|[jt]sx)$";
-
   return [
     {
       comment: "Registered source files must not form dependency cycles, including through type-only imports.",
@@ -12,11 +10,11 @@ export function sourceRules(checkedSources: string): IRegularForbiddenRuleType[]
       to: { circular: true, path: checkedSources },
     },
     {
-      comment: "Non-test source files must not import .test files; test-to-test imports are allowed.",
-      from: { path: checkedSources, pathNot: testFiles },
-      name: "no-production-test-imports",
+      comment: "Registered sources may not depend on unregistered project source roots.",
+      from: { path: checkedSources },
+      name: "no-unregistered-source-dependencies",
       severity: "error",
-      to: { path: testFiles },
+      to: { path: "(?:^|/)src/", pathNot: checkedSources },
     },
   ];
 }

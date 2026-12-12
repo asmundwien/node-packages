@@ -8,7 +8,7 @@ The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `
 
 Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery.
 
-TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/eslint/import-resolution.ts) for runtime-specific package conditions.
+TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/eslint/runtime-config.ts) for runtime-specific package conditions.
 
 ## Compiler checks
 
@@ -125,7 +125,11 @@ Requires finite string unions and tuple-derived domains to use a module-level UP
 
 ### local/require-colocated-unit-tests
 
-Requires a single `.test` suffix and a sibling source file with the same basename. Source and test extensions may differ, so `card.test.ts` may test `card.tsx`. Rejects `.spec.*`, repeated test suffixes, and files under `test`, `tests`, or `__tests__`. Test-only helpers belong inside the owning `.test.*` file. Imports and re-exports of test files or test directories are forbidden, including literal dynamic imports. Test framework imports and global registration calls are restricted to colocated tests; Vitest configuration files may import the framework.
+Requires same-directory, same-basename `*.test.*` companions. Source and test extensions may differ, such as `card.test.ts` and `card.tsx`. Rejects `.spec.*`, repeated test suffixes, and `test`, `tests`, or `__tests__` directories. Keep helpers in the owning test.
+
+Tests may import workspace production code only through their companion. Aliases, workspace packages, and alternate import forms do not bypass this restriction. Test composed behavior through its owning entry. Imports and re-exports of tests are forbidden, as are computed dynamic imports in tests.
+
+Vitest imports and global test registration are restricted to colocated tests. Vitest configuration files may import the framework.
 
 ### local/require-safety-comment-for-type-assertion
 

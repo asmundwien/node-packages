@@ -8,19 +8,29 @@ import { z } from "zod";
 
 import { compilePolicy } from "./index.ts";
 
-import type { RegisteredPackage } from "../declaration/index.ts";
+type RegisteredPackage = Parameters<typeof compilePolicy>[0]["packages"][number];
 
 const packages: readonly RegisteredPackage[] = [
   {
     declaration: {
-      areas: [
-        { areas: [], path: "api", visibility: "public" },
-        { areas: [], path: "client", visibility: "public" },
+      files: [],
+      modules: [
+        { files: [], modules: [], path: "api", visibility: "public" },
+        { files: [], modules: [], path: "client", visibility: "public" },
       ],
     },
     path: "packages/service",
   },
-  { declaration: { areas: [] }, path: "packages/consumer" },
+  {
+    declaration: {
+      files: [],
+      modules: [
+        { files: [], modules: [], path: "one", visibility: "public" },
+        { files: [], modules: [], path: "two", visibility: "public" },
+      ],
+    },
+    path: "packages/consumer",
+  },
 ];
 
 const moduleSchema = z.object({ source: z.string() });
@@ -37,8 +47,8 @@ const folderGraphs = [
   {
     files: [
       ["packages/consumer/src/main.ts", 'import "../../service/src/api/index.ts";'],
-      ["packages/consumer/src/value.ts", "export {};"],
-      ["packages/service/src/api/main.ts", 'import "../../../consumer/src/value.ts";'],
+      ["packages/consumer/src/index.ts", "export {};"],
+      ["packages/service/src/api/main.ts", 'import "../../../consumer/src/index.ts";'],
       ["packages/service/src/api/index.ts", "export {};"],
     ],
     name: "rejects a cross-package folder cycle without a file cycle",
@@ -47,8 +57,8 @@ const folderGraphs = [
   {
     files: [
       ["packages/consumer/src/one/main.ts", 'import "../../../service/src/api/index.ts";'],
-      ["packages/consumer/src/two/value.ts", "export {};"],
-      ["packages/service/src/client/main.ts", 'import "../../../consumer/src/two/value.ts";'],
+      ["packages/consumer/src/two/index.ts", "export {};"],
+      ["packages/service/src/client/main.ts", 'import "../../../consumer/src/two/index.ts";'],
       ["packages/service/src/api/index.ts", "export {};"],
     ],
     name: "permits opposing imports between unrelated folders",
@@ -60,7 +70,7 @@ const folderGraphs = [
       ["packages/service/src/api/internal.test.ts", "export {};"],
     ],
     name: "applies ownership rules and source rules together",
-    violations: ["no-area-implementation-imports:packages/service/src/api", "no-production-test-imports"],
+    violations: ["no-module-implementation-imports:packages/service/src/api"],
   },
 ] satisfies readonly {
   readonly files: readonly (readonly [string, string])[];
@@ -111,7 +121,7 @@ describe(compilePolicy, () => {
     expect(names.toSorted((left, right) => left.localeCompare(right))).toStrictEqual(violations);
   });
 
-  test("filters all sources from an empty registration", async () => {
+  test("leaves the selected graph visible without registered ownership", async () => {
     const graph = await inspectGraph(
       [
         ["unregistered/src/main.ts", 'import "./value.test.ts";'],
@@ -121,7 +131,23 @@ describe(compilePolicy, () => {
       ["unregistered/src"],
     );
 
-    expect(graph.modules).toStrictEqual([]);
+    expect(graph.modules.map((module) => module.source)).toContain("unregistered/src/main.ts");
     expect(graph.summary.violations).toStrictEqual([]);
+  });
+
+  test("retains and rejects an unregistered imported source", async () => {
+    const graph = await inspectGraph(
+      [
+        ["packages/consumer/src/main.ts", 'import "../../unregistered/src/index.ts";'],
+        ["packages/unregistered/src/index.ts", "export {};"],
+      ],
+      packages,
+      ["packages/consumer/src"],
+    );
+
+    expect(graph.modules.map((module) => module.source)).toContain("packages/unregistered/src/index.ts");
+    expect(graph.summary.violations.map((violation) => violation.rule.name)).toStrictEqual([
+      "no-unregistered-source-dependencies",
+    ]);
   });
 });

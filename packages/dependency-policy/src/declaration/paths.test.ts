@@ -1,7 +1,5 @@
 import { describe, expect, test } from "vitest";
 
-import { DeclarationScope } from "./declaration-scope.ts";
-import { VISIBILITY } from "./domain.ts";
 import { assertDisjoint, directoryPath } from "./paths.ts";
 
 const CANONICAL_DIRECTORY_CASES = [
@@ -57,15 +55,9 @@ const DISJOINT_DIRECTORIES_CASES = [
 ] as const;
 
 function disjointPaths(paths: readonly string[], candidate: string): readonly string[] {
-  const scope = new DeclarationScope();
+  assertDisjoint(paths, candidate);
 
-  for (const path of paths) {
-    scope.area({ path, visibility: VISIBILITY.PUBLIC });
-  }
-
-  scope.area({ path: candidate, visibility: VISIBILITY.PUBLIC });
-
-  return scope.snapshot().map((area) => area.path);
+  return [...paths, candidate];
 }
 
 describe(directoryPath, () => {
