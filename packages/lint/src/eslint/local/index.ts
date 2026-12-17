@@ -21,7 +21,3 @@ export const local: Linter.Config[] = [
 ];
 
 export { localRulesOptions } from "./local-option-rules.ts";
-
-export { resolveVariable } from "./shared/resolve-variable.ts";
-
-export type { ESTree, SourceCode } from "./types.ts";

@@ -30,7 +30,7 @@ function configureBase(base: ModuleScope) {
 }
 
 /**
- * Declares the local rules and the independently selected Effect entry.
+ * Declares the local rules.
  * @param local - Scope owned by the repository's local ESLint rules.
  */
 function configureLocal(local: ModuleScope) {
@@ -69,25 +69,13 @@ function configureLocal(local: ModuleScope) {
       "shared/string-domain-types.ts",
       "shared/widening-types.ts",
     )
-    .module(["syntax", "type-safety"], ruleGroup)
-    // The ESLint owner selects Effect independently of local composition.
-    .publicModule("effect", (effect) => {
-      effect
-        .files(
-          "effect-registry.ts",
-          "rules/no-manual-tagged-construction.ts",
-          "rules/prefer-effect-match.ts",
-          "shared/tagged-values.ts",
-        )
-        .module("policy", ruleGroup);
-    });
+    .module(["syntax", "type-safety"], ruleGroup);
 }
 
 export default packagePolicy().publicModule("eslint", ["policy-rules.ts", "runtime-config.ts"], (eslint) => {
-  // Effect and Vitest policies consume the base entry.
+  // Vitest policies consume the base entry.
   eslint.publicModule("base", configureBase);
-  // Effect rules consume local helper exports through its entry.
-  eslint.publicModule("local", configureLocal);
+  eslint.module("local", configureLocal);
   eslint.module("node", (node) => {
     node.module("rules", ruleGroup);
   });
@@ -100,7 +88,7 @@ export default packagePolicy().publicModule("eslint", ["policy-rules.ts", "runti
       ruleGroup,
     );
   });
-  // Base and Effect policies consume Vitest file patterns and options.
+  // Base policies consume Vitest file patterns and options.
   eslint.publicModule("vitest", ["policy-option-rules.ts"], (vitest) => {
     vitest.module(["rules", "snapshots", "typescript-test"], ruleGroup);
   });
