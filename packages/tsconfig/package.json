@@ -20,8 +20,8 @@
     "access": "public"
   },
   "exports": {
-    "./base.json": "./src/base.json",
-    "./node.json": "./src/node.json"
+    "./node.json": "./src/node.json",
+    "./node-with-js.json": "./src/node-with-js.json"
   },
   "files": [
     "src/",

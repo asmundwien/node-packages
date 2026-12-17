@@ -19,7 +19,7 @@
     "lint:check": "turbo run lint:check",
     "knip": "knip",
     "knip:check": "knip",
-    "typecheck": "tsc --project tsconfig.dependency-policy.json && turbo run typecheck",
+    "typecheck": "tsc && turbo run typecheck",
     "test": "turbo run test",
     "package-manifests": "sherif --fix",
     "package-manifests:check": "sherif",

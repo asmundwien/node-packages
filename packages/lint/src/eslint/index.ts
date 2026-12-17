@@ -34,7 +34,7 @@ export interface SetupOptions {
  * Creates an ordered ESLint flat configuration for a TypeScript ESM project.
  *
  * Shared rules and type-aware TypeScript checks always apply. Runtime settings follow the shared policy, and Vitest rules apply within their test-file scopes. See the [project-selection contract](../../README.md#setup) for compiler project discovery.
- * @param options - Runtime selection, import-resolver project root and optional Effect conventions.
+ * @param options - Runtime selection, compiler project root and optional Effect conventions.
  * @param options.runtime - Selects runtime rules, globals and import resolution as described by {@link SetupOptions.runtime}.
  * @param options.tsconfigRootDir - Project root as described by {@link SetupOptions.tsconfigRootDir}.
  * @param options.effect - Enables the conventions described by {@link SetupOptions.effect}.
@@ -52,6 +52,15 @@ export function setup({ runtime, tsconfigRootDir, effect = false }: SetupOptions
     ...base,
     ...typescript,
     ...runtimeConfig({ runtime, tsconfigRootDir }),
+    {
+      basePath: tsconfigRootDir,
+      files: ["dependency-policy.config.ts"],
+      name: "@asmundwien/lint/dependency-policy-config",
+      rules: {
+        // [architectural-prevention] Policy declarations use repository-owned tooling; package manifests do not own these dependencies.
+        "import-x/no-extraneous-dependencies": "off",
+      },
+    },
     ...vitest,
     ...local,
     ...(effect ? effectPolicy : []),

@@ -3,18 +3,17 @@
   "compilerOptions": {
     "strict": true,
     "noImplicitReturns": true,
-    // The lint policy delegates unreachable-code checking to TypeScript.
     "allowUnreachableCode": false,
     "noCheck": false,
-    // Skip declaration-file checking to reduce compiler work; use sites remain checked, but declaration errors can escape.
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
-    // Keep source compatible with runtimes that strip types without transforming TypeScript syntax.
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   }

@@ -1,9 +1,0 @@
-{
-  "extends": "@asmundwien/tsconfig/node.json",
-  "compilerOptions": {
-    "noEmit": true,
-    "allowImportingTsExtensions": true
-  },
-  // Dynamic loading does not add package policies to the compiler project automatically.
-  "include": ["dependency-policy.config.ts", "packages/*/dependency-policy.config.ts"]
-}

@@ -70,7 +70,7 @@ function configureLocal(local: ModuleScope) {
       "shared/widening-types.ts",
     )
     .module(["syntax", "type-safety"], ruleGroup)
-    // The eslint owner selects Effect independently of local composition.
+    // The ESLint owner selects Effect independently of local composition.
     .publicModule("effect", (effect) => {
       effect
         .files(

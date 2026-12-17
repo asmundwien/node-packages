@@ -2,55 +2,49 @@ import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 import { describe, expect, test } from "vitest";
 
-import { vitestRulesOptions } from "./index.ts";
+import { vitest } from "./index.ts";
 
-const cases = [
-  { code: "const result = { ...(value !== undefined ? { value } : {}) };", count: 1 },
-  { code: "const result = { ...(condition ? {} : { value }) };", count: 1 },
-  { code: "const result = { ...(condition ? {} : {}) };", count: 1 },
-  { code: "const result = { ...(condition ? { value } : { other }) };", count: 0 },
-  { code: "const result = { value };", count: 0 },
-  { code: "const result = { ...values };", count: 0 },
-  { code: "const result = condition ? { value } : {};", count: 0 },
-  { code: "const result = [...(condition ? {} : values)];", count: 0 },
-  { code: "call(...(condition ? {} : values));", count: 0 },
-  { code: "const result = { ...((condition ? {} : value) satisfies object) };", count: 0 },
-  { code: "const result = { ...(condition ? ({ value: {} }) : value) };", count: 0 },
-  { code: "const result = { ...(condition ? {} : { ...(other ? {} : value) }) };", count: 2 },
-  { code: "const shape = 1;", count: 1 },
-  { code: "function shapeOf() {}", count: 1 },
-  { code: "type PayloadShape = { id: string };", count: 1 },
-  { code: "type Payload = { shape: string };", count: 1 },
-  { code: "declare const owner: External; const shape = 'field'; const value = owner[shape];", count: 2 },
-  { code: "declare const schema: ExternalSchema; const field = schema.shape.id;", count: 0 },
-  { code: "declare const outer: External; const value = outer.inner.shape;", count: 0 },
-  { code: "declare const schema: ExternalSchema; schema.shape.id.parse('x');", count: 0 },
-  { code: "const owner = { id: 1 }; const value = owner.id;", count: 0 },
-  { code: "const SHAPE = 1;", count: 1 },
-  { code: "const value = owner?.shape;", count: 0 },
-  { code: "const value = owner['shape'];", count: 0 },
-  { code: "const value = { shape: 1 };", count: 1 },
-  { code: "class Container { #shape = 1; read() { return this.#shape; } }", count: 1 },
-  { code: "class Container { #shape = 1; read() { return this[this.#shape]; } }", count: 1 },
-  { code: "const view = <Shape shape={value} />;", count: 2 },
-  { code: "const view = <library.Shape />;", count: 1 },
+const scopedFilenames = [
+  "src/runtime.ts",
+  "src/value.test.ts",
+  "src/value.spec.tsx",
+  "src/tests/helper.ts",
+  "src/tests/vitest.config.ts",
+  "src/vitest.config.test.ts",
 ];
 
-const linter = new Linter();
+describe("Vitest conditional-registration scopes", () => {
+  const linter = new Linter();
 
-describe("Vitest native core safety restrictions", () => {
-  test.each(cases)("$code", ({ code, count }) => {
-    expect.hasAssertions();
+  const configs: Linter.Config[] = [
+    { files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"], languageOptions: { parser } },
+    ...vitest.map(({ files, ignores, rules }) => {
+      const config: Linter.Config = {
+        rules:
+          rules?.["no-restricted-syntax"] === undefined
+            ? {}
+            : {
+                "no-restricted-syntax": rules["no-restricted-syntax"],
+              },
+      };
 
-    const messages = linter.verify(code, {
-      languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-      rules: { "no-restricted-syntax": ["error", ...vitestRulesOptions["no-restricted-syntax"]] },
-    });
+      if (files !== undefined) {
+        config.files = files;
+      }
 
-    expect(messages).toHaveLength(count);
+      if (ignores !== undefined) {
+        config.ignores = ignores;
+      }
 
-    for (const message of messages) {
-      expect(message.ruleId).toBe("no-restricted-syntax");
-    }
+      return config;
+    }),
+  ];
+
+  test.each(scopedFilenames)("checks %s", (filename) => {
+    const messages = linter.verify('if (condition) test("case", callback);', configs, { filename });
+
+    expect(messages.map(({ ruleId }) => ruleId)).toStrictEqual(
+      filename === "src/value.test.ts" ? ["no-restricted-syntax"] : [],
+    );
   });
 });

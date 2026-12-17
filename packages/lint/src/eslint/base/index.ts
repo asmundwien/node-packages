@@ -45,11 +45,7 @@ export const base: Linter.Config[] = defineConfig(
     },
   },
   {
-    files: [
-      "**/eslint.config.{js,mjs,cjs,ts,mts,cts}",
-      "**/prettier.config.{js,mjs,cjs,ts,mts,cts}",
-      "**/vitest.config.{js,mjs,cjs,ts,mts,cts}",
-    ],
+    files: ["eslint.config.mjs", "prettier.config.mjs", "vitest.config.mjs", "dependency-policy.config.ts"],
     name: "@asmundwien/lint/base/framework-config-exports",
     rules: frameworkConfigRules,
   },
