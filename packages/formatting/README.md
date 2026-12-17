@@ -35,4 +35,4 @@ export default {
 };
 ```
 
-Follow the [configuration policy](../../docs/configuration-policy.md) for shared decisions and approved exceptions. See [contributing](../../docs/contributing.md) for repository checks.
+See [contributing](../../docs/contributing.md) for repository checks.

@@ -1,6 +1,7 @@
-/** Disallow nested TypeScript type assertions, while permitting chains made only of const assertions.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-chained-type-assertions.ts
-*/
+/**
+ * Disallow nested TypeScript type assertions, while permitting chains made only of const assertions.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-chained-type-assertions.ts
+ */
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
 import type { ESTree } from "../types.ts";

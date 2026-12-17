@@ -3,10 +3,8 @@ import { defineConfig } from "eslint/config";
 import hooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
-import { reactHookRulesOptions } from "./react-hook-option-rules.ts";
-import { reactHookRules } from "./react-hook-rules.ts";
-import { reactRulesOptions } from "./react-option-rules.ts";
-import { reactRules } from "./react-rules.ts";
+import { reactHookRules, reactHookRulesOptions } from "./hooks/index.ts";
+import { reactRules, reactRulesOptions } from "./rules/index.ts";
 
 import type { Linter } from "eslint";
 

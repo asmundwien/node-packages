@@ -38,4 +38,3 @@ Add scripts and run `lint:check` in CI:
 | ----------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------- |
 | `runtime`         | Yes      | None    | `"node"` for Node.js, `"react"` for React 19 browser projects, or `"generic"` for runtime-neutral TypeScript. |
 | `tsconfigRootDir` | Yes      | None    | Absolute directory containing the import resolver's `tsconfig.json`. Also sets the parser's project root.     |
-| `effect`          | No       | `false` | Set to `true` for Effect service, tagged-value construction, and matching conventions.                        |

@@ -4,11 +4,11 @@ Consumer contracts for `setup` and local diagnostics. [Install and configure](..
 
 ## File applicability and project selection
 
-The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `cjs`, `ts`, `tsx`, `mts`, and `cts` files. All use ESM parsing, including CommonJS extensions. Node mode adds Node globals and rules to all those files. React mode adds browser globals and React rules only to TypeScript files. Generic mode adds no runtime-specific globals or rules. Effect rules apply to the same source extensions when `effect: true`.
+The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `cjs`, `ts`, `tsx`, `mts`, and `cts` files. All use ESM parsing, including CommonJS extensions. Node mode adds Node globals and rules to all those files. React mode adds browser globals and React rules only to TypeScript files. Generic mode adds no runtime-specific globals or rules.
 
 Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery.
 
-TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/eslint/import-resolution.ts) for runtime-specific package conditions.
+TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/eslint/runtime-config.ts) for runtime-specific package conditions.
 
 ## Compiler checks
 
@@ -22,11 +22,11 @@ Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inli
 
 `setup` applies `eslint-config-prettier` after the shared rules. Use the [formatting package](../../formatting/README.md) for Prettier configuration and CI commands. Statement padding and import ordering remain lint responsibilities.
 
-ESLint, Prettier, and Vitest configuration entry points matching `**/{eslint,prettier,vitest}.config.{js,mjs,cjs,ts,mts,cts}` may use the default exports their loaders require.
+Permit default exports where a framework requires them. Keep exceptions scoped to the files that need them.
 
 ## Separation layers and file-specific overrides
 
-Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](../../../docs/configuration-policy.md) for approval and rationale.
+Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put justified adjustments in the consuming project's `eslint.config.mjs`, following the [configuration policy](./configuration-policy.md) for approval and rationale.
 
 - Order entries as `setup(options)`, responsibility-based layers, then one implementation exception per adjusted file, sorted by path. Each exception uses one literal project-relative path in `files`.
 - Layers select a shared responsibility by stable directory or filename conventions. A shared violation alone does not justify a layer. Matching entries compose; use `ignores` to exclude nonmembers.
@@ -35,7 +35,7 @@ Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put just
 
 Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/policy-rules.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`.
 
-Immediately precede each layer with `// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.` Keep the comment consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](../../../docs/configuration-policy.md#decision-rationale).
+Immediately precede each layer with `// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.` Keep the comment consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](./configuration-policy.md#decision-rationale).
 
 When regrouping overrides, compare `pnpm exec eslint --print-config path/to/file.ts` for representative members and excluded files, then run the linter and compiler checks.
 
@@ -53,7 +53,7 @@ Rejects the case-insensitive substring `shape` in symbol names. Noncomputed memb
 
 ## Vitest policy
 
-Applies to `*.test.*`, `*.spec.*`, and source files under `test`, `tests`, or `__tests__`. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
+Applies to `*.test.*` files. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
 
 See the [Vitest configuration](../src/eslint/vitest/index.ts) for selected rules and options.
 
@@ -125,30 +125,14 @@ Requires finite string unions and tuple-derived domains to use a module-level UP
 
 ### local/require-colocated-unit-tests
 
-Requires a sibling source file with the same basename for `.test.*` and `.spec.*` unit-test files. Paths containing `integration` or `e2e` directories are exempt from the sibling-source requirement.
+Requires same-directory, same-basename `*.test.*` companions. Source and test extensions may differ, such as `card.test.ts` and `card.tsx`. Rejects `.spec.*`, repeated test suffixes, and `test`, `tests`, or `__tests__` directories. Keep helpers in the owning test.
+
+Tests may import workspace production code only through their companion. Aliases, workspace packages, and alternate import forms do not bypass this restriction. Test composed behavior through its owning entry. Imports and re-exports of tests are forbidden, as are computed dynamic imports in tests.
+
+Vitest imports and global test registration are restricted to colocated tests. Vitest configuration files may import the framework.
 
 ### local/require-safety-comment-for-type-assertion
 
 Non-const assertions need a nearby preceding `SAFETY: justification` comment on the assertion or its containing statement. Trailing comments do not count. State the checked invariant; the rule checks presence, not truth.
 
 `{ markers: ["INVARIANT", "SAFETY"] }` replaces the default `["SAFETY"]`. Supply a nonempty array of unique, nonempty strings. Markers are trimmed and case-sensitive, and require a colon and non-whitespace justification.
-
-## Opt-in Effect rules
-
-Enabled as errors with `effect: true`.
-
-### Tag branching
-
-Rejects string comparisons and switches on `_tag`. Use `Match.tag`, `Match.tags`, `Match.tagsExhaustive`, or a tagged enum's `$match`; use `Predicate.isTagged` for reusable predicates. In broad Effect catch callbacks, use `Effect.catchTag` or `Effect.catchTags` for tagged errors, and `Effect.catchReason` or `Effect.catchReasons` for tagged reasons.
-
-### local-effect/no-manual-tagged-construction
-
-Rejects object literals with a string-literal `_tag`. Use the owning Schema `.make`, tagged class or error constructor, or `Data.taggedEnum` variant constructor. Pattern objects passed directly to imported Effect `Match.when` or `Match.not` are exempt.
-
-### Service imports
-
-Rejects relative named imports matching `make` followed by an uppercase letter, even when renamed. Only `*.test.*` and `*.spec.*` filenames are exempt, not entire test directories. Runtime consumers import the owning Layer and yield the contextual service; focused tests may import constructors.
-
-### local-effect/prefer-effect-match
-
-Rejects chained ternaries comparing the same written value with literals. Use Effect `Match`. Single branches and arbitrary boolean conditions are accepted.

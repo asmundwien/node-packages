@@ -3,8 +3,11 @@ import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 import type { ESTree, SourceCode, Variable } from "../types.ts";
 
 /**
-Resolve a runtime identifier to its value binding, skipping type-only declarations.
-*/
+ * Resolve a runtime identifier to its value binding, skipping type-only declarations.
+ * @param sourceCode - Source and scope information for the identifier.
+ * @param identifier - Identifier whose binding is resolved through enclosing scopes.
+ * @returns The nearest runtime value binding, or null when no value binding exists.
+ */
 export function resolveVariable(sourceCode: SourceCode, identifier: ESTree.Identifier): Variable | null {
   type Scope = ReturnType<SourceCode["getScope"]>;
 

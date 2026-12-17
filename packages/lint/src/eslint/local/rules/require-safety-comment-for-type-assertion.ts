@@ -1,6 +1,7 @@
-/** Require a nearby nonempty safety-marker comment for every non-const type assertion, without validating its justification.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/require-safety-comment-for-type-assertion.ts
-*/
+/**
+ * Require a nearby nonempty safety-marker comment for every non-const type assertion, without validating its justification.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/require-safety-comment-for-type-assertion.ts
+ */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import type { ESTree, SourceCode } from "../types.ts";

@@ -1,0 +1,4 @@
+{
+  "extends": "@asmundwien/tsconfig/node.json",
+  "include": ["dependency-policy.config.ts"]
+}

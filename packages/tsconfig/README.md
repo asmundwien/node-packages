@@ -1,61 +1,81 @@
 # @asmundwien/tsconfig
 
-Strict TypeScript presets. Install with the TypeScript and `@types/node` peers in [package.json](./package.json). See the [runtime baseline](../../docs/adr/0001-runtime-and-language-baseline.md).
+Complete compiler standards for source-executed Node.js ESM projects. Each package or tooling scope selects a standard and its own input files.
 
-## Setup
+Install with the TypeScript and `@types/node` peers in [package.json](./package.json). See the [runtime baseline](../../docs/adr/0001-runtime-and-language-baseline.md) for the supported Node.js version.
 
-| Preset      | Use                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `node.json` | Extends `base.json` with NodeNext, ES2025, `ESNext.Array`, `ESNext.Error`, and Node types. |
-| `base.json` | Shared source policy; consumers choose environment settings.                               |
+## Choose a standard
 
-For Node.js:
+| Preset              | Use                                                            |
+| ------------------- | -------------------------------------------------------------- |
+| `node.json`         | Node.js TypeScript source and tests.                           |
+| `node-with-js.json` | Node.js projects with checked JavaScript alongside TypeScript. |
+
+Both standards apply the same strictness, Node environment, and source-execution policy. Type checking writes no output. Choose a preset and configure local file selection; compiler settings belong to the selected standard.
+
+## Configure a package
+
+Create `tsconfig.json` beside the package's `package.json`:
 
 ```json
 {
   "extends": "@asmundwien/tsconfig/node.json",
-  "compilerOptions": {
-    "noEmit": true
-  },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "dependency-policy.config.ts"]
 }
 ```
 
-Consumers choose file selection and build options. Run `pnpm exec tsc --project tsconfig.json` in CI.
+Include the source, colocated tests, and tooling declarations owned by this scope. Explicitly include dynamically loaded declarations because the compiler cannot discover them through a computed import.
 
-## Source compatibility
-
-Both presets enable `isolatedModules`, `erasableSyntaxOnly`, and `verbatimModuleSyntax`. Use explicit type-only imports. Enums, parameter properties, runtime namespaces, `import =`, and `export =` are rejected.
-
-For Node ESM, set `"type": "module"` in `package.json` or use `.mts`. CommonJS source needs a separately reviewed configuration.
-
-| Import workflow                                   | Consumer settings                                                                         |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Run TypeScript source                             | `noEmit: true`, `allowImportingTsExtensions: true`; use explicit `.ts` or `.mts` imports. |
-| Emit JavaScript from TypeScript-extension imports | `rewriteRelativeImportExtensions: true`, plus build options.                              |
-| Emit JavaScript with runtime extensions in source | Use `.js`, `.mjs`, or `.cjs` imports; no rewriting needed.                                |
-
-Native Node type stripping ignores `tsconfig.json` and `paths` aliases and requires non-JSX source. Declarations do not supply runtime APIs; check availability against the deployed runtime.
-
-## Runtime-neutral and browser projects
-
-For a browser bundler, extend `base.json`:
+For a package with JavaScript source or configuration:
 
 ```json
 {
-  "extends": "@asmundwien/tsconfig/base.json",
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": [],
-    "noEmit": true
-  },
-  "include": ["src/**/*"]
+  "extends": "@asmundwien/tsconfig/node-with-js.json",
+  "include": ["src/**/*", "*.mjs", "dependency-policy.config.ts"]
 }
 ```
 
-Choose `target` and `lib` for the deployed browsers. React TSX also needs `"jsx": "react-jsx"`. Runtime-neutral projects supply their own environment settings.
+The JavaScript standard checks both languages, including JSDoc types. It retains the full TypeScript standard.
 
-See [lint's compiler requirements](../lint/docs/reference.md#compiler-checks) when using both packages. Option rationale stays in [base.json](./src/base.json) and [node.json](./src/node.json); see [contributing](./docs/contributing.md) for policy changes.
+## Configure root tooling
+
+Keep a separate root `tsconfig.json` for root-owned inputs:
+
+```json
+{
+  "extends": "@asmundwien/tsconfig/node.json",
+  "include": ["dependency-policy.config.ts"]
+}
+```
+
+```text
+root tsconfig.json             ---> root tooling inputs
+packages/a/tsconfig.json       ---> package a inputs
+packages/b/tsconfig.json       ---> package b inputs
+```
+
+Each project selects its own complete standard. The root project does not replace package projects. Editors discover each file's nearest `tsconfig.json`.
+
+File selection establishes compilation roots, not isolation. Imports can bring additional files into a project; an imported package's configuration does not take over when its source is checked.
+
+## Run type checking
+
+Add a script to the configured scope's `package.json`:
+
+```json
+{
+  "scripts": {
+    "typecheck": "tsc"
+  }
+}
+```
+
+Run `pnpm typecheck` locally and in CI alongside [lint's compiler-dependent checks](../lint/docs/reference.md#compiler-checks). In this repository, the root script runs both root and package compiler projects.
+
+## Source requirements
+
+Use Node ESM through `"type": "module"` in `package.json` or `.mts` files. Relative TypeScript imports use explicit `.ts` or `.mts` extensions. Use type-only imports and erasable TypeScript syntax so Node can execute the source without a transform.
+
+Node executes source independently of the compiler configuration. Type declarations do not supply runtime APIs; use APIs supported by the selected runtime.
+
+When adjusting or adding a standard, read [the layer intent and maintenance guidance](./docs/contributing.md).

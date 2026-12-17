@@ -1,12 +1,14 @@
-import { compilerDelegationsOptions } from "./compiler-delegation-option-rules.ts";
-import { coreRuleReplacementsOptions } from "./core-replacement-option-rules.ts";
-import { typeClassConventionsOptions } from "./type-class-convention-option-rules.ts";
-import { typeConventionsOptions } from "./type-convention-option-rules.ts";
-import { typeSafetyOptions } from "./type-safety-option-rules.ts";
+import { compilerDelegationsOptions } from "./compiler-delegation/index.ts";
+import { coreRuleReplacementsOptions } from "./core-replacement/index.ts";
+import { jsdocRulesOptions } from "./jsdoc/index.ts";
+import { typeClassConventionsOptions } from "./type-class-conventions/index.ts";
+import { typeConventionsOptions } from "./type-conventions/index.ts";
+import { typeSafetyOptions } from "./type-safety/index.ts";
 
 export const typescriptRuleOptions = {
   ...compilerDelegationsOptions,
   ...coreRuleReplacementsOptions,
+  ...jsdocRulesOptions,
   ...typeClassConventionsOptions,
   ...typeConventionsOptions,
   ...typeSafetyOptions,

@@ -1,6 +1,7 @@
-/** Ban Reflect.get, which bypasses ordinary property access and useful type evidence.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-reflect-get.ts
-*/
+/**
+ * Ban Reflect.get, which bypasses ordinary property access and useful type evidence.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-reflect-get.ts
+ */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
 import { isGlobalReflectMethodCall } from "../shared/is-global-reflect-method-call.ts";

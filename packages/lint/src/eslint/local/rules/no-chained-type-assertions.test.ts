@@ -1,4 +1,4 @@
-import { RuleTester } from "../test/rule-tester.ts";
+import { RuleTester } from "@typescript-eslint/rule-tester";
 
 import { noChainedTypeAssertionsRule } from "./no-chained-type-assertions.ts";
 

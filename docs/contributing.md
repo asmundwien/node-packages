@@ -9,6 +9,7 @@ Run from the repository root:
 ```sh
 pnpm format:check
 pnpm lint:check
+pnpm dependency-policy:check
 pnpm typecheck
 pnpm test
 pnpm knip
@@ -26,4 +27,6 @@ pnpm github-actions:check
 
 Write source, scripts, and tests in TypeScript ESM. Limit JavaScript to small tool configuration entry points or explicit interoperability requirements.
 
-Workspace exports must resolve to source without a build. Run type checking separately from execution and include it in CI. Follow the [configuration policy](./configuration-policy.md) for shared rules and exceptions.
+Workspace exports must resolve to source without a build. Run type checking separately from execution and include it in CI.
+
+Register checked packages in the root `dependency-policy.config.ts` and declare each package's source structure in its own configuration. The root owns tooling dependencies. See the [dependency-policy contract](../packages/dependency-policy/README.md).

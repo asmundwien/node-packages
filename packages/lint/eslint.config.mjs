@@ -8,7 +8,7 @@ const compactVisitorLineLimit = 75;
 
 const config = defineConfig(
   // [layer] Treat compiler fixtures as test input; covers only typed-rule contract fixtures; excludes executable tests and production code.
-  { ignores: ["src/eslint/local/test/fixtures/**"], name: "lint/typed-rule-fixtures" },
+  { ignores: ["src/eslint/local/rules/fixtures/**"], name: "lint/typed-rule-fixtures" },
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
@@ -28,7 +28,7 @@ const config = defineConfig(
 
   // [layer] Exercise diagnostics and fixes through ESLint; covers native rule-test suites; excludes production code and other test suites.
   {
-    files: ["src/eslint/local/rules/*.test.ts", "src/eslint/local/effect/rules/*.test.ts"],
+    files: ["src/eslint/local/rules/*.test.ts"],
     name: "lint/layers/rule-tests",
     rules: {
       // [standardization] Off (compatibility): RuleTester uses output null for no-fix assertions, and native rule schemas accept null options; production sentinel choices remain separate.
@@ -39,18 +39,9 @@ const config = defineConfig(
     },
   },
 
-  {
-    files: ["src/eslint/local/test/rule-tester.ts"],
-    name: "lint/local/rule-tester",
-    rules: {
-      // [architectural-prevention] Off (compatibility): registerTests registers RuleTester cases during describe collection; other setup still requires hooks.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["registerTests"] }],
-    },
-  },
-
   // [layer] Implement source diagnostics; covers syntax and compiler-backed ESLint visitors; excludes tests, shared analysis and settings.
   {
-    files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts"],
+    files: ["src/eslint/local/rules/*.ts"],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-visitors",
     rules: {
@@ -70,13 +61,7 @@ const config = defineConfig(
 
   // [layer] Analyze parser nodes and compiler types; covers rule implementations and shared analysis; excludes tests, runner adapters and policy composition.
   {
-    files: [
-      "src/eslint/local/rules/*.ts",
-      "src/eslint/local/effect/rules/*.ts",
-      "src/eslint/local/shared/*.ts",
-      "src/eslint/local/effect/shared/*.ts",
-      "src/eslint/local/types.ts",
-    ],
+    files: ["src/eslint/local/rules/*.ts", "src/eslint/local/shared/*.ts", "src/eslint/local/types.ts"],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-eslint-compatibility",
     rules: {
@@ -96,20 +81,12 @@ const config = defineConfig(
 
   // [layer] Classify inputs before syntax analysis; covers native syntax and option predicates; excludes visitor implementations, tests and policy composition.
   {
-    files: ["src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts"],
+    files: ["src/eslint/local/shared/*.ts"],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-boundary-predicates",
     rules: {
       // [architectural-prevention] Off (compatibility): Explicit type predicates classify native child values and schema-validated options; runtime typeof outside annotated guards remains prohibited.
       "local/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
-    },
-  },
-  {
-    files: ["src/eslint/local/effect/rules/prefer-effect-match.ts"],
-    name: "lint/local/effect/prefer-effect-match",
-    rules: {
-      // [architectural-prevention] Off (scope): Duplicate suppression and alternate-chain traversal determine one diagnostic; 25 statements keep the recognition algorithm together but also permit that budget for other functions in this file.
-      "max-statements": ["error", traversalStatementLimit],
     },
   },
   {
@@ -129,14 +106,6 @@ const config = defineConfig(
 
       // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed accumulator traversal.
       "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/require-colocated-unit-tests.test.ts"],
-    name: "lint/local/require-colocated-unit-tests-tests",
-    rules: {
-      // [architectural-prevention] Off (compatibility): The reviewed registerCheckoutAncestorTests helper only registers cases, like tester.run; unrelated collection setup still requires hooks.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["tester.run", "registerCheckoutAncestorTests"] }],
     },
   },
   {

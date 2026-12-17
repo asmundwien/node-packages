@@ -1,6 +1,7 @@
-/** Ban recognized Vitest and Jest module-mocking calls so tests pass doubles through explicit dependencies.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-module-mocking.ts
-*/
+/**
+ * Ban recognized Vitest and Jest module-mocking calls so tests pass doubles through explicit dependencies.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-module-mocking.ts
+ */
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
 import { resolveVariable } from "../shared/resolve-variable.ts";

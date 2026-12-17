@@ -1,6 +1,5 @@
+import { RuleTester } from "@typescript-eslint/rule-tester";
 import { describe } from "vitest";
-
-import { RuleTester } from "../test/rule-tester.ts";
 
 import { preferDirectNamedExportsRule } from "./prefer-direct-named-exports.ts";
 

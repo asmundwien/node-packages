@@ -1,0 +1,57 @@
+{
+  "name": "@asmundwien/dependency-policy",
+  "version": "0.0.0",
+  "description": "Package ownership declarations compiled to native dependency-cruiser policies",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asmundwien/node-packages.git",
+    "directory": "packages/dependency-policy"
+  },
+  "homepage": "https://github.com/asmundwien/node-packages/tree/main/packages/dependency-policy#readme",
+  "bugs": {
+    "url": "https://github.com/asmundwien/node-packages/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src/",
+    "!src/**/*.test.*",
+    "!src/**/*.spec.*",
+    "!src/**/{test,tests,__tests__}/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "lint": "eslint . --fix --max-warnings=0",
+    "lint:check": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "dependency-cruiser": "18.9.0"
+  },
+  "devDependencies": {
+    "@asmundwien/lint": "workspace:*",
+    "@asmundwien/tsconfig": "workspace:*",
+    "@types/node": "26.6.6",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.15.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.0"
+  }
+}

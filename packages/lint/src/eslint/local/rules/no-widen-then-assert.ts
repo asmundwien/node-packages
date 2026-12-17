@@ -1,6 +1,7 @@
-/** Reject const bindings that discard a concrete type and later assert a narrower contract.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-widen-then-assert.ts
-*/
+/**
+ * Reject const bindings that discard a concrete type and later assert a narrower contract.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-widen-then-assert.ts
+ */
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { isNodeFlagSet } from "ts-api-utils";
 import ts from "typescript";

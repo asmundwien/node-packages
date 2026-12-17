@@ -1,14 +1,17 @@
-/** Disallow runtime typeof checks except undefined comparisons and explicitly enabled type-predicate bodies.
-Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-runtime-typeof.ts
-*/
+/**
+ * Disallow runtime typeof checks except undefined comparisons and explicitly enabled type-predicate bodies.
+ * Adopted from https://github.com/dmmulroy/anti-slop/blob/13909c9e07590f5a85d93c62712259fe14a883f7/src/rules/no-runtime-typeof.ts
+ */
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
 import type { ESTree } from "../types.ts";
 import type { TSESLint } from "@typescript-eslint/utils";
 
 /**
-Return whether a typeof result is compared with the literal string "undefined".
-*/
+ * Return whether a typeof result is compared with the literal string "undefined".
+ * @param node - Unary expression whose comparison is inspected.
+ * @returns Whether the parent compares this expression with the string "undefined" using an equality operator.
+ */
 function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
   const { parent } = node;
 

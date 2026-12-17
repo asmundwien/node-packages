@@ -1,6 +1,6 @@
 import { localRegistry } from "./local-registry.ts";
-import { localRules } from "./local-rules.ts";
-import { typedLocalRules } from "./typed-local-rules.ts";
+import { localRules } from "./syntax/index.ts";
+import { typedLocalRules } from "./type-safety/index.ts";
 
 import type { ESLint, Linter } from "eslint";
 

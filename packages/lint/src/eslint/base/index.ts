@@ -1,11 +1,13 @@
-import plugin from "@stylistic/eslint-plugin";
 import { defineConfig } from "eslint/config";
-import { importX } from "eslint-plugin-import-x";
-import regexp from "eslint-plugin-regexp";
-import eslintPluginUnicorn from "eslint-plugin-unicorn";
 
-import { baseRules } from "./base-rules.ts";
-import { frameworkConfigRules } from "./framework-config-rules.ts";
+import { coreConventionRules, coreConventionRulesOptions } from "./core-conventions/index.ts";
+import { coreSafetyRules, coreSafetyRulesOptions } from "./core-safety/index.ts";
+import { frameworkConfigRules } from "./framework-config/index.ts";
+import { importRules, importRulesOptions } from "./imports/index.ts";
+import { basePlugins } from "./plugins.ts";
+import { regexpRules, regexpRulesOptions } from "./regexp/index.ts";
+import { spacingRules, spacingRulesOptions } from "./spacing/index.ts";
+import { unicornRuleOptions, unicornRules } from "./unicorn/index.ts";
 
 import type { Linter } from "eslint";
 
@@ -28,29 +30,36 @@ export const base: Linter.Config[] = defineConfig(
       reportUnusedInlineConfigs: "error",
     },
     name: "@asmundwien/lint/base",
-    plugins: {
-      "@stylistic": plugin,
-      "import-x": importX,
-      regexp,
-      unicorn: eslintPluginUnicorn,
+    plugins: basePlugins,
+    rules: {
+      ...coreConventionRules,
+      ...coreSafetyRules,
+      ...importRules,
+      ...regexpRules,
+      ...spacingRules,
+      ...unicornRules,
     },
-    rules: baseRules,
     settings: {
       // [correctness] Configure module analysis separately from resolution so JSX imports receive export and cycle checks.
       "import-x/extensions": [".js", ".jsx", ".mjs", ".cjs"],
     },
   },
   {
-    files: [
-      "**/eslint.config.{js,mjs,cjs,ts,mts,cts}",
-      "**/prettier.config.{js,mjs,cjs,ts,mts,cts}",
-      "**/vitest.config.{js,mjs,cjs,ts,mts,cts}",
-    ],
+    files: ["eslint.config.mjs", "prettier.config.mjs", "vitest.config.mjs", "dependency-policy.config.ts"],
     name: "@asmundwien/lint/base/framework-config-exports",
     rules: frameworkConfigRules,
   },
 );
 
-export { baseRuleOptions } from "./base-option-rules.ts";
+export const baseRuleOptions = {
+  ...coreConventionRulesOptions,
+  ...coreSafetyRulesOptions,
+  ...importRulesOptions,
+  ...regexpRulesOptions,
+  ...spacingRulesOptions,
+  ...unicornRuleOptions,
+} as const;
 
-export { frameworkConfigRulesOptions } from "./framework-config-option-rules.ts";
+export { restrictedProperties, restrictedSyntax } from "./core-safety/index.ts";
+
+export { frameworkConfigRulesOptions } from "./framework-config/index.ts";

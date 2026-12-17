@@ -1,21 +1,18 @@
 import plugin from "@vitest/eslint-plugin";
 import { defineConfig } from "eslint/config";
 
-import { snapshotRules } from "./snapshot-rules.ts";
-import { typescriptTestRules } from "./typescript-test-rules.ts";
-import { vitestRules } from "./vitest-rules.ts";
+import { vitestRules } from "./rules/index.ts";
+import { snapshotRules } from "./snapshots/index.ts";
+import { typescriptTestRules } from "./typescript-test/index.ts";
 
 import type { Linter } from "eslint";
 
-export const testFiles = [
-  "**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
-  "**/{test,tests,__tests__}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
-];
+const testFiles = ["**/*.test.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 
-const typedTestFiles = ["**/*.{test,spec}.{ts,tsx,mts,cts}", "**/{test,tests,__tests__}/**/*.{ts,tsx,mts,cts}"];
+const typedTestFiles = ["**/*.test.{ts,tsx,mts,cts}"];
 
 // Runner configuration remains configuration even when it lives beside test files.
-export const runnerConfigFiles = [
+const runnerConfigFiles = [
   "**/{vitest,vite,jest,playwright,cypress,karma,ava}.config.*",
   "**/vitest.workspace.*",
   "**/.mocharc.*",
