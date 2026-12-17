@@ -181,9 +181,6 @@ importers:
       '@asmundwien/formatting':
         specifier: workspace:*
         version: link:packages/formatting
-      '@asmundwien/lint':
-        specifier: workspace:*
-        version: link:packages/lint
       '@asmundwien/tsconfig':
         specifier: workspace:*
         version: link:packages/tsconfig
@@ -193,9 +190,6 @@ importers:
       dependency-cruiser:
         specifier: 18.9.0
         version: 18.9.0
-      eslint:
-        specifier: 10.15.0
-        version: 10.15.0(jiti@2.7.0)(supports-color@7.2.0)
       github-actionlint:
         specifier: 1.7.12
         version: 1.7.12

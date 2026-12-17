@@ -33,11 +33,9 @@
   "devDependencies": {
     "@asmundwien/dependency-policy": "workspace:*",
     "@asmundwien/formatting": "workspace:*",
-    "@asmundwien/lint": "workspace:*",
     "@asmundwien/tsconfig": "workspace:*",
     "@types/node": "26.6.6",
     "dependency-cruiser": "18.9.0",
-    "eslint": "10.15.0",
     "github-actionlint": "1.7.12",
     "knip": "6.45.1",
     "prettier": "3.10.1",

@@ -7,12 +7,12 @@ import { typescriptTestRules } from "./typescript-test/index.ts";
 
 import type { Linter } from "eslint";
 
-export const testFiles = ["**/*.test.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
+const testFiles = ["**/*.test.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 
 const typedTestFiles = ["**/*.test.{ts,tsx,mts,cts}"];
 
 // Runner configuration remains configuration even when it lives beside test files.
-export const runnerConfigFiles = [
+const runnerConfigFiles = [
   "**/{vitest,vite,jest,playwright,cypress,karma,ava}.config.*",
   "**/vitest.workspace.*",
   "**/.mocharc.*",
@@ -53,5 +53,3 @@ export const vitest: Linter.Config[] = defineConfig(
 );
 
 export { vitestRuleOptions } from "./policy-option-rules.ts";
-
-export { vitestRulesOptions } from "./rules/index.ts";

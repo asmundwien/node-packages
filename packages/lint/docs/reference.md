@@ -22,7 +22,7 @@ Inline ESLint configuration is disabled. `--max-warnings=0` makes attempted inli
 
 `setup` applies `eslint-config-prettier` after the shared rules. Use the [formatting package](../../formatting/README.md) for Prettier configuration and CI commands. Statement padding and import ordering remain lint responsibilities.
 
-ESLint, Prettier, and Vitest configuration entry points matching `**/{eslint,prettier,vitest}.config.{js,mjs,cjs,ts,mts,cts}` may use the default exports their loaders require.
+Permit default exports where a framework requires them. Keep exceptions scoped to the files that need them.
 
 ## Separation layers and file-specific overrides
 
