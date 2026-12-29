@@ -21,7 +21,7 @@ pnpm github-actions:check
 
 ## Skills
 
-`pnpm rulesync:install` installs locked skills; `pnpm rulesync:update` refreshes sources and the lockfile. Preview generation with `pnpm rulesync:preview`, then write with `pnpm rulesync:apply`.
+`pnpm rulesync:install` installs locked skills; `pnpm rulesync:update` refreshes sources and the lockfile. Both commands generate skills after installation.
 
 ## Source policy
 

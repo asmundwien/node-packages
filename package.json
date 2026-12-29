@@ -25,10 +25,8 @@
     "package-manifests:check": "sherif",
     "github-actions:check": "github-actionlint .github/workflows/*.yml",
     "dependency-policy:check": "dependency-cruiser --config dependency-policy.config.ts --output-type err-long packages",
-    "rulesync:install": "rulesync install",
-    "rulesync:update": "rulesync install --update",
-    "rulesync:preview": "rulesync generate --dry-run",
-    "rulesync:apply": "rulesync generate"
+    "rulesync:install": "rulesync install && rulesync generate",
+    "rulesync:update": "rulesync install --update && rulesync generate"
   },
   "devDependencies": {
     "@asmundwien/dependency-policy": "workspace:*",
