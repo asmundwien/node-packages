@@ -19,8 +19,9 @@ import { requireColocatedUnitTestsRule } from "./rules/require-colocated-unit-te
 import { requireSafetyCommentForTypeAssertionRule } from "./rules/require-safety-comment-for-type-assertion.ts";
 
 import type { TSESLint } from "@typescript-eslint/utils";
+import type { ESLint } from "eslint";
 
-export const localRegistry: TSESLint.FlatConfig.Plugin = {
+const plugin: TSESLint.FlatConfig.Plugin = {
   meta: { name: "@asmundwien/lint/local" },
   rules: {
     "filename-matches-export": filenameMatchesExportRule,
@@ -44,3 +45,6 @@ export const localRegistry: TSESLint.FlatConfig.Plugin = {
     "require-safety-comment-for-type-assertion": requireSafetyCommentForTypeAssertionRule,
   },
 };
+
+// SAFETY: Native rule cases verify this JavaScript plugin; the two libraries expose different language-neutral plugin declarations.
+export const localPlugin = plugin as ESLint.Plugin;

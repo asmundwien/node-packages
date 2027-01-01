@@ -4,9 +4,10 @@ Follow the [repository contributing guide](../../../docs/contributing.md) and [c
 
 - Select rules explicitly rather than adopting upstream presets. Remove duplicate enforcement, not checks for distinct requirements.
 - Follow the [colocated test contract](./reference.md#localrequire-colocated-unit-tests). Import `RuleTester` directly from `@typescript-eslint/rule-tester`; Vitest globals provide its hooks. Keep Project Service options and helpers in the owning test. Cover accepted cases, diagnostics, and fixes.
-- Register rules in the [local registry](../src/eslint/local/local-registry.ts). Update the [reference](./reference.md) when consumer contracts change. Keep rationale, algorithms, attribution, and source links in source.
-- Preserve the [local-rule license](../src/eslint/local/LICENSE) for derived rules and helpers.
-- Use upstream `TSESLint.RuleModule` types or the [shared rule creator](../src/eslint/local/shared/create-rule.ts). Reuse parser services, the TypeScript checker and upstream AST/type utilities for compiler-backed rules.
+- Implement and register rules in the [local plugin](../src/eslint/local/plugin/index.ts). The plugin owns analysis, implementation types and helpers, colocated rule tests, compiler fixtures and attribution. Keep rationale, algorithms and source links in source. Its imports must not depend on configuration.
+- Select rules, severity, options and file scopes in the [local configuration](../src/eslint/local/index.ts). Consume the plugin only through its entry. Update the [reference](./reference.md) when consumer contracts change.
+- Preserve the [local-rule license](../src/eslint/local/plugin/LICENSE) for derived rules and helpers.
+- Use upstream `TSESLint.RuleModule` types or the [shared rule creator](../src/eslint/local/plugin/shared/create-rule.ts). Reuse parser services, the TypeScript checker and upstream AST/type utilities for compiler-backed rules.
 
 ## Public rule options
 

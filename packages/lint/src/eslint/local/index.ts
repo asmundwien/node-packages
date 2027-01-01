@@ -1,16 +1,14 @@
-import { localRegistry } from "./local-registry.ts";
+import { localPlugin } from "./plugin/index.ts";
 import { localRules } from "./syntax/index.ts";
 import { typedLocalRules } from "./type-safety/index.ts";
 
-import type { ESLint, Linter } from "eslint";
+import type { Linter } from "eslint";
 
 export const local: Linter.Config[] = [
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     name: "@asmundwien/lint/local",
-
-    // SAFETY: Native rule cases verify this JavaScript plugin; the two libraries expose different language-neutral plugin declarations.
-    plugins: { local: localRegistry as ESLint.Plugin },
+    plugins: { local: localPlugin },
     rules: localRules,
   },
   {
