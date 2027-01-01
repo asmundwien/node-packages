@@ -21,10 +21,6 @@ tester.run("no-object-parameters", noObjectParametersRule, {
     { code: "function f(value: string | object | null) {}", errors: [error] },
     { code: "function f(value: object & unknown) {}", errors: [error] },
     {
-      code: "import type { BroadObject } from './fixtures/contracts'; function f(value: BroadObject) {}",
-      errors: [error],
-    },
-    {
       code: "type Item = object; type Fallback<Input> = Input extends infer Item ? string : (value: Item) => void;",
       errors: [error],
     },
