@@ -45,15 +45,6 @@ export function setup({ runtime, tsconfigRootDir }: SetupOptions): Linter.Config
     ...base,
     ...typescript,
     ...runtimeConfig({ runtime, tsconfigRootDir }),
-    {
-      basePath: tsconfigRootDir,
-      files: ["dependency-policy.config.ts"],
-      name: "@asmundwien/lint/dependency-policy-config",
-      rules: {
-        // [architectural-prevention] Policy declarations use repository-owned tooling; package manifests do not own these dependencies.
-        "import-x/no-extraneous-dependencies": "off",
-      },
-    },
     ...vitest,
     ...local,
     // [standardization] Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.

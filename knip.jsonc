@@ -1,14 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   "workspaces": {
-    "packages/dependency-policy": {
-      "entry": ["dependency-policy.config.ts"],
-    },
-    "packages/formatting": {
-      "entry": ["dependency-policy.config.ts"],
-    },
     "packages/lint": {
-      "entry": ["dependency-policy.config.ts", "src/eslint/local/rules/fixtures/contracts.ts"],
+      "entry": ["src/eslint/local/rules/fixtures/contracts.ts"],
     },
   },
 }

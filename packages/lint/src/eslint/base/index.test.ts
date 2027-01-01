@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { base } from "./index.ts";
 
-const frameworkFiles = ["eslint.config.mjs", "prettier.config.mjs", "vitest.config.mjs", "dependency-policy.config.ts"];
+const frameworkFiles = ["eslint.config.mjs", "prettier.config.mjs", "vitest.config.mjs"];
 
 const sourceFiles = [
   "src/index.ts",
@@ -11,7 +11,6 @@ const sourceFiles = [
   "src/prettier.ts",
   "src/prettier.config.test.ts",
   "src/custom.config.mjs",
-  "src/dependency-policy.config.ts",
   "src/eslint.config.mjs",
   "src/prettier.config.mjs",
   "src/vitest.config.mjs",

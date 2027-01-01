@@ -20,18 +20,18 @@ Create `tsconfig.json` beside the package's `package.json`:
 ```json
 {
   "extends": "@asmundwien/tsconfig/node.json",
-  "include": ["src/**/*", "dependency-policy.config.ts"]
+  "include": ["src/**/*"]
 }
 ```
 
-Include the source, colocated tests, and tooling declarations owned by this scope. Explicitly include dynamically loaded declarations because the compiler cannot discover them through a computed import.
+Include the source, colocated tests, and tooling inputs owned by this scope.
 
 For a package with JavaScript source or configuration:
 
 ```json
 {
   "extends": "@asmundwien/tsconfig/node-with-js.json",
-  "include": ["src/**/*", "*.mjs", "dependency-policy.config.ts"]
+  "include": ["src/**/*", "*.mjs"]
 }
 ```
 
@@ -44,7 +44,7 @@ Keep a separate root `tsconfig.json` for root-owned inputs:
 ```json
 {
   "extends": "@asmundwien/tsconfig/node.json",
-  "include": ["dependency-policy.config.ts"]
+  "include": ["scripts/**/*.ts"]
 }
 ```
 
@@ -70,7 +70,7 @@ Add a script to the configured scope's `package.json`:
 }
 ```
 
-Run `pnpm typecheck` locally and in CI alongside [lint's compiler-dependent checks](../lint/docs/reference.md#compiler-checks). In this repository, the root script runs both root and package compiler projects.
+Run `pnpm typecheck` locally and in CI alongside [lint's compiler-dependent checks](../lint/docs/reference.md#compiler-checks). In this repository, the root script runs the workspace package compiler projects.
 
 ## Source requirements
 

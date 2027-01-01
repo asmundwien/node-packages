@@ -1,4 +1,4 @@
 {
   "extends": "@asmundwien/tsconfig/node-with-js.json",
-  "include": ["src/**/*", "*.mjs", "dependency-policy.config.ts"]
+  "include": ["src/**/*", "*.mjs"]
 }
