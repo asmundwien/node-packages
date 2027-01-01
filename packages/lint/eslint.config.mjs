@@ -120,7 +120,12 @@ const config = defineConfig(
         { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
         { filter: "^__(dirname|filename)$", format: [], selector: "objectLiteralProperty" },
       ],
-
+    },
+  },
+  {
+    files: ["src/node/index.ts", "src/vitest/index.ts"],
+    name: "lint/node-plugin-binding",
+    rules: {
       // [standardization] Off (compatibility): The n binding preserves eslint-plugin-n's required default-export name; the authoritative minimum identifier length remains active for every other identifier.
       "id-length": ["error", { ...ruleOptions.base["id-length"][0], exceptions: ["n"] }],
     },
