@@ -37,6 +37,7 @@ export const coreSafetyRulesOptions = {
   curly: [],
   "default-case": [],
   eqeqeq: [],
+  "exadev/barrel-policy": [{ mode: "siblings" }],
   "for-direction": [],
   "getter-return": [],
   "guard-for-in": [],

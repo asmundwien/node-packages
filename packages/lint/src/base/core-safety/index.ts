@@ -27,6 +27,9 @@ export const coreSafetyRules = {
   // [correctness] Use strict equality so coercion cannot silently equate values with different types.
   eqeqeq: ["error", ...coreSafetyRulesOptions.eqeqeq],
 
+  // [architectural-prevention] Keep indexes as direct-sibling re-export interfaces and reject re-exports in implementation files.
+  "exadev/barrel-policy": ["error", ...coreSafetyRulesOptions["exadev/barrel-policy"]],
+
   // [correctness] Catch loop updates that move counters away from their stopping conditions before finite processing becomes nonterminating.
   "for-direction": ["error", ...coreSafetyRulesOptions["for-direction"]],
 
