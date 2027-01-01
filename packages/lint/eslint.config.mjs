@@ -3,8 +3,6 @@ import { defineConfig } from "eslint/config";
 import { ruleOptions, setup } from "@asmundwien/lint";
 
 const analysisParameterLimit = 4;
-const traversalStatementLimit = 25;
-const compactVisitorLineLimit = 75;
 
 const config = defineConfig(
   setup({
@@ -93,17 +91,6 @@ const config = defineConfig(
     rules: {
       // [architectural-prevention] Off (scope): The registry maps every rule name to an explicit import; intermediate registries add indirection without separating behavior, so only this composition file permits up to 24 dependencies.
       "import-x/max-dependencies": ["error", { ...ruleOptions.base["import-x/max-dependencies"][0], max: 24 }],
-    },
-  },
-  {
-    files: ["src/local/plugin/rules/no-reduce-accumulator-copy.ts"],
-    name: "lint/local/no-reduce-accumulator-copy",
-    rules: {
-      // [architectural-prevention] Off (scope): A 75-line ceiling retains the reducer visitor factory while bounding function size.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed accumulator traversal.
-      "max-statements": ["error", traversalStatementLimit],
     },
   },
   {
