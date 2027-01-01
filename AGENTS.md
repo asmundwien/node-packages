@@ -14,6 +14,19 @@ This repository's ecosystem uses strict agentic rules to minimize drift and forc
 - Treat a rule violation as evidence that an architectural threshold has been breached. Rewrite or reorganize the responsible code to satisfy the rule. Do not raise limits, broaden visibility, disable checks, or weaken the rule to accommodate the violation.
 - Verify both permitted behavior and rejection of violations. Passing checks must demonstrate compliance with the declared contract, not merely the absence of detected errors.
 
+### Responding to architectural pressure
+
+Use these signals to decide what to redesign. A split must make a responsibility easier to understand or enforce. If a reviewer still has to follow every extracted helper to understand one decision, reconsider the split. Rewrite the affected modules when a local change cannot resolve the pressure.
+
+| Pressure                                  | Expected response                                                                                                 |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| A function becomes too complex            | Extract a meaningful operation with its own contract.                                                             |
+| A file grows too large                    | Separate responsibilities that change independently.                                                              |
+| A file acquires too many dependencies     | Identify which decisions a cohesive module could own for the caller.                                              |
+| A module accumulates implementation files | Reconsider which responsibilities belong together and give distinct ones their own owners.                        |
+| A module depends on many shared modules   | Check whether the caller coordinates work that belongs behind one interface.                                      |
+| A shared module gains a consumer          | Name the behavior the consumers need in common and justify the access each needs. Keep unrelated helpers private. |
+
 ## Maitenance
 
 Prefer existing ecosystem tooling over custom machinery, and adapt conventions when that removes unnecessary complexity. Tooling choices must preserve the architectural enforcement rules above. Reduced maintenance does not justify weakening those rules.
