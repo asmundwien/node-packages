@@ -57,38 +57,33 @@ function markerPattern(markers: readonly string[]): RegExp {
   return new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(?:${alternation})\s*:\s*\S`, "u");
 }
 
-function hasSafetyJustificationBefore(
-  sourceCode: SourceCode,
-  owner: ESTree.Node,
-  assertion: TypeAssertion,
-  pattern: Readonly<RegExp>,
-): boolean {
-  return sourceCode.getCommentsBefore(owner).some((comment) => {
-    if (comment.range[1] > assertion.range[0] || !pattern.test(comment.value)) {
-      return false;
-    }
-
-    const previousToken = sourceCode.getTokenBefore(comment);
-
-    if (previousToken?.loc.end.line !== comment.loc.start.line) {
-      return true;
-    }
-
-    let statement: ESTree.Node = assertion;
-
-    while (statement.type !== AST_NODE_TYPES.Program && !commentOwnerKinds.has(statement.type)) {
-      statement = statement.parent;
-    }
-
-    return previousToken.range[1] > statement.range[0];
-  });
-}
-
 function hasSafetyComment(sourceCode: SourceCode, node: TypeAssertion, pattern: Readonly<RegExp>): boolean {
+  function hasSafetyJustificationBefore(owner: ESTree.Node): boolean {
+    return sourceCode.getCommentsBefore(owner).some((comment) => {
+      if (comment.range[1] > node.range[0] || !pattern.test(comment.value)) {
+        return false;
+      }
+
+      const previousToken = sourceCode.getTokenBefore(comment);
+
+      if (previousToken?.loc.end.line !== comment.loc.start.line) {
+        return true;
+      }
+
+      let statement: ESTree.Node = node;
+
+      while (statement.type !== AST_NODE_TYPES.Program && !commentOwnerKinds.has(statement.type)) {
+        statement = statement.parent;
+      }
+
+      return previousToken.range[1] > statement.range[0];
+    });
+  }
+
   let current: ESTree.Node = node;
 
   while (current.type !== AST_NODE_TYPES.Program) {
-    if (hasSafetyJustificationBefore(sourceCode, current, node, pattern)) {
+    if (hasSafetyJustificationBefore(current)) {
       return true;
     }
 
@@ -98,7 +93,7 @@ function hasSafetyComment(sourceCode: SourceCode, node: TypeAssertion, pattern: 
       return (
         exportDeclaration.type === AST_NODE_TYPES.ExportNamedDeclaration &&
         exportDeclaration.declaration === current &&
-        hasSafetyJustificationBefore(sourceCode, exportDeclaration, node, pattern)
+        hasSafetyJustificationBefore(exportDeclaration)
       );
     }
 

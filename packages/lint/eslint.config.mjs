@@ -2,8 +2,6 @@ import { defineConfig } from "eslint/config";
 
 import { ruleOptions, setup } from "@asmundwien/lint";
 
-const analysisParameterLimit = 4;
-
 const config = defineConfig(
   setup({
     runtime: "node",
@@ -99,14 +97,6 @@ const config = defineConfig(
     rules: {
       // [correctness] Off (compatibility): This synchronous ESLint rule checks sibling source-path metadata during rule creation; other implementations retain asynchronous filesystem requirements.
       "n/no-sync": "off",
-    },
-  },
-  {
-    files: ["src/local/plugin/rules/require-safety-comment-for-type-assertion.ts"],
-    name: "lint/local/require-safety-comment-for-type-assertion",
-    rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep assertion syntax and comment boundaries explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
     },
   },
   {
