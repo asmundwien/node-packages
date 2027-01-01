@@ -37,6 +37,27 @@ const typedExtensions = ["ts", "tsx", "mts", "cts"];
 
 const diagnosticCases = [
   {
+    code: "const entries = values.map(value => value);",
+    filePath: "eslint.config.mjs",
+    messages: [
+      { ruleId: "no-restricted-syntax", severity: 2 },
+      { ruleId: "no-restricted-syntax", severity: 2 },
+    ],
+    name: "rejects calculated configuration with a lambda",
+  },
+  {
+    code: "const entries = values.filter(predicate);",
+    filePath: "eslint.config.mjs",
+    messages: [{ ruleId: "no-restricted-syntax", severity: 2 }],
+    name: "rejects calculated configuration with a named callback",
+  },
+  {
+    code: "export default defineConfig(setup({ runtime: 'node', tsconfigRootDir: import.meta.dirname }));",
+    filePath: "eslint.config.mjs",
+    messages: [],
+    name: "accepts declarative configuration composition",
+  },
+  {
     code: "const kind = typeof input;",
     filePath: "consumer.js",
     messages: [{ messageId: "runtimeTypeof", ruleId: "local/no-runtime-typeof", severity: 2 }],
@@ -61,6 +82,8 @@ const eslint = new ESLint({
   overrideConfig: setup({ runtime: "generic", tsconfigRootDir: path.resolve(import.meta.dirname, "..") }),
   overrideConfigFile: true,
 });
+
+const policyRulePattern = /^(?:local\/|no-restricted-syntax$)/u;
 
 describe("local plugin configuration", () => {
   test.each(scriptExtensions)("enables only syntax rules for .%s files", async (extension) => {
@@ -97,7 +120,7 @@ describe("local plugin configuration", () => {
     expect(results.flatMap((result) => result.messages.filter(({ fatal }) => fatal === true))).toStrictEqual([]);
 
     expect(
-      results.flatMap((result) => result.messages.filter(({ ruleId }) => ruleId?.startsWith("local/") === true)),
+      results.flatMap((result) => result.messages.filter(({ ruleId }) => policyRulePattern.test(ruleId ?? ""))),
     ).toMatchObject(messages);
   });
 

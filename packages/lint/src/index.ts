@@ -1,10 +1,10 @@
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 import { base } from "./base/index.ts";
+import { defaultExports, eslintConfig, vitest } from "./framework-hardening/index.ts";
 import { local } from "./local/index.ts";
 import { runtimeConfig } from "./runtime-config.ts";
 import { typescript } from "./typescript/index.ts";
-import { vitest } from "./vitest/index.ts";
 
 import type { Runtime } from "./runtime-config.ts";
 import type { Linter } from "eslint";
@@ -27,7 +27,7 @@ export interface SetupOptions {
 /**
  * Creates an ordered ESLint flat configuration for a TypeScript ESM project.
  *
- * Shared rules and type-aware TypeScript checks always apply. Runtime settings follow the shared policy, and Vitest rules apply within their test-file scopes. See the [project-selection contract](../README.md#setup) for compiler project discovery.
+ * Shared rules and type-aware TypeScript checks always apply. Runtime settings follow the shared policy; file policies scope framework exceptions, declarative ESLint configuration, and Vitest checks. See the [project-selection contract](../README.md#setup) for compiler project discovery.
  * @param options - Runtime selection and compiler project root.
  * @param options.runtime - Selects runtime rules, globals and import resolution as described by {@link SetupOptions.runtime}.
  * @param options.tsconfigRootDir - Project root as described by {@link SetupOptions.tsconfigRootDir}.
@@ -45,8 +45,10 @@ export function setup({ runtime, tsconfigRootDir }: SetupOptions): Linter.Config
     ...base,
     ...typescript,
     ...runtimeConfig({ runtime, tsconfigRootDir }),
-    ...vitest,
     ...local,
+    ...defaultExports,
+    ...eslintConfig,
+    ...vitest,
     // [standardization] Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.
     eslintConfigPrettier,
   ];
