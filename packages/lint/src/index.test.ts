@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { ESLint } from "eslint";
 import { describe, expect, expectTypeOf, test } from "vitest";
 
@@ -36,19 +38,27 @@ const typedExtensions = ["ts", "tsx", "mts", "cts"];
 const diagnosticCases = [
   {
     code: "const kind = typeof input;",
+    filePath: "consumer.js",
     messages: [{ messageId: "runtimeTypeof", ruleId: "local/no-runtime-typeof", severity: 2 }],
     name: "reports runtime typeof diagnostics",
   },
   {
     code: 'const missing = typeof input === "undefined";',
+    filePath: "consumer.js",
     messages: [],
     name: "accepts existence probes",
+  },
+  {
+    code: "declare const values: readonly string[]; values.filter(Boolean).map(value => value.toUpperCase());",
+    filePath: "index.ts",
+    messages: [{ messageId: "arrayFilterMap", ruleId: "local/no-array-filter-map", severity: 2 }],
+    name: "runs compiler-backed rules",
   },
 ];
 
 const eslint = new ESLint({
   cwd: import.meta.dirname,
-  overrideConfig: setup({ runtime: "generic", tsconfigRootDir: import.meta.dirname }),
+  overrideConfig: setup({ runtime: "generic", tsconfigRootDir: path.resolve(import.meta.dirname, "..") }),
   overrideConfigFile: true,
 });
 
@@ -81,8 +91,10 @@ describe("local plugin configuration", () => {
     await expect(eslint.calculateConfigForFile("consumer.json")).resolves.toBeUndefined();
   });
 
-  test.each(diagnosticCases)("$name through the public configuration", async ({ code, messages }) => {
-    const results = await eslint.lintText(code, { filePath: "consumer.js" });
+  test.each(diagnosticCases)("$name through the public configuration", async ({ code, filePath, messages }) => {
+    const results = await eslint.lintText(code, { filePath });
+
+    expect(results.flatMap((result) => result.messages.filter(({ fatal }) => fatal === true))).toStrictEqual([]);
 
     expect(
       results.flatMap((result) => result.messages.filter(({ ruleId }) => ruleId?.startsWith("local/") === true)),

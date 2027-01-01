@@ -15,15 +15,15 @@ const error = { messageId: "unsafeDictionary" as const };
 
 tester.run("no-unsafe-dictionary-type", noUnsafeDictionaryTypeRule, {
   invalid: [
-    { code: "type Values = Record<string, unknown>;", errors: [error] },
-    { code: "type Values = { [key: string]: any };", errors: [error] },
-    { code: "type Values = { [key: number]: object };", errors: [error] },
+    { code: "type Values = Record<string, unknown>;", errors: [{ ...error, data: { value: "unknown" } }] },
+    { code: "type Values = { [key: string]: any };", errors: [{ ...error, data: { value: "any" } }] },
+    { code: "type Values = { [key: number]: object };", errors: [{ ...error, data: { value: "object" } }] },
     { code: "type Values = { [key: symbol]: unknown };", errors: [error] },
     { code: "type Values = { [Key in PropertyKey]: NonNullable<unknown> };", errors: [error] },
-    { code: "type Values = Record<string, {}>;", errors: [error] },
+    { code: "type Values = Record<string, {}>;", errors: [{ ...error, data: { value: "empty-object" } }] },
     { code: "interface Empty {} type Values = Record<string, Empty>;", errors: [error] },
     { code: "interface Empty { readonly __brand?: never } type Values = Record<string, Empty>;", errors: [error] },
-    { code: "type Values = Record<string, string | unknown>;", errors: [error] },
+    { code: "type Values = Record<string, string | unknown>;", errors: [{ ...error, data: { value: "unknown" } }] },
     { code: "type Values = Record<string, unknown & {}>;", errors: [error] },
     { code: "interface Owner { id: string } type Values = Record<string, any & Owner>;", errors: [error] },
     { code: "type Escape = unknown; type Values = Record<string, Escape>;", errors: [error] },

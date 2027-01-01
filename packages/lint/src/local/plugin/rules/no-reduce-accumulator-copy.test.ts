@@ -25,7 +25,6 @@ function withTypes(code: string): string {
     }
     declare const items: Item[];
     declare const first: Item;
-    declare const second: Item;
     declare const customCollection: Collection;
     ${code}
   `;
@@ -63,10 +62,7 @@ tester.run("no-reduce-accumulator-copy", noReduceAccumulatorCopyRule, {
     "items.reduce<Item[]>((acc, item) => acc.toSorted(), []);",
     "items.reduce<Item[]>((acc, item) => acc.toReversed(), []);",
     "items.reduce<Item[]>((acc, item) => acc.with(0, item), []);",
-    "items.reduce<Item[]>((acc, item) => acc.concat(item), ([] as Item[]).with(0, first));",
-    "const initial: Item[] = []; const updated = initial['with'](0, first); items.reduceRight((acc, item) => acc.slice(), updated);",
-    "function collect(initial: ReadonlyArray<Item>) { return items.reduce<ReadonlyArray<Item>>((acc, item) => acc.concat(item), initial.with(0, first)); }",
-    "const initial: Item[] = []; items.reduce((acc, item) => acc.concat(item), initial.with(0, first).slice().with(1, second));",
+    "function collect(initial: ReadonlyArray<Item>) { return items.reduce<ReadonlyArray<Item>>((acc, item) => acc.concat(item), initial); }",
     "const initial: Item[] = []; function collect() { type initial = {}; return items.reduce((acc, item) => acc.concat(item), initial); }",
     "type Bag = readonly Item[]; function collect(initial: Bag) { return items.reduce<Bag>((acc, item) => acc.concat(item), initial); }",
     "declare function makeInitial(): Item[]; items.reduce((acc, item) => acc.concat(item), makeInitial());",

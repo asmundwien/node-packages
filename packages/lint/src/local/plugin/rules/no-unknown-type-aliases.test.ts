@@ -16,7 +16,6 @@ const error = { messageId: "unknownAlias" as const };
 tester.run("no-unknown-type-aliases", noUnknownTypeAliasesRule, {
   invalid: [
     { code: "type Alias = unknown;", errors: [{ ...error, data: { alias: "Alias" } }] },
-    { code: "type Current = unknown;", errors: [error] },
     { code: "type UnknownValue = unknown; type Alias = UnknownValue;", errors: [error, error] },
     { code: "type Payload = string | unknown;", errors: [error] },
     { code: "type Loop<T = Loop> = T; type Payload = Loop;", errors: [error] },

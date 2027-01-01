@@ -17,7 +17,7 @@ tester.run("no-widen-then-assert", noWidenThenAssertRule, {
   invalid: [
     {
       code: "type Known<Value> = Value; declare const source: Known<string>; const widened: unknown = source; const parsed = widened as string;",
-      errors: [error],
+      errors: [{ ...error, data: { name: "widened" } }],
     },
     {
       code: "function parse(source: string) { const widened: unknown = source; return widened as string; }",

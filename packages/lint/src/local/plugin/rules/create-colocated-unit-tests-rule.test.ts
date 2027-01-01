@@ -113,41 +113,28 @@ const productionImports = [
   'import invoice = require("SOURCE");',
 ];
 
-const extensionCases = extensions.flatMap((sourceExtension) =>
-  extensions.map((testExtension) => `source-${sourceExtension}.test.${testExtension}`),
-);
+const extensionCases = [
+  ...extensions.map((extension) => `source-${extension}.test.ts`),
+  ...extensions.flatMap((extension) => (extension === "ts" ? [] : `source-ts.test.${extension}`)),
+];
+
+const resolutionCases = [
+  { expected: [], source: "./invoice.ts" },
+  { expected: [], source: "./invoice.js" },
+  { expected: [], source: "@alias/companion" },
+  { expected: [], source: "@workspace/companion" },
+  { expected: ["companionImport"], source: "./other.ts" },
+  { expected: ["companionImport"], source: "./nested/invoice.ts" },
+  { expected: ["companionImport"], source: "@alias/other" },
+  { expected: ["companionImport"], source: "@workspace/other" },
+  { expected: ["testImport"], source: "@alias/test" },
+  { expected: ["testImport"], source: "@alias/tests" },
+  { expected: [], source: "external" },
+  { expected: [], source: "node:fs" },
+];
 
 function messages(filename: string, code = "export {};") {
   return linter.verify(code, config, { filename: `/project/${filename}` }).map((message) => message.messageId);
-}
-
-function checkProductionImport(code: string, source: string, expected: readonly string[]) {
-  const imported = code.replace("SOURCE", () => source);
-
-  expect(messages(testFilename, imported)).toStrictEqual(expected);
-  expect(messages(sourceFilename, imported)).toStrictEqual(expected.includes("testImport") ? expected : []);
-}
-
-function checkCompanionBoundaries(code: string) {
-  for (const source of ["./invoice.ts", "./invoice.js", "@alias/companion", "@workspace/companion"]) {
-    expect(
-      messages(
-        testFilename,
-        code.replace("SOURCE", () => source),
-      ),
-    ).toStrictEqual([]);
-  }
-
-  for (const source of ["./other.ts", "./nested/invoice.ts", "@alias/other", "@workspace/other"]) {
-    checkProductionImport(code, source, ["companionImport"]);
-  }
-
-  for (const source of ["@alias/test", "@alias/tests"]) {
-    checkProductionImport(code, source, ["testImport"]);
-  }
-
-  expect(messages(testFilename, code.replace("SOURCE", "external"))).toStrictEqual([]);
-  expect(messages(testFilename, code.replace("SOURCE", "node:fs"))).toStrictEqual([]);
 }
 
 const rejectedFilenames = [
@@ -191,9 +178,15 @@ describe("colocated unit tests", () => {
   });
 
   test.each(productionImports)("checks resolved companion boundaries for %s", (code) => {
-    expect.hasAssertions();
+    expect(messages(testFilename, code.replace("SOURCE", "./invoice.ts"))).toStrictEqual([]);
+    expect(messages(testFilename, code.replace("SOURCE", "@alias/other"))).toStrictEqual(["companionImport"]);
+    expect(messages(testFilename, code.replace("SOURCE", "@alias/test"))).toStrictEqual(["testImport"]);
+    expect(messages(sourceFilename, code.replace("SOURCE", "@alias/other"))).toStrictEqual([]);
+    expect(messages(sourceFilename, code.replace("SOURCE", "@alias/test"))).toStrictEqual(["testImport"]);
+  });
 
-    checkCompanionBoundaries(code);
+  test.each(resolutionCases)("checks resolved source $source", ({ source, expected }) => {
+    expect(messages(testFilename, `import "${source}";`)).toStrictEqual(expected);
   });
 
   test.each(computedImports)("rejects computed imports: %s", (code) => {

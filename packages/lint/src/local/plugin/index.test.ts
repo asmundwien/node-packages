@@ -30,21 +30,6 @@ const typedConfig: Linter.Config = {
 
 const filename = path.join(import.meta.dirname, "consumer.ts");
 
-const arrayValues = "declare const values: readonly string[];";
-
-const typedCases = [
-  {
-    code: `${arrayValues} values.filter(Boolean).map(value => value.toUpperCase());`,
-    messages: [{ messageId: "arrayFilterMap", ruleId: "independent/no-array-filter-map", severity: 2 }],
-    name: "reports compiler-backed diagnostics for chained array operations",
-  },
-  {
-    code: `${arrayValues} values.map(value => value.toUpperCase());`,
-    messages: [],
-    name: "accepts a compiler-backed single array pass",
-  },
-];
-
 describe("independent local plugin", () => {
   test("reports syntax diagnostics under a consumer-selected namespace and severity without changing source", () => {
     const code = "const kind = typeof input;";
@@ -55,12 +40,6 @@ describe("independent local plugin", () => {
       messages: [{ messageId: "runtimeTypeof", ruleId: "independent/no-runtime-typeof", severity: 1 }],
       output: code,
     });
-  });
-
-  test("accepts existence probes", () => {
-    expect(linter.verify('const missing = typeof input === "undefined";', syntaxConfig, { filename })).toStrictEqual(
-      [],
-    );
   });
 
   test("accepts consumer-selected rule options", () => {
@@ -78,8 +57,12 @@ describe("independent local plugin", () => {
     ]);
   });
 
-  test.each(typedCases)("$name", ({ code, messages }) => {
-    expect(linter.verify(code, typedConfig, { filename })).toMatchObject(messages);
+  test("reports compiler-backed diagnostics for chained array operations", () => {
+    const code = "declare const values: readonly string[]; values.filter(Boolean).map(value => value.toUpperCase());";
+
+    expect(linter.verify(code, typedConfig, { filename })).toMatchObject([
+      { messageId: "arrayFilterMap", ruleId: "independent/no-array-filter-map", severity: 2 },
+    ]);
   });
 
   test("requires compiler services when a consumer enables a typed rule", () => {

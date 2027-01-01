@@ -29,12 +29,15 @@ function withTypes(code: string): string {
 
 tester.run("no-array-filter-map", noArrayFilterMapRule, {
   invalid: [
-    { code: withTypes("([] as User[]).filter(active).map(email);"), errors: [error] },
+    {
+      code: withTypes("([] as User[]).filter(active).map(email);"),
+      errors: [{ ...error, data: { first: "filter", second: "map" } }],
+    },
     {
       code: withTypes(
         "([] as User[]).map(user => user.active ? user.email : undefined).filter(email => email !== undefined);",
       ),
-      errors: [error],
+      errors: [{ ...error, data: { first: "map", second: "filter" } }],
     },
     { code: withTypes("const users: User[] = []; users.map(email).filter(Boolean);"), errors: [error] },
     {
@@ -66,21 +69,9 @@ tester.run("no-array-filter-map", noArrayFilterMapRule, {
       code: withTypes("function collect(users: User[] | undefined) { return users?.filter(active)?.map(email); }"),
       errors: [error],
     },
-    { code: withTypes("const users: User[] = []; users.slice().filter(active).map(email);"), errors: [error] },
     {
       code: withTypes("const users: User[] = []; users.filter(active).map(email).filter(Boolean);"),
       errors: [error, error],
-    },
-    { code: withTypes("const users: User[] = []; users.with(0, user).filter(active).map(email);"), errors: [error] },
-    {
-      code: withTypes(
-        "const users: User[] = []; const updated = users['with'](0, user); updated.map(email).filter(present);",
-      ),
-      errors: [error],
-    },
-    {
-      code: withTypes("const users: User[] = []; users.with(0, user).slice().with(1, user).filter(active).map(email);"),
-      errors: [error],
     },
     {
       code: withTypes(

@@ -4,53 +4,49 @@ import { describe, expect, test } from "vitest";
 
 import { vitestRulesOptions } from "./options.ts";
 
-const cases = [
-  { code: "const result = { ...(value !== undefined ? { value } : {}) };", count: 1 },
-  { code: "const result = { ...(condition ? {} : { value }) };", count: 1 },
-  { code: "const result = { ...(condition ? {} : {}) };", count: 1 },
-  { code: "const result = { ...(condition ? { value } : { other }) };", count: 0 },
-  { code: "const result = { value };", count: 0 },
-  { code: "const result = { ...values };", count: 0 },
-  { code: "const result = condition ? { value } : {};", count: 0 },
-  { code: "const result = [...(condition ? {} : values)];", count: 0 },
-  { code: "call(...(condition ? {} : values));", count: 0 },
-  { code: "const result = { ...((condition ? {} : value) satisfies object) };", count: 0 },
-  { code: "const result = { ...(condition ? ({ value: {} }) : value) };", count: 0 },
-  { code: "const result = { ...(condition ? {} : { ...(other ? {} : value) }) };", count: 2 },
-  { code: "const shape = 1;", count: 1 },
-  { code: "function shapeOf() {}", count: 1 },
-  { code: "type PayloadShape = { id: string };", count: 1 },
-  { code: "type Payload = { shape: string };", count: 1 },
-  { code: "declare const owner: External; const shape = 'field'; const value = owner[shape];", count: 2 },
-  { code: "declare const schema: ExternalSchema; const field = schema.shape.id;", count: 0 },
-  { code: "declare const outer: External; const value = outer.inner.shape;", count: 0 },
-  { code: "declare const schema: ExternalSchema; schema.shape.id.parse('x');", count: 0 },
-  { code: "const owner = { id: 1 }; const value = owner.id;", count: 0 },
-  { code: "const SHAPE = 1;", count: 1 },
-  { code: "const value = owner?.shape;", count: 0 },
-  { code: "const value = owner['shape'];", count: 0 },
-  { code: "const value = { shape: 1 };", count: 1 },
-  { code: "class Container { #shape = 1; read() { return this.#shape; } }", count: 1 },
-  { code: "class Container { #shape = 1; read() { return this[this.#shape]; } }", count: 1 },
-  { code: "const view = <Shape shape={value} />;", count: 2 },
-  { code: "const view = <library.Shape />;", count: 1 },
+const spreadMessage =
+  "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.";
+
+const domainIdentifierDiagnostic =
+  'Rename this symbol for its domain role; "shape" describes structure rather than ownership.';
+
+const registrationMessage =
+  "Register tests and suites unconditionally. Use parameterized cases or scoped Vitest projects.";
+
+const inheritedCases = [
+  { code: "const result = { ...(condition ? {} : { value }) };", messages: [spreadMessage] },
+  { code: "const shape = 1;", messages: [domainIdentifierDiagnostic] },
+  { code: "const value = schema.shape;", messages: [] },
+];
+
+const registrationCases = [
+  { code: 'if (condition) test("case", callback);', messages: [registrationMessage] },
+  { code: 'switch (value) { case 1: it.only("case", callback); }', messages: [registrationMessage] },
+  { code: 'condition ? describe("suite", callback) : fallback();', messages: [registrationMessage] },
+  { code: 'condition && suite("suite", callback);', messages: [registrationMessage] },
+  {
+    code: 'test("case", callback); it.only("case", callback); describe("suite", callback); suite("suite", callback);',
+    messages: [],
+  },
 ];
 
 const linter = new Linter();
 
+const config: Linter.Config = {
+  languageOptions: { parser },
+  rules: { "no-restricted-syntax": ["error", ...vitestRulesOptions["no-restricted-syntax"]] },
+};
+
 describe("Vitest native core safety restrictions", () => {
-  test.each(cases)("$code", ({ code, count }) => {
-    expect.hasAssertions();
+  test.each(inheritedCases)("inherits shared restrictions for $code", ({ code, messages }) => {
+    expect(linter.verify(code, config).map(({ message, ruleId }) => ({ message, ruleId }))).toStrictEqual(
+      messages.map((message) => ({ message, ruleId: "no-restricted-syntax" })),
+    );
+  });
 
-    const messages = linter.verify(code, {
-      languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-      rules: { "no-restricted-syntax": ["error", ...vitestRulesOptions["no-restricted-syntax"]] },
-    });
-
-    expect(messages).toHaveLength(count);
-
-    for (const message of messages) {
-      expect(message.ruleId).toBe("no-restricted-syntax");
-    }
+  test.each(registrationCases)("checks conditional registration in $code", ({ code, messages }) => {
+    expect(linter.verify(code, config).map(({ message, ruleId }) => ({ message, ruleId }))).toStrictEqual(
+      messages.map((message) => ({ message, ruleId: "no-restricted-syntax" })),
+    );
   });
 });

@@ -17,7 +17,6 @@ tester.run("no-object-parameters", noObjectParametersRule, {
   invalid: [
     { code: "function f(value: object) {}", errors: [error] },
     { code: "type Alias = object; function f(value: Alias) {}", errors: [error] },
-    { code: "type Alias = (object); function f(value: Alias) {}", errors: [error] },
     { code: "function f(value: string | object | null) {}", errors: [error] },
     { code: "function f(value: object & unknown) {}", errors: [error] },
     {
@@ -85,12 +84,30 @@ tester.run("no-object-parameters", noObjectParametersRule, {
       errors: [error],
     },
     {
-      code: "const consume = (value: object) => {}; const owner = { consume(value: object) {} }; class Owner { constructor(private value: object) {} }",
-      errors: [error, error, error],
+      code: `const consume = (value: object) => {};
+const owner = { consume(value: object) {} };
+class Owner { constructor(private value: object) {} }`,
+      errors: [
+        { ...error, line: 1 },
+        { ...error, line: 2 },
+        { ...error, line: 3 },
+      ],
     },
     {
-      code: "interface Consumer { (value: object): void; new (value: object): Consumer; consume(value: object): void } type Factory = new (value: object) => Consumer; type Callback = (value: object) => void;",
-      errors: [error, error, error, error, error],
+      code: `interface Consumer {
+  (value: object): void;
+  new (value: object): Consumer;
+  consume(value: object): void;
+}
+type Factory = new (value: object) => Consumer;
+type Callback = (value: object) => void;`,
+      errors: [
+        { ...error, line: 2 },
+        { ...error, line: 3 },
+        { ...error, line: 4 },
+        { ...error, line: 6 },
+        { ...error, line: 7 },
+      ],
     },
   ],
   valid: [

@@ -64,12 +64,30 @@ tester.run("no-unknown-parameters", noUnknownParametersRule, {
       errors: [{ ...error, data: { parameter: "value" } }],
     },
     {
-      code: "const parse = (value: unknown) => {}; const owner = { parse(value: unknown) {} }; class Owner { constructor(private value: unknown) {} }",
-      errors: [error, error, error],
+      code: `const parse = (value: unknown) => {};
+const owner = { parse(value: unknown) {} };
+class Owner { constructor(private value: unknown) {} }`,
+      errors: [
+        { ...error, line: 1 },
+        { ...error, line: 2 },
+        { ...error, line: 3 },
+      ],
     },
     {
-      code: "interface Consumer { (value: unknown): void; new (value: unknown): Consumer; parse(value: unknown): void } type Factory = new (value: unknown) => Consumer; type Callback = (value: unknown) => void;",
-      errors: [error, error, error, error, error],
+      code: `interface Consumer {
+  (value: unknown): void;
+  new (value: unknown): Consumer;
+  parse(value: unknown): void;
+}
+type Factory = new (value: unknown) => Consumer;
+type Callback = (value: unknown) => void;`,
+      errors: [
+        { ...error, line: 2 },
+        { ...error, line: 3 },
+        { ...error, line: 4 },
+        { ...error, line: 6 },
+        { ...error, line: 7 },
+      ],
     },
   ],
   valid: [

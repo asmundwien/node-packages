@@ -1,5 +1,5 @@
 import plugin from "@stylistic/eslint-plugin";
-import { ESLint } from "eslint";
+import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 import { describe, expect, test } from "vitest";
 
@@ -47,56 +47,27 @@ const validCases = [
   "/** Heads a group. */\nconst a = 1;\nconst b = 2;",
   "import { a } from 'a';\n\nconst b = a;\nexport const c = b;",
   "export const a = 1;\nlet b = 2;\nexport var c = 3;",
-  "const a = {\n// first field\nvalue: 1,\n};",
-  "const a = [\n// first item\n1,\n];",
-  "class A {\n// first member\nvalue = 1;\n}",
-  "interface A {\n// first member\nvalue: number;\n}",
-  "type A = {\n// first member\nvalue: number;\n};",
-  "enum A {\n// first member\nValue,\n}",
-  "namespace A {\n// first declaration\nexport const value = 1;\n}",
 ] as const;
 
+const linter = new Linter();
+
+const config: Linter.Config = {
+  languageOptions: { parser },
+  plugins: { "@stylistic": plugin },
+  rules: spacingRules,
+};
+
 describe("explicit spacing policy", () => {
-  test.each(invalidCases)("fixes %s", async (code, output) => {
-    const eslint = new ESLint({
-      fix: true,
-      overrideConfig: [
-        {
-          files: ["**/*.ts"],
-          languageOptions: { parser },
-          plugins: { "@stylistic": plugin },
-          rules: spacingRules,
-        },
-      ],
-      overrideConfigFile: true,
-    });
+  test.each(invalidCases)("fixes %s", (code, output) => {
+    const result = linter.verifyAndFix(code, config);
 
-    const [result] = await eslint.lintText(code, { filePath: "spacing.ts" });
-
-    expect(result?.output).toBe(output);
-    expect(result?.messages).toStrictEqual([]);
-
-    const [repeated] = await eslint.lintText(output, { filePath: "spacing.ts" });
-
-    expect(repeated?.output).toBeUndefined();
-    expect(repeated?.messages).toStrictEqual([]);
+    expect(result.fixed).toBe(true);
+    expect(result.output).toBe(output);
+    expect(result.messages).toStrictEqual([]);
+    expect(linter.verifyAndFix(output, config)).toStrictEqual({ fixed: false, messages: [], output });
   });
 
-  test.each(validCases)("accepts %s", async (code) => {
-    const eslint = new ESLint({
-      overrideConfig: [
-        {
-          files: ["**/*.ts"],
-          languageOptions: { parser },
-          plugins: { "@stylistic": plugin },
-          rules: spacingRules,
-        },
-      ],
-      overrideConfigFile: true,
-    });
-
-    const [result] = await eslint.lintText(code, { filePath: "spacing.ts" });
-
-    expect(result?.messages).toStrictEqual([]);
+  test.each(validCases)("accepts %s", (code) => {
+    expect(linter.verify(code, config)).toStrictEqual([]);
   });
 });

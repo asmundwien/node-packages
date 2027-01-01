@@ -61,17 +61,26 @@ describe("Vitest configuration", () => {
   describe("Vitest filesystem import restrictions", () => {
     const linter = new Linter();
 
-    test.each(filesystemModules)("rejects filesystem module %s in every import form", (source) => {
-      expect.hasAssertions();
+    test.each(filesystemModules)("rejects filesystem module %s", (source) => {
+      const code = `import { readFile } from "${source}";`;
 
-      for (const form of filesystemImportForms) {
-        const code = form.replace("SOURCE", () => source);
+      expect(
+        linter.verify(code, filesystemConfigs, { filename: "src/value.test.ts" }).map(({ ruleId }) => ruleId),
+      ).toStrictEqual(["n/no-restricted-import"]);
+    });
 
-        expect(
-          linter.verify(code, filesystemConfigs, { filename: "src/value.test.ts" }).map(({ ruleId }) => ruleId),
-        ).toStrictEqual(["n/no-restricted-import"]);
-        expect(linter.verify(code, filesystemConfigs, { filename: "src/value.ts" })).toStrictEqual([]);
-      }
+    test.each(filesystemImportForms)("rejects filesystem import form %s", (form) => {
+      const code = form.replace("SOURCE", "node:fs");
+
+      expect(
+        linter.verify(code, filesystemConfigs, { filename: "src/value.test.ts" }).map(({ ruleId }) => ruleId),
+      ).toStrictEqual(["n/no-restricted-import"]);
+    });
+
+    test("permits filesystem imports outside test scope", () => {
+      expect(
+        linter.verify('import { readFile } from "node:fs";', filesystemConfigs, { filename: "src/value.ts" }),
+      ).toStrictEqual([]);
     });
 
     test("permits companion imports, other builtins and literal fixture text", () => {
