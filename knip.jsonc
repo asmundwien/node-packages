@@ -1,8 +1,0 @@
-{
-  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
-  "workspaces": {
-    "packages/lint": {
-      "entry": ["src/local/plugin/rules/fixtures/contracts.ts"],
-    },
-  },
-}
