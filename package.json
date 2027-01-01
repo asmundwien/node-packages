@@ -1,6 +1,7 @@
 {
   "name": "@asmundwien/node-packages",
   "private": true,
+  "type": "module",
   "engines": {
     "node": "26.x"
   },
@@ -23,13 +24,12 @@
     "package-manifests": "sherif --fix",
     "package-manifests:check": "sherif",
     "github-actions:check": "github-actionlint .github/workflows/*.yml",
-    "rulesync:install": "rulesync install",
-    "rulesync:update": "rulesync install --update",
-    "rulesync:preview": "rulesync generate --dry-run",
-    "rulesync:apply": "rulesync generate"
+    "rulesync:install": "rulesync install && rulesync generate",
+    "rulesync:update": "rulesync install --update && rulesync generate"
   },
   "devDependencies": {
     "@asmundwien/formatting": "workspace:*",
+    "@types/node": "26.6.6",
     "github-actionlint": "1.7.12",
     "knip": "6.45.1",
     "prettier": "3.10.1",

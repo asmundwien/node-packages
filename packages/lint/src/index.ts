@@ -1,0 +1,57 @@
+import eslintConfigPrettier from "eslint-config-prettier/flat";
+
+import { base } from "./base/index.ts";
+import { defaultExports, eslintConfig, vitest } from "./framework-hardening/index.ts";
+import { local } from "./local/index.ts";
+import { runtimeConfig } from "./runtime-config.ts";
+import { typescript } from "./typescript/index.ts";
+
+import type { Runtime } from "./runtime-config.ts";
+import type { Linter } from "eslint";
+
+/**
+ * Project settings for {@link setup}.
+ */
+export interface SetupOptions {
+  /**
+   * Selects environment-specific rules, globals and import resolution. Use `generic` for runtime-neutral code, `node` for Node.js, or `react` for React 19 browser projects.
+   */
+  readonly runtime: Runtime;
+
+  /**
+   * Absolute project root containing the import resolver's `tsconfig.json`.
+   */
+  readonly tsconfigRootDir: string;
+}
+
+/**
+ * Creates an ordered ESLint flat configuration for a TypeScript ESM project.
+ *
+ * Shared rules and type-aware TypeScript checks always apply. Runtime settings follow the shared policy; file policies scope framework exceptions, declarative ESLint configuration, and Vitest checks. See the [project-selection contract](../README.md#setup) for compiler project discovery.
+ * @param options - Runtime selection and compiler project root.
+ * @param options.runtime - Selects runtime rules, globals and import resolution as described by {@link SetupOptions.runtime}.
+ * @param options.tsconfigRootDir - Project root as described by {@link SetupOptions.tsconfigRootDir}.
+ * @returns Flat configuration ready to export or compose with file-scoped overrides.
+ * @example
+ * ```ts
+ * export default setup({
+ * runtime: 'node',
+ * tsconfigRootDir: import.meta.dirname,
+ * });
+ * ```
+ */
+export function setup({ runtime, tsconfigRootDir }: SetupOptions): Linter.Config[] {
+  return [
+    ...base,
+    ...typescript,
+    ...runtimeConfig({ runtime, tsconfigRootDir }),
+    ...local,
+    ...defaultExports,
+    ...eslintConfig,
+    ...vitest,
+    // [standardization] Delegate layout to Prettier so ESLint fixes cannot impose conflicting formatting on consumers.
+    eslintConfigPrettier,
+  ];
+}
+
+export { ruleOptions } from "./policy-rules.ts";

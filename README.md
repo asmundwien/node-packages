@@ -6,7 +6,7 @@ Shared ESLint, TypeScript, and Prettier configurations for `@asmundwien` project
 - [@asmundwien/lint](packages/lint/README.md)
 - [@asmundwien/tsconfig](packages/tsconfig/README.md)
 
-[Contributing](docs/contributing.md) · [Action updates](docs/process.md) · [Configuration policy](docs/configuration-policy.md)
+[Contributing](docs/contributing.md) · [Action updates](docs/process.md)
 
 ## License
 

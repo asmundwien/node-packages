@@ -1,14 +1,8 @@
 import { defineConfig } from "eslint/config";
 
-import { ruleOptions, setup } from "@asmundwien/lint/eslint";
-
-const analysisParameterLimit = 4;
-const traversalStatementLimit = 25;
-const compactVisitorLineLimit = 75;
+import { ruleOptions, setup } from "@asmundwien/lint";
 
 const config = defineConfig(
-  // [layer] Treat compiler fixtures as test input; covers only typed-rule contract fixtures; excludes executable tests and production code.
-  { ignores: ["src/eslint/local/test/fixtures/**"], name: "lint/typed-rule-fixtures" },
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
@@ -28,7 +22,7 @@ const config = defineConfig(
 
   // [layer] Exercise diagnostics and fixes through ESLint; covers native rule-test suites; excludes production code and other test suites.
   {
-    files: ["src/eslint/local/rules/*.test.ts", "src/eslint/local/effect/rules/*.test.ts"],
+    files: ["src/local/plugin/rules/*.test.ts"],
     name: "lint/layers/rule-tests",
     rules: {
       // [standardization] Off (compatibility): RuleTester uses output null for no-fix assertions, and native rule schemas accept null options; production sentinel choices remain separate.
@@ -39,18 +33,9 @@ const config = defineConfig(
     },
   },
 
-  {
-    files: ["src/eslint/local/test/rule-tester.ts"],
-    name: "lint/local/rule-tester",
-    rules: {
-      // [architectural-prevention] Off (compatibility): registerTests registers RuleTester cases during describe collection; other setup still requires hooks.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["registerTests"] }],
-    },
-  },
-
   // [layer] Implement source diagnostics; covers syntax and compiler-backed ESLint visitors; excludes tests, shared analysis and settings.
   {
-    files: ["src/eslint/local/rules/*.ts", "src/eslint/local/effect/rules/*.ts"],
+    files: ["src/local/plugin/rules/*.ts"],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-visitors",
     rules: {
@@ -70,13 +55,7 @@ const config = defineConfig(
 
   // [layer] Analyze parser nodes and compiler types; covers rule implementations and shared analysis; excludes tests, runner adapters and policy composition.
   {
-    files: [
-      "src/eslint/local/rules/*.ts",
-      "src/eslint/local/effect/rules/*.ts",
-      "src/eslint/local/shared/*.ts",
-      "src/eslint/local/effect/shared/*.ts",
-      "src/eslint/local/types.ts",
-    ],
+    files: ["src/local/plugin/rules/*.ts", "src/local/plugin/shared/*.ts", "src/local/plugin/types.ts"],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-eslint-compatibility",
     rules: {
@@ -96,7 +75,7 @@ const config = defineConfig(
 
   // [layer] Classify inputs before syntax analysis; covers native syntax and option predicates; excludes visitor implementations, tests and policy composition.
   {
-    files: ["src/eslint/local/shared/*.ts", "src/eslint/local/effect/shared/*.ts"],
+    files: ["src/local/plugin/shared/*.ts"],
     ignores: ["**/*.test.ts"],
     name: "lint/layers/native-boundary-predicates",
     rules: {
@@ -105,15 +84,7 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/effect/rules/prefer-effect-match.ts"],
-    name: "lint/local/effect/prefer-effect-match",
-    rules: {
-      // [architectural-prevention] Off (scope): Duplicate suppression and alternate-chain traversal determine one diagnostic; 25 statements keep the recognition algorithm together but also permit that budget for other functions in this file.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/local-registry.ts"],
+    files: ["src/local/plugin/index.ts"],
     name: "lint/local/registry",
     rules: {
       // [architectural-prevention] Off (scope): The registry maps every rule name to an explicit import; intermediate registries add indirection without separating behavior, so only this composition file permits up to 24 dependencies.
@@ -121,26 +92,7 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/rules/no-reduce-accumulator-copy.ts"],
-    name: "lint/local/no-reduce-accumulator-copy",
-    rules: {
-      // [architectural-prevention] Off (scope): A 75-line ceiling retains the reducer visitor factory while bounding function size.
-      "max-lines-per-function": ["error", compactVisitorLineLimit],
-
-      // [architectural-prevention] Off (scope): Twenty-five statements bound the reviewed accumulator traversal.
-      "max-statements": ["error", traversalStatementLimit],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/require-colocated-unit-tests.test.ts"],
-    name: "lint/local/require-colocated-unit-tests-tests",
-    rules: {
-      // [architectural-prevention] Off (compatibility): The reviewed registerCheckoutAncestorTests helper only registers cases, like tester.run; unrelated collection setup still requires hooks.
-      "vitest/require-hook": ["error", { allowedFunctionCalls: ["tester.run", "registerCheckoutAncestorTests"] }],
-    },
-  },
-  {
-    files: ["src/eslint/local/rules/require-colocated-unit-tests.ts"],
+    files: ["src/local/plugin/rules/require-colocated-unit-tests.ts"],
     name: "lint/local/require-colocated-unit-tests",
     rules: {
       // [correctness] Off (compatibility): This synchronous ESLint rule checks sibling source-path metadata during rule creation; other implementations retain asynchronous filesystem requirements.
@@ -148,15 +100,7 @@ const config = defineConfig(
     },
   },
   {
-    files: ["src/eslint/local/rules/require-safety-comment-for-type-assertion.ts"],
-    name: "lint/local/require-safety-comment-for-type-assertion",
-    rules: {
-      // [architectural-prevention] Off (scope): Four parameters keep assertion syntax and comment boundaries explicit while retaining a reviewed arity ceiling.
-      "@typescript-eslint/max-params": ["error", { max: analysisParameterLimit }],
-    },
-  },
-  {
-    files: ["src/eslint/node/index.ts"],
+    files: ["src/node/index.ts"],
     name: "lint/node-composition",
     rules: {
       // [standardization] Off (compatibility): Node's required __dirname and __filename global keys retain their exact spelling; every other baseline naming selector remains active.
@@ -166,7 +110,12 @@ const config = defineConfig(
         { format: [], modifiers: ["requiresQuotes"], selector: "objectLiteralProperty" },
         { filter: "^__(dirname|filename)$", format: [], selector: "objectLiteralProperty" },
       ],
-
+    },
+  },
+  {
+    files: ["src/node/index.ts", "src/vitest/index.ts"],
+    name: "lint/node-plugin-binding",
+    rules: {
       // [standardization] Off (compatibility): The n binding preserves eslint-plugin-n's required default-export name; the authoritative minimum identifier length remains active for every other identifier.
       "id-length": ["error", { ...ruleOptions.base["id-length"][0], exceptions: ["n"] }],
     },
