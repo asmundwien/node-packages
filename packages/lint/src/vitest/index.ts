@@ -1,5 +1,6 @@
 import plugin from "@vitest/eslint-plugin";
 import { defineConfig } from "eslint/config";
+import n from "eslint-plugin-n";
 
 import { vitestRules } from "./rules/index.ts";
 import { snapshotRules } from "./snapshots/index.ts";
@@ -23,7 +24,7 @@ export const vitest: Linter.Config[] = defineConfig(
     files: testFiles,
     ignores: runnerConfigFiles,
     name: "@asmundwien/lint/vitest",
-    plugins: { vitest: plugin },
+    plugins: { n, vitest: plugin },
     rules: vitestRules,
   },
   {

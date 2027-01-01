@@ -125,7 +125,7 @@ Requires finite string unions and tuple-derived domains to use a module-level UP
 
 ### local/require-colocated-unit-tests
 
-Requires same-directory, same-basename `*.test.*` companions. Source and test extensions may differ, such as `card.test.ts` and `card.tsx`. Rejects `.spec.*`, repeated test suffixes, and `test`, `tests`, or `__tests__` directories. Keep helpers in the owning test.
+Requires same-directory, same-basename `*.test.*` companions. Source and test extensions may differ, such as `card.test.ts` and `card.tsx`.
 
 Tests may import workspace production code only through their companion. Aliases, workspace packages, and alternate import forms do not bypass this restriction. Test composed behavior through its owning entry. Imports and re-exports of tests are forbidden, as are computed dynamic imports in tests.
 

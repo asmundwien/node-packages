@@ -1,6 +1,14 @@
 import { restrictedProperties, restrictedSyntax } from "../../base/index.ts";
 
 export const vitestRulesOptions = {
+  "n/no-restricted-import": [
+    [
+      {
+        name: ["fs", "fs/**", "node:fs", "node:fs/**"],
+        message: "Keep test inputs in the owning test; do not import filesystem APIs.",
+      },
+    ],
+  ],
   "no-magic-numbers": [],
   "no-restricted-globals": [
     {

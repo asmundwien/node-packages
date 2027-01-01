@@ -3,10 +3,13 @@ import { vitestRulesOptions } from "./options.ts";
 import type { Linter } from "eslint";
 
 export const vitestRules = {
+  // [architectural-prevention] Keep filesystem access out of tests, including literal dynamic imports and re-exports.
+  "n/no-restricted-import": ["error", ...vitestRulesOptions["n/no-restricted-import"]],
+
   // [standardization] Off (scope): Tests keep literal inputs, expected results and boundary values beside assertions rather than naming every numeric fixture.
   "no-magic-numbers": ["off", ...vitestRulesOptions["no-magic-numbers"]],
 
-  // [standardization] Require explicit runner API imports, including globalThis and global access, while allowing fixture imports that Vitest's import-only rule would reject.
+  // [standardization] Require explicit runner API imports, including globalThis and global access.
   "no-restricted-globals": ["error", ...vitestRulesOptions["no-restricted-globals"]],
 
   // [enforcement-integrity] Reject skipIf and runIf on ordinary and fixture APIs so runtime conditions cannot silently omit registered verification.

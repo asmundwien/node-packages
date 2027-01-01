@@ -7,8 +7,6 @@ const traversalStatementLimit = 25;
 const compactVisitorLineLimit = 75;
 
 const config = defineConfig(
-  // [layer] Treat compiler fixtures as test input; covers only typed-rule contract fixtures; excludes executable tests and production code.
-  { ignores: ["src/local/plugin/rules/fixtures/**"], name: "lint/typed-rule-fixtures" },
   setup({
     runtime: "node",
     tsconfigRootDir: import.meta.dirname,
