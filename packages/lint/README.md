@@ -9,7 +9,7 @@ Requires Node.js 26 or newer. Install `@asmundwien/lint` with its [ESLint and Ty
 Create `eslint.config.mjs` in the project root:
 
 ```js
-import { setup } from "@asmundwien/lint/eslint";
+import { setup } from "@asmundwien/lint";
 
 export default setup({
   runtime: "node",

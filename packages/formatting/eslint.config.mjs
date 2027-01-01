@@ -1,4 +1,4 @@
-import { setup } from "@asmundwien/lint/eslint";
+import { setup } from "@asmundwien/lint";
 
 export default [
   ...setup({

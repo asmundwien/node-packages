@@ -27,7 +27,7 @@ export interface SetupOptions {
 /**
  * Creates an ordered ESLint flat configuration for a TypeScript ESM project.
  *
- * Shared rules and type-aware TypeScript checks always apply. Runtime settings follow the shared policy, and Vitest rules apply within their test-file scopes. See the [project-selection contract](../../README.md#setup) for compiler project discovery.
+ * Shared rules and type-aware TypeScript checks always apply. Runtime settings follow the shared policy, and Vitest rules apply within their test-file scopes. See the [project-selection contract](../README.md#setup) for compiler project discovery.
  * @param options - Runtime selection and compiler project root.
  * @param options.runtime - Selects runtime rules, globals and import resolution as described by {@link SetupOptions.runtime}.
  * @param options.tsconfigRootDir - Project root as described by {@link SetupOptions.tsconfigRootDir}.

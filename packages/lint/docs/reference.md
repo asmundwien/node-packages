@@ -1,6 +1,6 @@
 # Lint policy reference
 
-Consumer contracts for `setup` and local diagnostics. [Install and configure](../README.md#setup); consult the [source configuration](../src/eslint) for selected upstream rules and rationale.
+Consumer contracts for `setup` and local diagnostics. [Install and configure](../README.md#setup); consult the [source configuration](../src) for selected upstream rules and rationale.
 
 ## File applicability and project selection
 
@@ -8,7 +8,7 @@ The shared ESM policy and syntax-only local rules apply to `js`, `jsx`, `mjs`, `
 
 Type-aware checks apply to `ts`, `tsx`, `mts`, and `cts`. Project Service uses each file's nearest `tsconfig.json` and supports project references. Every linted TypeScript file must belong to a discovered project; `tsconfigRootDir` does not replace per-file discovery.
 
-TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/eslint/runtime-config.ts) for runtime-specific package conditions.
+TypeScript import aliases resolve from `tsconfigRootDir/tsconfig.json`, not each file's nearest project. See [resolver configuration](../src/runtime-config.ts) for runtime-specific package conditions.
 
 ## Compiler checks
 
@@ -33,7 +33,7 @@ Keep `setup(options)` as the baseline. Fix code before relaxing policy. Put just
 - Write only adjustments, with explicit rule keys and project-specific options inline. Do not define reusable options objects or rule bundles in `eslint.config.*`.
 - Prefer supported options over disabling rules. ESLint replaces options rather than merging them; preserve unaffected baseline settings and replace existing naming selectors rather than adding equal-priority duplicates.
 
-Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint/eslint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/eslint/policy-rules.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`.
+Reuse baseline options through `ruleOptions[policyName][ruleId]` from `@asmundwien/lint`. These readonly tuples omit severity; optionless rules use `[]`. [Policy keys](../src/policy-rules.ts) match flat-config names without `@asmundwien/lint/`, except `local/typescript` shares `local`.
 
 Immediately precede each layer with `// [layer] <intent>; covers <responsibility>; excludes <nonmembers>.` Keep the comment consistent with `files` and `ignores`. Each adjusted rule needs its own [rationale comment](./configuration-policy.md#decision-rationale).
 
@@ -55,7 +55,7 @@ Rejects the case-insensitive substring `shape` in symbol names. Noncomputed memb
 
 Applies to `*.test.*` files. Runner configs matching `{vitest,vite,jest,playwright,cypress,karma,ava}.config.*`, `vitest.workspace.*`, or `.mocharc.*` receive shared checks but are excluded from Vitest layers.
 
-See the [Vitest configuration](../src/eslint/vitest/index.ts) for selected rules and options.
+See the [Vitest configuration](../src/vitest/index.ts) for selected rules and options.
 
 ## General local rules
 
