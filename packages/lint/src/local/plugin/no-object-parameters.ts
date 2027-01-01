@@ -6,7 +6,7 @@ import { ESLintUtils } from "@typescript-eslint/utils";
 import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType } from "ts-api-utils";
 import { isIdentifier } from "typescript";
 
-import { createRule } from "../shared/create-rule.ts";
+import { createRule } from "./create-rule.ts";
 
 import type { TSESTree } from "@typescript-eslint/utils";
 

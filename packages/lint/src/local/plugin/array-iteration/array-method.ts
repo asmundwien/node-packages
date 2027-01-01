@@ -1,8 +1,7 @@
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 import { intersectionConstituents, unionConstituents } from "ts-api-utils";
 
-import type { ESTree } from "../types.ts";
-import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
+import type { ParserServicesWithTypeInformation, TSESTree } from "@typescript-eslint/utils";
 import type { TypeChecker } from "typescript";
 
 /**
@@ -10,7 +9,7 @@ import type { TypeChecker } from "typescript";
  * @param node - Expression to inspect beneath optional chaining and TypeScript wrappers.
  * @returns The first node that is not a supported wrapper.
  */
-export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
+export function unwrapArrayExpression(node: TSESTree.Node): TSESTree.Node {
   let current = node;
 
   while (
@@ -31,7 +30,7 @@ export function unwrapArrayExpression(node: ESTree.Node): ESTree.Node {
  * @param node - Potential member access, optionally enclosed in supported wrappers.
  * @returns The static member name and receiver, or null when either the member access or its name cannot be resolved.
  */
-export function arrayMethodTarget(node: ESTree.Node): { readonly name: string; readonly object: ESTree.Node } | null {
+export function arrayMethodTarget(node: TSESTree.Node): { readonly name: string; readonly object: TSESTree.Node } | null {
   const current = unwrapArrayExpression(node);
 
   if (current.type !== AST_NODE_TYPES.MemberExpression) {
@@ -46,7 +45,7 @@ export function arrayMethodTarget(node: ESTree.Node): { readonly name: string; r
 export function isKnownArrayExpression(
   services: ParserServicesWithTypeInformation,
   checker: TypeChecker,
-  node: ESTree.Node,
+  node: TSESTree.Node,
 ): boolean {
   const type = checker.getNonNullableType(services.getTypeAtLocation(node));
 

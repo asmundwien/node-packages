@@ -2,7 +2,8 @@ import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { isIntrinsicNumberType } from "ts-api-utils";
 import ts from "typescript";
 
-import { createRule } from "../shared/create-rule.ts";
+import { createRule } from "../create-rule.ts";
+
 import {
   declarationContainer,
   domainMemberValue,
@@ -12,11 +13,10 @@ import {
   pascalCaseName,
   upperCaseName,
   valueUnionQueries,
-} from "../shared/finite-domains.ts";
-import { StringDomainTypes } from "../shared/string-domain-types.ts";
+} from "./finite-domains.ts";
+import { StringDomainTypes } from "./string-domain-types.ts";
 
-import type { ESTree } from "../types.ts";
-import type { ParserServicesWithTypeInformation, TSESLint } from "@typescript-eslint/utils";
+import type { ParserServicesWithTypeInformation, TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 const messages = {
   companionType: "Declare the matching PascalCase type beside the object as (typeof OBJECT)[keyof typeof OBJECT].",
@@ -43,8 +43,8 @@ class StringDomainAnalysis {
   readonly #services: ParserServicesWithTypeInformation;
   readonly #checker: ts.TypeChecker;
   readonly #types: StringDomainTypes;
-  readonly #validatedObjects = new Set<ESTree.VariableDeclarator>();
-  readonly #validatedPairs = new Map<ESTree.VariableDeclarator, Set<ESTree.TSTypeAliasDeclaration>>();
+  readonly #validatedObjects = new Set<TSESTree.VariableDeclarator>();
+  readonly #validatedPairs = new Map<TSESTree.VariableDeclarator, Set<TSESTree.TSTypeAliasDeclaration>>();
 
   public constructor(context: Context) {
     this.#context = context;
@@ -53,7 +53,7 @@ class StringDomainAnalysis {
     this.#types = new StringDomainTypes(this.#services, context.sourceCode);
   }
 
-  public validateIndex(node: ESTree.TSIndexedAccessType): void {
+  public validateIndex(node: TSESTree.TSIndexedAccessType): void {
     if (isIntrinsicNumberType(this.#services.getTypeAtLocation(node.indexType))) {
       if (isStringTupleType(this.#services.getTypeAtLocation(node.objectType), this.#checker)) {
         this.#context.report({ messageId: "tupleUnion", node });
@@ -63,7 +63,7 @@ class StringDomainAnalysis {
     }
   }
 
-  public validateUnion(node: ESTree.TSUnionType): void {
+  public validateUnion(node: TSESTree.TSUnionType): void {
     if (
       !this.#types.isExplicitStringDomainUnion(node) ||
       this.#types.isUtilityKeyUnion(node) ||
@@ -75,7 +75,7 @@ class StringDomainAnalysis {
     this.#context.report({ messageId: "literalUnion", node });
   }
 
-  public validateDeclaration(node: ESTree.VariableDeclarator): void {
+  public validateDeclaration(node: TSESTree.VariableDeclarator): void {
     if (!this.#types.isStringDomainCandidate(node)) {
       return;
     }
@@ -87,7 +87,7 @@ class StringDomainAnalysis {
     }
   }
 
-  #validateMember(property: ESTree.ObjectLiteralElement, values: Set<string>): void {
+  #validateMember(property: TSESTree.ObjectLiteralElement, values: Set<string>): void {
     const value = domainMemberValue(property);
 
     if (value === undefined) {
@@ -103,7 +103,7 @@ class StringDomainAnalysis {
     values.add(value);
   }
 
-  #validateMembers(object: ESTree.ObjectExpression): void {
+  #validateMembers(object: TSESTree.ObjectExpression): void {
     const values = new Set<string>();
 
     if (object.properties.length === 0) {
@@ -115,7 +115,7 @@ class StringDomainAnalysis {
     }
   }
 
-  #validateObject(declaration: ESTree.VariableDeclarator): void {
+  #validateObject(declaration: TSESTree.VariableDeclarator): void {
     if (this.#validatedObjects.has(declaration)) {
       return;
     }
@@ -140,7 +140,7 @@ class StringDomainAnalysis {
     }
   }
 
-  #companionFor(declaration: ESTree.VariableDeclarator): ESTree.TSTypeAliasDeclaration | undefined {
+  #companionFor(declaration: TSESTree.VariableDeclarator): TSESTree.TSTypeAliasDeclaration | undefined {
     if (declaration.id.type !== AST_NODE_TYPES.Identifier) {
       return undefined;
     }
@@ -165,7 +165,7 @@ class StringDomainAnalysis {
     return undefined;
   }
 
-  #validatePairContract(declaration: ESTree.VariableDeclarator, alias: ESTree.TSTypeAliasDeclaration): void {
+  #validatePairContract(declaration: TSESTree.VariableDeclarator, alias: TSESTree.TSTypeAliasDeclaration): void {
     if (
       declaration.id.type !== AST_NODE_TYPES.Identifier ||
       !pascalCaseName.test(alias.id.name) ||
@@ -196,8 +196,8 @@ class StringDomainAnalysis {
     }
   }
 
-  #validatePair(declaration: ESTree.VariableDeclarator, alias: ESTree.TSTypeAliasDeclaration): void {
-    const aliases = this.#validatedPairs.get(declaration) ?? new Set<ESTree.TSTypeAliasDeclaration>();
+  #validatePair(declaration: TSESTree.VariableDeclarator, alias: TSESTree.TSTypeAliasDeclaration): void {
+    const aliases = this.#validatedPairs.get(declaration) ?? new Set<TSESTree.TSTypeAliasDeclaration>();
 
     if (aliases.has(alias) || declaration.id.type !== AST_NODE_TYPES.Identifier) {
       return;
@@ -209,7 +209,7 @@ class StringDomainAnalysis {
     this.#validatePairContract(declaration, alias);
   }
 
-  #validateIndexedPair(node: ESTree.TSIndexedAccessType, declaration: ESTree.VariableDeclarator): void {
+  #validateIndexedPair(node: TSESTree.TSIndexedAccessType, declaration: TSESTree.VariableDeclarator): void {
     this.#validateObject(declaration);
 
     const alias =
@@ -222,7 +222,7 @@ class StringDomainAnalysis {
     }
   }
 
-  #validateObjectIndex(node: ESTree.TSIndexedAccessType): void {
+  #validateObjectIndex(node: TSESTree.TSIndexedAccessType): void {
     const queries = valueUnionQueries(node);
 
     if (queries === undefined) {

@@ -4,8 +4,9 @@
  */
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 
-import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from "../shared/array-method.ts";
-import { createRule } from "../shared/create-rule.ts";
+import { createRule } from "../create-rule.ts";
+
+import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from "./array-method.ts";
 
 export const noArrayFilterMapRule = createRule({
   create(context) {

@@ -4,10 +4,9 @@
  */
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { ESTree, SourceCode } from "../types.ts";
-import type { TSESLint } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 
-type TypeAssertion = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
+type TypeAssertion = TSESTree.TSAsExpression | TSESTree.TSTypeAssertion;
 
 interface SafetyCommentOptions {
   readonly markers?: readonly string[];
@@ -57,8 +56,8 @@ function markerPattern(markers: readonly string[]): RegExp {
   return new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(?:${alternation})\s*:\s*\S`, "u");
 }
 
-function hasSafetyComment(sourceCode: SourceCode, node: TypeAssertion, pattern: Readonly<RegExp>): boolean {
-  function hasSafetyJustificationBefore(owner: ESTree.Node): boolean {
+function hasSafetyComment(sourceCode: TSESLint.SourceCode, node: TypeAssertion, pattern: Readonly<RegExp>): boolean {
+  function hasSafetyJustificationBefore(owner: TSESTree.Node): boolean {
     return sourceCode.getCommentsBefore(owner).some((comment) => {
       if (comment.range[1] > node.range[0] || !pattern.test(comment.value)) {
         return false;
@@ -70,7 +69,7 @@ function hasSafetyComment(sourceCode: SourceCode, node: TypeAssertion, pattern: 
         return true;
       }
 
-      let statement: ESTree.Node = node;
+      let statement: TSESTree.Node = node;
 
       while (statement.type !== AST_NODE_TYPES.Program && !commentOwnerKinds.has(statement.type)) {
         statement = statement.parent;
@@ -80,7 +79,7 @@ function hasSafetyComment(sourceCode: SourceCode, node: TypeAssertion, pattern: 
     });
   }
 
-  let current: ESTree.Node = node;
+  let current: TSESTree.Node = node;
 
   while (current.type !== AST_NODE_TYPES.Program) {
     if (hasSafetyJustificationBefore(current)) {

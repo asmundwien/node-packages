@@ -2,24 +2,24 @@ import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 import { isIntrinsicUndefinedType, isStringLiteralType, unionConstituents } from "ts-api-utils";
 import ts from "typescript";
 
-import { resolveVariable } from "./resolve-variable.ts";
+import { resolveVariable } from "../resolve-variable.ts";
 
-import type { ESTree, SourceCode, Variable } from "../types.ts";
+import type { TSESTree } from "@typescript-eslint/utils";
 
 export const upperCaseName = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/u;
 export const pascalCaseName = /^[A-Z][A-Za-z0-9]*$/u;
 
 interface Initializer {
-  readonly expression: ESTree.Expression;
+  readonly expression: TSESTree.Expression;
   readonly hasConstAssertion: boolean;
 }
 
 interface ValueUnionQueries {
-  readonly keys: ESTree.Identifier;
-  readonly object: ESTree.Identifier;
+  readonly keys: TSESTree.Identifier;
+  readonly object: TSESTree.Identifier;
 }
 
-export function isStringLiteral(node: ESTree.Node | null | undefined): node is ESTree.StringLiteral {
+export function isStringLiteral(node: TSESTree.Node | null | undefined): node is TSESTree.StringLiteral {
   return node?.type === AST_NODE_TYPES.Literal && (node.raw.startsWith('"') || node.raw.startsWith("'"));
 }
 
@@ -59,7 +59,7 @@ export function objectNameForType(name: string): string {
     .toUpperCase();
 }
 
-function localDeclarator(variable: Variable | null): ESTree.VariableDeclarator | undefined {
+function localDeclarator(variable: TSESLint.Scope.Variable | null): TSESTree.VariableDeclarator | undefined {
   if (variable?.defs.length !== 1) {
     return undefined;
   }
@@ -72,7 +72,7 @@ function localDeclarator(variable: Variable | null): ESTree.VariableDeclarator |
     : undefined;
 }
 
-export function initializer(expression: ESTree.Expression): Initializer {
+export function initializer(expression: TSESTree.Expression): Initializer {
   let current = expression;
   let hasConstAssertion = false;
   let hasOtherAssertion = false;
@@ -100,7 +100,7 @@ export function initializer(expression: ESTree.Expression): Initializer {
   return { expression: current, hasConstAssertion: hasConstAssertion && !hasOtherAssertion };
 }
 
-export function declarationContainer(node: ESTree.Node): ESTree.Node {
+export function declarationContainer(node: TSESTree.Node): TSESTree.Node {
   const { parent } = node;
 
   if (parent === undefined) {
@@ -113,13 +113,13 @@ export function declarationContainer(node: ESTree.Node): ESTree.Node {
     : parent;
 }
 
-function queriedIdentifier(node: ESTree.TypeNode): ESTree.Identifier | undefined {
+function queriedIdentifier(node: TSESTree.TypeNode): TSESTree.Identifier | undefined {
   return node.type === AST_NODE_TYPES.TSTypeQuery && node.exprName.type === AST_NODE_TYPES.Identifier
     ? node.exprName
     : undefined;
 }
 
-export function valueUnionQueries(node: ESTree.TSIndexedAccessType): ValueUnionQueries | undefined {
+export function valueUnionQueries(node: TSESTree.TSIndexedAccessType): ValueUnionQueries | undefined {
   const object = queriedIdentifier(node.objectType);
 
   if (
@@ -136,7 +136,7 @@ export function valueUnionQueries(node: ESTree.TSIndexedAccessType): ValueUnionQ
   return keys === undefined ? undefined : { keys, object };
 }
 
-export function domainMemberValue(member: ESTree.ObjectLiteralElement): string | undefined {
+export function domainMemberValue(member: TSESTree.ObjectLiteralElement): string | undefined {
   return member.type === AST_NODE_TYPES.Property &&
     !member.computed &&
     !member.method &&
@@ -150,7 +150,7 @@ export function domainMemberValue(member: ESTree.ObjectLiteralElement): string |
     : undefined;
 }
 
-function immutableAlias(declaration: ESTree.VariableDeclarator): ESTree.Identifier | undefined {
+function immutableAlias(declaration: TSESTree.VariableDeclarator): TSESTree.Identifier | undefined {
   if (declaration.id.type === AST_NODE_TYPES.Identifier && declaration.id.typeAnnotation !== undefined) {
     return undefined;
   }
@@ -165,10 +165,10 @@ function immutableAlias(declaration: ESTree.VariableDeclarator): ESTree.Identifi
 }
 
 function resolvedDeclarator(
-  sourceCode: SourceCode,
-  identifier: ESTree.Identifier,
-): ESTree.VariableDeclarator | undefined {
-  const seen = new Set<ESTree.VariableDeclarator>();
+  sourceCode: TSESLint.SourceCode,
+  identifier: TSESTree.Identifier,
+): TSESTree.VariableDeclarator | undefined {
+  const seen = new Set<TSESTree.VariableDeclarator>();
   let declaration = localDeclarator(resolveVariable(sourceCode, identifier));
 
   while (declaration !== undefined && !seen.has(declaration)) {
@@ -187,9 +187,9 @@ function resolvedDeclarator(
 }
 
 export function stringDomainObject(
-  declaration: ESTree.VariableDeclarator,
-  sourceCode: SourceCode,
-): ESTree.ObjectExpression | undefined {
+  declaration: TSESTree.VariableDeclarator,
+  sourceCode: TSESLint.SourceCode,
+): TSESTree.ObjectExpression | undefined {
   const expression = declaration.init === null ? undefined : initializer(declaration.init).expression;
   const alias = immutableAlias(declaration);
   const resolved = alias === undefined ? undefined : resolvedDeclarator(sourceCode, alias);

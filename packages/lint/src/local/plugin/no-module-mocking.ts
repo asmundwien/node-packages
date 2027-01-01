@@ -4,9 +4,9 @@
  */
 import { AST_NODE_TYPES, TSESLint } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "../shared/resolve-variable.ts";
+import { resolveVariable } from "./resolve-variable.ts";
 
-import type { ESTree, SourceCode } from "../types.ts";
+import type { TSESTree } from "@typescript-eslint/utils";
 
 const moduleMockMethods = new Set(["doMock", "mock", "unstable_mockModule"]);
 
@@ -16,7 +16,7 @@ const testFrameworkNames = {
   vitest: true,
 } satisfies Record<string, true>;
 
-function importedName(node: ESTree.Node): string | null {
+function importedName(node: TSESTree.Node): string | null {
   if (node.type !== AST_NODE_TYPES.ImportSpecifier) {
     return null;
   }
@@ -24,7 +24,10 @@ function importedName(node: ESTree.Node): string | null {
   return node.imported.type === AST_NODE_TYPES.Identifier ? node.imported.name : node.imported.value;
 }
 
-function isTestFrameworkObject(sourceCode: SourceCode, expression: ESTree.Expression): expression is ESTree.Identifier {
+function isTestFrameworkObject(
+  sourceCode: TSESLint.SourceCode,
+  expression: TSESTree.Expression,
+): expression is TSESTree.Identifier {
   if (expression.type !== AST_NODE_TYPES.Identifier) {
     return false;
   }
@@ -54,7 +57,7 @@ function isTestFrameworkObject(sourceCode: SourceCode, expression: ESTree.Expres
   });
 }
 
-function isModuleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
+function isModuleMockCall(sourceCode: TSESLint.SourceCode, callee: TSESTree.Expression): boolean {
   if (
     !("property" in callee) ||
     !("object" in callee) ||

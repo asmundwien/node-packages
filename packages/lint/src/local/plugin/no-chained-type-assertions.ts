@@ -4,12 +4,11 @@
  */
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
-import type { ESTree } from "../types.ts";
-import type { TSESLint } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 
-type TypeAssertionExpression = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
+type TypeAssertionExpression = TSESTree.TSAsExpression | TSESTree.TSTypeAssertion;
 
-function isTransparentExpression(node: ESTree.Node): node is ESTree.TSSatisfiesExpression | ESTree.TSNonNullExpression {
+function isTransparentExpression(node: TSESTree.Node): node is TSESTree.TSSatisfiesExpression | TSESTree.TSNonNullExpression {
   return node.type === AST_NODE_TYPES.TSSatisfiesExpression || node.type === AST_NODE_TYPES.TSNonNullExpression;
 }
 
@@ -24,7 +23,7 @@ function isConstAssertion(node: TypeAssertionExpression): boolean {
 }
 
 function isOutermostAssertionInChain(node: TypeAssertionExpression): boolean {
-  let current: ESTree.Node = node;
+  let current: TSESTree.Node = node;
   let { parent } = current;
 
   while (isTransparentExpression(parent) && parent.expression === current) {
@@ -38,7 +37,7 @@ function isOutermostAssertionInChain(node: TypeAssertionExpression): boolean {
 function isForbiddenAssertionChain(node: TypeAssertionExpression): boolean {
   let assertionCount = 0;
   let hasNonConstAssertion = false;
-  let current: ESTree.Expression = node;
+  let current: TSESTree.Expression = node;
 
   while (ASTUtils.isTypeAssertion(current) || isTransparentExpression(current)) {
     if (ASTUtils.isTypeAssertion(current)) {

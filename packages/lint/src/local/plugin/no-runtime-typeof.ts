@@ -4,15 +4,14 @@
  */
 import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
-import type { ESTree } from "../types.ts";
-import type { TSESLint } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 /**
  * Return whether a typeof result is compared with the literal string "undefined".
  * @param node - Unary expression whose comparison is inspected.
  * @returns Whether the parent compares this expression with the string "undefined" using an equality operator.
  */
-function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
+function isExistenceProbe(node: TSESTree.UnaryExpression): boolean {
   const { parent } = node;
 
   if (parent.type !== AST_NODE_TYPES.BinaryExpression || !["===", "!==", "==", "!="].includes(parent.operator)) {
@@ -24,7 +23,7 @@ function isExistenceProbe(node: ESTree.UnaryExpression): boolean {
   return other.type === AST_NODE_TYPES.Literal && other.value === "undefined";
 }
 
-function isInsideTypeGuard(node: ESTree.Node): boolean {
+function isInsideTypeGuard(node: TSESTree.Node): boolean {
   if (node.type === AST_NODE_TYPES.Program) {
     return false;
   }

@@ -7,18 +7,18 @@ import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { isNodeFlagSet } from "ts-api-utils";
 import ts from "typescript";
 
-import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from "../shared/array-method.ts";
-import { createRule } from "../shared/create-rule.ts";
+import { createRule } from "../create-rule.ts";
 
-import type { ESTree } from "../types.ts";
-import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
+import { arrayMethodTarget, isKnownArrayExpression, unwrapArrayExpression } from "./array-method.ts";
+
+import type { ParserServicesWithTypeInformation, TSESTree } from "@typescript-eslint/utils";
 
 const maximumReduceArguments = 2;
 
 function reducerAccumulator(
   services: ParserServicesWithTypeInformation,
   checker: ts.TypeChecker,
-  callback: ESTree.ArrowFunctionExpression | ESTree.FunctionExpression,
+  callback: TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression,
 ): ts.Symbol | undefined {
   let owner = callback.parent;
 
@@ -53,7 +53,7 @@ function reducerAccumulator(
 function enclosingReducer(
   services: ParserServicesWithTypeInformation,
   checker: ts.TypeChecker,
-  node: ESTree.Node,
+  node: TSESTree.Node,
 ): ts.Symbol | undefined {
   if (node.type === AST_NODE_TYPES.Program) {
     return undefined;
@@ -88,7 +88,7 @@ function constInitializer(symbol: ts.Symbol): ts.Expression | undefined {
     : undefined;
 }
 
-function referencedSymbol(services: ParserServicesWithTypeInformation, node: ESTree.Node): ts.Symbol | undefined {
+function referencedSymbol(services: ParserServicesWithTypeInformation, node: TSESTree.Node): ts.Symbol | undefined {
   const expression = unwrapArrayExpression(node);
 
   return expression.type === AST_NODE_TYPES.Identifier ? services.getSymbolAtLocation(expression) : undefined;
@@ -96,7 +96,7 @@ function referencedSymbol(services: ParserServicesWithTypeInformation, node: EST
 
 function isAccumulatorReference(
   services: ParserServicesWithTypeInformation,
-  node: ESTree.Node,
+  node: TSESTree.Node,
   accumulator: ts.Symbol,
 ): boolean {
   const visited = new Set<ts.Symbol>();
@@ -119,7 +119,7 @@ function isAccumulatorReference(
   return false;
 }
 
-function isBuiltinConstructor(services: ParserServicesWithTypeInformation, node: ESTree.Node, name: string): boolean {
+function isBuiltinConstructor(services: ParserServicesWithTypeInformation, node: TSESTree.Node, name: string): boolean {
   const symbol = services.getTypeAtLocation(node).getSymbol();
 
   return symbol?.getName() === name && isSymbolFromDefaultLibrary(services.program, symbol);
@@ -127,7 +127,7 @@ function isBuiltinConstructor(services: ParserServicesWithTypeInformation, node:
 
 function hasAssignedAccumulatorCopy(
   services: ParserServicesWithTypeInformation,
-  node: ESTree.CallExpression,
+  node: TSESTree.CallExpression,
   accumulator: ts.Symbol,
 ): boolean {
   const [target] = node.arguments;
@@ -150,7 +150,7 @@ function hasAssignedAccumulatorCopy(
 function isAccumulatorCopy(
   services: ParserServicesWithTypeInformation,
   checker: ts.TypeChecker,
-  node: ESTree.CallExpression,
+  node: TSESTree.CallExpression,
 ): boolean {
   const method = arrayMethodTarget(node.callee);
   const accumulator = method === null ? undefined : enclosingReducer(services, checker, node);

@@ -6,8 +6,9 @@ import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { isNodeFlagSet } from "ts-api-utils";
 import ts from "typescript";
 
-import { createRule } from "../shared/create-rule.ts";
-import { classifyWideningTarget, hasTypeEvidenceLoss } from "../shared/widening-types.ts";
+import { createRule } from "../create-rule.ts";
+
+import { classifyWideningTarget, hasTypeEvidenceLoss } from "./type-evidence.ts";
 
 import type { TSESTree } from "@typescript-eslint/utils";
 

@@ -1,7 +1,7 @@
 import { isTypeAnyType, isTypeNeverType, isTypeUnknownType } from "@typescript-eslint/type-utils";
 import { isIntrinsicErrorType, isIntrinsicNonPrimitiveType, isObjectType, isTypeParameter } from "ts-api-utils";
 
-import { classifyUnsafeDictionary } from "./classify-unsafe-dictionary.ts";
+import { classifyUnsafeDictionary } from "../dictionary-contracts/classify-unsafe-dictionary.ts";
 
 import type ts from "typescript";
 

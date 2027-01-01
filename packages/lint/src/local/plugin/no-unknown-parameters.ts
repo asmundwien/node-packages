@@ -7,7 +7,7 @@ import { ESLintUtils } from "@typescript-eslint/utils";
 import { isIntrinsicErrorType } from "ts-api-utils";
 import { isIdentifier, isTypePredicateNode } from "typescript";
 
-import { createRule } from "../shared/create-rule.ts";
+import { createRule } from "./create-rule.ts";
 
 import type { TSESTree } from "@typescript-eslint/utils";
 import type { Declaration, ParameterDeclaration, SignatureDeclaration, TypeChecker } from "typescript";

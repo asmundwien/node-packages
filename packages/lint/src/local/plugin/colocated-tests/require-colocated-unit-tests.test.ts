@@ -33,7 +33,7 @@ describe("colocation filesystem adapter", () => {
   test("rejects another existing production module through the real resolver", () => {
     expect(
       linter
-        .verify('import "./no-runtime-typeof.ts";', config, { filename })
+        .verify('import "../no-runtime-typeof.ts";', config, { filename })
         .map(({ messageId, ruleId }) => ({ messageId, ruleId })),
     ).toStrictEqual([{ messageId: "companionImport", ruleId: "local/require-colocated-unit-tests" }]);
   });

@@ -1,7 +1,8 @@
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { Context, ESTree } from "../types.ts";
-import type { TSESLint } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
+type Context = Readonly<Pick<TSESLint.RuleContext<string, readonly unknown[]>, "report">>;
 
 const frameworkFilenames = {
   default: true,
@@ -22,7 +23,7 @@ const frameworkFilenames = {
   unauthorized: true,
 } satisfies Readonly<Record<string, true>>;
 
-function isCallableInitializer(node: ESTree.Expression | null): boolean {
+function isCallableInitializer(node: TSESTree.Expression | null): boolean {
   let expression = node;
 
   while (expression !== null) {
@@ -56,7 +57,7 @@ function kebabName(name: string): string {
     .toLowerCase();
 }
 
-function collectLocalDeclaration(declaration: ESTree.Node, callables: Set<string>): void {
+function collectLocalDeclaration(declaration: TSESTree.Node, callables: Set<string>): void {
   if (
     (declaration.type === AST_NODE_TYPES.FunctionDeclaration ||
       declaration.type === AST_NODE_TYPES.TSDeclareFunction) &&
@@ -72,7 +73,7 @@ function collectLocalDeclaration(declaration: ESTree.Node, callables: Set<string
   }
 }
 
-function collectLocalCallables(program: ESTree.Program): Set<string> {
+function collectLocalCallables(program: TSESTree.Program): Set<string> {
   const callables = new Set<string>();
 
   for (const statement of program.body) {
@@ -91,9 +92,9 @@ function collectLocalCallables(program: ESTree.Program): Set<string> {
 }
 
 function collectPublicDeclaration(
-  declaration: ESTree.Node,
+  declaration: TSESTree.Node,
   localCallables: ReadonlySet<string>,
-  publicCallables: Map<string, ESTree.Node>,
+  publicCallables: Map<string, TSESTree.Node>,
 ): void {
   if (
     (declaration.type === AST_NODE_TYPES.FunctionDeclaration ||
@@ -111,9 +112,9 @@ function collectPublicDeclaration(
 }
 
 function collectNamedExports(
-  statement: ESTree.ExportNamedDeclaration,
+  statement: TSESTree.ExportNamedDeclaration,
   localCallables: ReadonlySet<string>,
-  publicCallables: Map<string, ESTree.Node>,
+  publicCallables: Map<string, TSESTree.Node>,
 ): void {
   if (statement.source !== null) {
     return;
@@ -140,10 +141,10 @@ function collectNamedExports(
 }
 
 function collectPublicCallables(
-  program: ESTree.Program,
+  program: TSESTree.Program,
   localCallables: ReadonlySet<string>,
-): Map<string, ESTree.Node> {
-  const publicCallables = new Map<string, ESTree.Node>();
+): Map<string, TSESTree.Node> {
+  const publicCallables = new Map<string, TSESTree.Node>();
 
   for (const statement of program.body) {
     if (statement.type === AST_NODE_TYPES.ExportNamedDeclaration) {
@@ -164,7 +165,7 @@ function collectPublicCallables(
 
 function reportFilename(
   context: Context,
-  program: ESTree.Program,
+  program: TSESTree.Program,
   { basename, extension }: { basename: string; extension: string },
 ): void {
   const publicCallables = collectPublicCallables(program, collectLocalCallables(program));
@@ -208,7 +209,7 @@ export const filenameMatchesExportRule: TSESLint.RuleModule<string> = {
     }
 
     return {
-      "Program:exit"(program: ESTree.Program) {
+      "Program:exit"(program: TSESTree.Program) {
         reportFilename(context, program, { basename, extension });
       },
     };

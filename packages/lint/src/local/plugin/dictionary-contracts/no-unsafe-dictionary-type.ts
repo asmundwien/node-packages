@@ -5,8 +5,9 @@
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import ts from "typescript";
 
-import { classifyUnsafeDictionary } from "../shared/classify-unsafe-dictionary.ts";
-import { createRule } from "../shared/create-rule.ts";
+import { createRule } from "../create-rule.ts";
+
+import { classifyUnsafeDictionary } from "./classify-unsafe-dictionary.ts";
 
 import type { ParserServicesWithTypeInformation, TSESTree } from "@typescript-eslint/utils";
 

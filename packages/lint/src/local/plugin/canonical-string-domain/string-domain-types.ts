@@ -11,8 +11,7 @@ import {
   upperCaseName,
 } from "./finite-domains.ts";
 
-import type { ESTree, SourceCode } from "../types.ts";
-import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils";
+import type { ParserServicesWithTypeInformation, TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 function utilityKeyIndex(name: string): number | undefined {
   switch (name) {
@@ -33,11 +32,11 @@ function utilityKeyIndex(name: string): number | undefined {
 
 export class StringDomainTypes {
   readonly #services: ParserServicesWithTypeInformation;
-  readonly #sourceCode: SourceCode;
+  readonly #sourceCode: TSESLint.SourceCode;
   readonly #checker: ts.TypeChecker;
   readonly #exports: readonly ts.Symbol[];
 
-  public constructor(services: ParserServicesWithTypeInformation, sourceCode: SourceCode) {
+  public constructor(services: ParserServicesWithTypeInformation, sourceCode: TSESLint.SourceCode) {
     this.#services = services;
     this.#sourceCode = sourceCode;
     this.#checker = services.program.getTypeChecker();
@@ -45,11 +44,11 @@ export class StringDomainTypes {
     this.#exports = symbol === undefined ? [] : this.#checker.getExportsOfModule(symbol);
   }
 
-  public symbolAt(node: ESTree.Node): ts.Symbol | undefined {
+  public symbolAt(node: TSESTree.Node): ts.Symbol | undefined {
     return this.#compilerSymbol(this.#services.getSymbolAtLocation(node));
   }
 
-  public isExported(node: ESTree.Node, isValue: boolean): boolean {
+  public isExported(node: TSESTree.Node, isValue: boolean): boolean {
     const symbol = this.symbolAt(node);
 
     return (
@@ -68,7 +67,7 @@ export class StringDomainTypes {
     );
   }
 
-  public declarationNode(symbol: ts.Symbol | undefined): ESTree.Node | undefined {
+  public declarationNode(symbol: ts.Symbol | undefined): TSESTree.Node | undefined {
     const declarations = symbol?.getDeclarations();
     const declaration = declarations?.length === 1 ? declarations[0] : undefined;
 
@@ -77,8 +76,8 @@ export class StringDomainTypes {
       : undefined;
   }
 
-  public isUtilityKeyUnion(node: ESTree.TSUnionType): boolean {
-    let current: ESTree.TypeNode = node;
+  public isUtilityKeyUnion(node: TSESTree.TSUnionType): boolean {
+    let current: TSESTree.TypeNode = node;
 
     while (current.parent.type === AST_NODE_TYPES.TSUnionType) {
       current = current.parent;
@@ -107,7 +106,7 @@ export class StringDomainTypes {
     );
   }
 
-  public isExplicitStringDomainUnion(node: ESTree.TSUnionType): boolean {
+  public isExplicitStringDomainUnion(node: TSESTree.TSUnionType): boolean {
     if (!isStringDomainUnion(this.#services.getTypeAtLocation(node))) {
       return false;
     }
@@ -129,7 +128,7 @@ export class StringDomainTypes {
     return false;
   }
 
-  public isStringDomainCandidate(declaration: ESTree.VariableDeclarator): boolean {
+  public isStringDomainCandidate(declaration: TSESTree.VariableDeclarator): boolean {
     const object = stringDomainObject(declaration, this.#sourceCode);
 
     if (object === undefined) {

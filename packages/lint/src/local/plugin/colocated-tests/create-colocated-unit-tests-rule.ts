@@ -2,10 +2,13 @@ import path from "node:path";
 
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import { resolveVariable } from "../shared/resolve-variable.ts";
+import { resolveVariable } from "../resolve-variable.ts";
 
-import type { Context, ESTree } from "../types.ts";
-import type { TSESLint } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
+type FilenameContext = Readonly<Pick<TSESLint.RuleContext<string, readonly unknown[]>, "filename" | "report">>;
+
+type RegistrationContext = Readonly<Pick<TSESLint.RuleContext<string, readonly unknown[]>, "sourceCode" | "report">>;
 
 type Discovery = Readonly<{
   sourceFile: (filename: string) => string | undefined;
@@ -66,7 +69,7 @@ function resolvedImportChecker(
   companions: ReadonlySet<string>,
   resolveImport: Discovery["resolveImport"],
 ) {
-  return (node: ESTree.Node, value: string) => {
+  return (node: TSESTree.Node, value: string) => {
     const target = resolveImport(value, context);
 
     if (target === undefined) {
@@ -90,7 +93,7 @@ function importChecker(
   const isRunnerConfig = /(?:^|\/)(?:vitest\.config|vitest\.workspace)\.(?:[cm]?[jt]s)$/u.test(filename);
   const checkResolved = resolvedImportChecker(context, companions, discovery.resolveImport);
 
-  return (node: ESTree.Node, value: string) => {
+  return (node: TSESTree.Node, value: string) => {
     if (isTestPath(value)) {
       context.report({ messageId: "testImport", node });
     } else if (!isRunnerConfig && companions.size === 0 && /^vitest(?:\/|$)/u.test(value)) {
@@ -101,7 +104,7 @@ function importChecker(
   };
 }
 
-function checkFilename(context: Context, companions: ReadonlySet<string>, node: ESTree.Program) {
+function checkFilename(context: FilenameContext, companions: ReadonlySet<string>, node: TSESTree.Program) {
   const filename = context.filename.replaceAll("\\", "/");
 
   if (testDirectory.test(filename)) {
@@ -111,7 +114,7 @@ function checkFilename(context: Context, companions: ReadonlySet<string>, node: 
   }
 }
 
-function checkRegistration(context: Context, node: ESTree.CallExpression) {
+function checkRegistration(context: RegistrationContext, node: TSESTree.CallExpression) {
   let { callee } = node;
 
   while (callee.type === AST_NODE_TYPES.MemberExpression || callee.type === AST_NODE_TYPES.CallExpression) {

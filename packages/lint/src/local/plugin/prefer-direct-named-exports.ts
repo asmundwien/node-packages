@@ -1,11 +1,14 @@
 import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 
-import type { Context, ESTree } from "../types.ts";
-import type { TSESLint } from "@typescript-eslint/utils";
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
+type DeclarationContext = Readonly<Pick<TSESLint.RuleContext<string, readonly unknown[]>, "sourceCode">>;
+
+type ExportContext = Readonly<Pick<TSESLint.RuleContext<string, readonly unknown[]>, "report">>;
 
 type LocalNames = ReadonlyMap<string, boolean>;
 
-function collectLocalNames(context: Context, program: ESTree.Program): LocalNames {
+function collectLocalNames(context: DeclarationContext, program: TSESTree.Program): LocalNames {
   const localNames = new Map<string, boolean>();
 
   for (const statement of program.body) {
@@ -34,7 +37,11 @@ function collectLocalNames(context: Context, program: ESTree.Program): LocalName
   return localNames;
 }
 
-function reportExportList(context: Context, statement: ESTree.ExportNamedDeclaration, localNames: LocalNames): void {
+function reportExportList(
+  context: ExportContext,
+  statement: TSESTree.ExportNamedDeclaration,
+  localNames: LocalNames,
+): void {
   if (statement.source !== null) {
     return;
   }
@@ -63,7 +70,7 @@ function reportExportList(context: Context, statement: ESTree.ExportNamedDeclara
 export const preferDirectNamedExportsRule: TSESLint.RuleModule<string> = {
   create(context) {
     return {
-      "Program:exit"(program: ESTree.Program) {
+      "Program:exit"(program: TSESTree.Program) {
         const localNames = collectLocalNames(context, program);
 
         for (const statement of program.body) {
