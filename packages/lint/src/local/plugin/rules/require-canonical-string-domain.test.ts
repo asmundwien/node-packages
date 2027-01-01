@@ -55,7 +55,7 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
       errors: [{ messageId: "moduleConst" }, { messageId: "companionType" }],
     },
     {
-      code: `import { INVOICE_STATUS } from './fixtures/contracts'; function local() { const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} }`,
+      code: `import { AST_NODE_TYPES as INVOICE_STATUS } from '@typescript-eslint/utils'; function local() { const INVOICE_STATUS = { OPEN: "open" } as const; ${pair} }`,
       errors: [{ messageId: "moduleConst" }, { messageId: "companionType" }],
     },
     {
@@ -125,7 +125,7 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
       errors: [{ messageId: "companionType" }, { messageId: "mismatchedObject" }],
     },
     {
-      code: `import { INVOICE_STATUS as OTHER } from './fixtures/contracts'; const INVOICE_STATUS = { OPEN: "open" } as const; type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof OTHER];`,
+      code: `import { AST_NODE_TYPES as OTHER } from '@typescript-eslint/utils'; const INVOICE_STATUS = { OPEN: "open" } as const; type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof OTHER];`,
       errors: [{ messageId: "companionType" }, { messageId: "mismatchedObject" }],
     },
     {
@@ -240,8 +240,8 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
     "type OptionalStatus = 'open' | undefined | undefined;",
     "declare function consume(value: string): void; const current = 'open'; if (current === 'open') { consume('open'); }",
     "enum Status { Open = 'open', Paid = 'paid' } type Value = (typeof Status)[keyof typeof Status];",
-    "import { INVOICE_STATUS as IMPORTED_STATUS } from './fixtures/contracts'; type InvoiceStatus = (typeof IMPORTED_STATUS)[keyof typeof IMPORTED_STATUS];",
-    "import * as domain from './fixtures/contracts'; type InvoiceStatus = (typeof domain.INVOICE_STATUS)[keyof typeof domain.INVOICE_STATUS];",
+    "import { AST_NODE_TYPES as IMPORTED_STATUS } from '@typescript-eslint/utils'; type InvoiceStatus = (typeof IMPORTED_STATUS)[keyof typeof IMPORTED_STATUS];",
+    "import * as domain from '@typescript-eslint/utils'; type InvoiceStatus = (typeof domain.AST_NODE_TYPES)[keyof typeof domain.AST_NODE_TYPES];",
     "const DATA = { OPEN: 'open' } as const; function local() { type Data = string; }",
     { code: "export type Status = 'open' | 'paid';", filename: "domain.d.ts" },
     {
@@ -268,7 +268,7 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
     "const REGISTRY = {}; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
     "const HANDLERS = { open: () => true }; const REGISTRY = HANDLERS; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
     "const isStatement = () => true; const nodeTypes = { statement: { test: isStatement } }; const REGISTRY = nodeTypes; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
-    "import { INVOICE_STATUS as registry } from './fixtures/contracts'; const REGISTRY = registry; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
+    "import { AST_NODE_TYPES as registry } from '@typescript-eslint/utils'; const REGISTRY = registry; type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
     "declare function createRegistry(): Record<string, string>; const REGISTRY = createRegistry(); type Registry = typeof REGISTRY[keyof typeof REGISTRY];",
     `const INVOICE_STATUS = { OPEN: 'open', PAID: 'paid' } as const; ${pair} type OptionalStatus = InvoiceStatus | undefined | never;`,
     "type Status = 'open' | 'open';",

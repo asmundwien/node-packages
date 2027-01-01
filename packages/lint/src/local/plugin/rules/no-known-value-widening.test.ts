@@ -54,7 +54,7 @@ tester.run("no-known-value-widening", noKnownValueWideningRule, {
     { code: "declare function read(): { id: string }; const value: unknown = read();", errors: [error] },
     { code: "function erase(source: { id: string }) { const value: unknown = source; }", errors: [error] },
     {
-      code: "import type { Owner } from './fixtures/contracts'; declare const source: Owner; const value: unknown = source;",
+      code: "import type { SourceFile } from 'typescript'; declare const source: SourceFile; const value: unknown = source;",
       errors: [error],
     },
     { code: "declare const owner: { value: unknown }; owner.value = 1;", errors: [error] },

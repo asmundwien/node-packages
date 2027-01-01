@@ -134,7 +134,7 @@ tester.run("no-unsafe-dictionary-type", noUnsafeDictionaryTypeRule, {
     "type Invalid = Invalid; type Values = Record<string, Invalid>;",
     "type Values = Record<string, Missing>;",
     "interface Value {} function outer<Value>() { type Values = Record<string, Value>; }",
-    "import type { Owner, OpenDictionary } from './fixtures/contracts'; type Values = OpenDictionary<Owner>;",
+    "import type { SourceFile } from 'typescript'; import type { OpenDictionary } from './fixtures/contracts'; type Values = OpenDictionary<SourceFile>;",
     'type Source = { id: string; metadata: unknown }; type Values = Pick<Source, "id">;',
     "type Values = ReadonlyArray<unknown>; type MutableValues = Array<unknown>;",
     "type Values = Readonly<unknown[]>;",
