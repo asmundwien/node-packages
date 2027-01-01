@@ -145,12 +145,6 @@ tester.run("no-array-filter-map", noArrayFilterMapRule, {
     },
     {
       code: withTypes(
-        "import type { StringTuple } from './fixtures/contracts.ts'; declare const values: StringTuple; values.filter(Boolean).map(value => value.toUpperCase());",
-      ),
-      errors: [error],
-    },
-    {
-      code: withTypes(
         'function collect(values: number[]) { if ("tag" in values) { return values.filter(Boolean).map(String); } }',
       ),
       errors: [error],

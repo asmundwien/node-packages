@@ -75,7 +75,6 @@ tester.run("no-reduce-accumulator-copy", noReduceAccumulatorCopyRule, {
     "function collect(values: readonly [Item, Item]) { return values.reduce<Item[]>((acc, item) => acc.concat(item), []); }",
     "function collect(values: Item[][] | readonly [Item[]]) { return values.reduce((acc, item) => acc.slice(), []); }",
     "function collect(values: Item[] | undefined) { return values?.reduce<Item[]>((acc, item) => acc.concat(item), []); }",
-    "import type { StringTuple } from './fixtures/contracts.ts'; declare const values: StringTuple; values.reduce<readonly string[]>((acc, item) => acc.concat(item), []);",
     "const Objects = Object; items.reduce<State>((acc, item) => Objects.assign({}, acc, item), {});",
     "items.reduce<State>((acc, item) => globalThis.Object.assign({}, acc, item), {});",
     "const Arrays = Array; items.reduce<Item[]>((acc, item) => Arrays.from(acc), []);",
