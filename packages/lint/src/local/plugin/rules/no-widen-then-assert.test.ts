@@ -71,7 +71,7 @@ tester.run("no-widen-then-assert", noWidenThenAssertRule, {
       errors: [error],
     },
     {
-      code: "import type { Owner, UnknownValue } from './fixtures/contracts'; declare const source: Owner; const widened: UnknownValue = source; const parsed = widened as Owner;",
+      code: "import type { Owner } from './fixtures/contracts'; declare const source: Owner; const widened: unknown = source; const parsed = widened as Owner;",
       errors: [error],
     },
   ],

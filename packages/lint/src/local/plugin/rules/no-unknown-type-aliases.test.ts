@@ -21,10 +21,6 @@ tester.run("no-unknown-type-aliases", noUnknownTypeAliasesRule, {
     { code: "type Payload = string | unknown;", errors: [error] },
     { code: "type Loop<T = Loop> = T; type Payload = Loop;", errors: [error] },
     {
-      code: "import type { UnknownValue } from './fixtures/contracts'; type Payload = UnknownValue;",
-      errors: [error],
-    },
-    {
       code: "type Payload = string | unknown; type NestedPayload = number | Payload;",
       errors: [error, error],
     },

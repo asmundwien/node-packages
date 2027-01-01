@@ -1,4 +1,3 @@
-export type UnknownValue = unknown;
 export interface Owner {
   readonly id: string;
 }

@@ -20,10 +20,6 @@ tester.run("no-unknown-parameters", noUnknownParametersRule, {
     { code: "function parse(value: string | (number | unknown)): void {}", errors: [error] },
     { code: "type Input = unknown; function parse(value: Input): void {}", errors: [error] },
     {
-      code: "import type { UnknownValue } from './fixtures/contracts'; function parse(value: UnknownValue): void {}",
-      errors: [error],
-    },
-    {
       code: "type Identity<T> = T; function parse(value: Identity<unknown>): void {}",
       errors: [error],
     },

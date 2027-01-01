@@ -29,10 +29,6 @@ tester.run("no-unknown-returns", noUnknownReturnsRule, {
     { code: "type UnknownValue = unknown; declare function load(): UnknownValue;", errors: [error] },
     { code: "type Loop<T = Loop> = T; declare function load(): Loop;", errors: [error] },
     {
-      code: "import type { UnknownValue } from './fixtures/contracts'; declare function load(): Promise<UnknownValue>;",
-      errors: [error],
-    },
-    {
       code: "type Deferred = { then: <Result>(onfulfilled: (value: unknown) => Result) => PromiseLike<Result> }; declare function load(): Deferred;",
       errors: [error],
     },

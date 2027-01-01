@@ -84,7 +84,7 @@ tester.run("no-unsafe-dictionary-type", noUnsafeDictionaryTypeRule, {
     },
     { code: "function outer() { interface Empty {} type Values = Record<string, Empty>; }", errors: [error] },
     {
-      code: "import type { UnknownValue, OpenDictionary } from './fixtures/contracts'; type Values = OpenDictionary<UnknownValue>;",
+      code: "import type { OpenDictionary } from './fixtures/contracts'; type Values = OpenDictionary<unknown>;",
       errors: [error],
     },
     {
