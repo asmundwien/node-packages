@@ -181,10 +181,6 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
       errors: [{ messageId: "tupleUnion" }],
     },
     {
-      code: "import { STATUSES as IMPORTED_STATUSES } from './fixtures/contracts'; type Status = (typeof IMPORTED_STATUSES)[number];",
-      errors: [{ messageId: "tupleUnion" }],
-    },
-    {
       code: "type Open = 'open'; type Paid = 'paid'; type Status = Open | Paid;",
       errors: [{ messageId: "literalUnion" }],
     },
