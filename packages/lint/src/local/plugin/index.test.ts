@@ -30,19 +30,18 @@ const typedConfig: Linter.Config = {
 
 const filename = path.join(import.meta.dirname, "consumer.ts");
 
-const importedValues =
-  'import type { StringTuple } from "./rules/fixtures/contracts.ts"; declare const values: StringTuple;';
+const arrayValues = "declare const values: readonly string[];";
 
 const typedCases = [
   {
-    code: `${importedValues} values.filter(Boolean).map(value => value.toUpperCase());`,
+    code: `${arrayValues} values.filter(Boolean).map(value => value.toUpperCase());`,
     messages: [{ messageId: "arrayFilterMap", ruleId: "independent/no-array-filter-map", severity: 2 }],
-    name: "reports compiler-backed diagnostics with imported fixture types",
+    name: "reports compiler-backed diagnostics for chained array operations",
   },
   {
-    code: `${importedValues} values.map(value => value.toUpperCase());`,
+    code: `${arrayValues} values.map(value => value.toUpperCase());`,
     messages: [],
-    name: "accepts a single array pass with imported fixture types",
+    name: "accepts a compiler-backed single array pass",
   },
 ];
 

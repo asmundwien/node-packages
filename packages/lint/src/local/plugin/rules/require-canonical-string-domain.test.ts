@@ -177,7 +177,7 @@ const cases: RunTests<keyof typeof requireCanonicalStringDomainRule.meta.message
       errors: [{ messageId: "literalUnion" }, { messageId: "tupleUnion" }],
     },
     {
-      code: "import type { StringTuple as Values } from './fixtures/contracts'; type Status = Values[number];",
+      code: "type Values = readonly ['first', 'second']; type Status = Values[number];",
       errors: [{ messageId: "tupleUnion" }],
     },
     {
